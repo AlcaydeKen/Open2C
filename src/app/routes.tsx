@@ -1,0 +1,29 @@
+import { useEffect, useState } from 'react';
+
+export const ROUTES = [
+  { id: 'connection', hash: '#/connection', label: 'Connection' },
+  { id: 'tester', hash: '#/tester', label: 'Input tester' },
+  { id: 'diagnostics', hash: '#/diagnostics', label: 'Diagnostics' },
+  { id: 'curves', hash: '#/curves', label: 'Trigger curves' },
+  { id: 'profiles', hash: '#/profiles', label: 'Profiles' },
+  { id: 'support', hash: '#/support', label: 'Support' },
+] as const;
+
+export type RouteId = (typeof ROUTES)[number]['id'];
+
+export function getRouteFromHash(hash: string): RouteId {
+  const path = hash.split('?')[0];
+  return ROUTES.find((route) => route.hash === path)?.id ?? 'connection';
+}
+
+export function useHashRoute(): RouteId {
+  const [route, setRoute] = useState<RouteId>(() => getRouteFromHash(window.location.hash));
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(getRouteFromHash(window.location.hash));
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  return route;
+}

@@ -11,6 +11,9 @@ dist/
 build/
 out/
 coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
 *.log
 
 # OS and editor files
