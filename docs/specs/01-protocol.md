@@ -1,6 +1,6 @@
 # Open2C — Phase 0: Protocol Discovery Spike
 
-- Status: Draft for approval
+- Status: Approved; Go/No-Go decision recorded (NO-GO on tested wired mode)
 - Date: 2026-12-29
 - Owner: Ken
 - Branch: `feat/open2c-phase-0-protocol`
@@ -12,7 +12,9 @@ Find out what the 8BitDo Ultimate 2C lets a browser read and write over WebHID.
 
 The spike must answer one question before any feature code: **can stock firmware accept stick and trigger settings from the browser without a firmware change?**
 
-This spec defines the spike. It does not add app code.
+The answer on our hardware is **no** (see Section 8). Stock v1.09 answers read-only probes on `0xFF7A`, but it has no host config channel for stick or trigger settings.
+
+This spec defines the spike and its outcome. It does not add app code.
 
 ## 2. Why this gate exists
 
@@ -54,6 +56,8 @@ Verify these on our own hardware. Add rows when a new mode appears.
 | 2.4 GHz dongle | Controller on, D-Input | `2dc8` | `301c` | `0x01` gamepad (verify) | Check first |
 | Bluetooth | D-Input | `2dc8` | `301b` | `0x01` gamepad | No (read-only in v1) |
 | Bootloader | Update mode | `2dc8` | `3208` | `0x008C` | Never. Not touched by Open2C. |
+
+Observed on our hardware on 2026-12-29: wired USB enumerated as `2dc8:310a` with vendor usage page `0xFF7A` and firmware `0x6d` (v1.09). The other modes in this table are not yet recorded on our hardware.
 
 ## 5. Windows interface checks
 
@@ -130,7 +134,10 @@ Use one row per test in the final spec:
 
 | ID | Mode | Firmware | Usage page | Request | Reply | Result | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | Wired D-Input | `bcdDevice` | `0xFF7A` | `81 05 00 21 01` | (hex) | Reply | Baseline identify |
+| T-01 | Wired USB (`2dc8:310a`) | `0x6d` (v1.09) | `0xFF7A` | `81 05 00 21 01` | `22 6d 00 00 00 1b 30 01` | Reply | Baseline identify. Byte 2 is firmware `0x6d` (v1.09). |
+| T-02 | Wired USB (`2dc8:310a`) | `0x6d` (v1.09) | `0xFF7A` | `81 05 c1 00` | `05 00 00 c1 00 ... 08 34 84 00 f0 33 84 00 00 10` | Reply | Echo of the request plus data bytes. No stick or trigger setting appears. Middle bytes omitted. |
+
+The capture on 2026-12-29 covered wired USB only. Dongle, wired D-Input (`301d`), Bluetooth, and the full Windows interface table are not yet recorded.
 
 For each setting, record:
 
@@ -155,6 +162,24 @@ If NO-GO, the owner chooses one option:
 4. Allow a firmware-mod workflow in a later version, with clear warnings and backups.
 
 This gate needs owner approval before any Phase 2 or Phase 3 work starts.
+
+### Decision on 2026-12-29
+
+**NO-GO** for stock firmware on the tested wired mode (`2dc8:310a`, firmware `0x6d` / v1.09, usage page `0xFF7A`).
+
+- T-01 shows that stock v1.09 answers the identify probe on `0xFF7A`.
+- T-02 gets a reply to the `c1` probe. The reply echoes the request and returns data bytes. It contains no stick or trigger setting.
+- No readable config path was found. Per Task 3, we stop and do not try blind writes.
+- The owner confirmed on 2026-12-29 that the dongle does not need to be tested first. The gate is closed as NO-GO.
+
+Owner choices locked in on 2026-12-29:
+
+- **v1 uses options 1 and 2.** v1 is a read-only WebHID and Gamepad API diagnostics app. It has a live input tester, a stick circularity analyzer, a polling-rate analyzer, a trigger-curve visualizer (raw stock trigger input compared with custom response curves in the app), local IndexedDB profiles, and JSON export/import. The app clearly states the stock v1.09 hardware limit. v1 sends no config writes to the device.
+- **v2 uses option 4.** The opt-in custom firmware tweak workflow moves to a future v2 milestone. v2 needs flash backups, SHA-256 verification, and bootloader recovery. It is not part of v1.
+
+Tasks 4 and 5 (write candidates and full support matrix) do not run for v1. The spike ends here.
+
+See the updated [Roadmap](00-roadmap.md) for the v1 phases and the v2 milestone.
 
 ## 9. Deliverables
 
