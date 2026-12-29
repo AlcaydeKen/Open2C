@@ -30,10 +30,13 @@ npx playwright install chromium
 
 - [Roadmap](docs/specs/00-roadmap.md)
 - [Phase 0 protocol spike and decision](docs/specs/01-protocol.md)
+- [Phase 2 connection and input tester](docs/specs/02-phase2-connection-and-input.md)
+- [Phase 3 diagnostics and curves](docs/specs/03-phase3-diagnostics-and-curves.md)
 - [System overview](docs/architecture/system-overview.html)
 
 ## Limits
 
 - WebHID works only in desktop Chromium browsers on HTTPS or localhost.
 - v1 has no device writes, firmware updates, or cloud sync.
-- Profiles stay in the browser's IndexedDB.
+- Profiles stay in the browser's IndexedDB and are never sent to the controller.
+- Trigger curves apply only inside the app. They do not change the controller.

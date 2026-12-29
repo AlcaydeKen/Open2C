@@ -42,8 +42,14 @@ function readButton(gamepad: Gamepad, index: number) {
   return gamepad.buttons?.[index];
 }
 
+function nowMs(): number {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
+}
+
 /** Maps a raw Gamepad object to the normalized input model. */
-export function mapGamepad(gamepad: Gamepad): InputSnapshot {
+export function mapGamepad(gamepad: Gamepad, sampledAt = 0): InputSnapshot {
   const buttons = createEmptyButtons();
   for (const [id, index] of Object.entries(BUTTON_INDEX) as Array<[ButtonId, number]>) {
     buttons[id] = Boolean(readButton(gamepad, index)?.pressed);
@@ -64,6 +70,8 @@ export function mapGamepad(gamepad: Gamepad): InputSnapshot {
     },
     leftTrigger: clamp(readButton(gamepad, LEFT_TRIGGER_BUTTON_INDEX)?.value ?? 0, 0, 1),
     rightTrigger: clamp(readButton(gamepad, RIGHT_TRIGGER_BUTTON_INDEX)?.value ?? 0, 0, 1),
+    sampledAt,
+    deviceTimestamp: Number.isFinite(gamepad.timestamp) ? gamepad.timestamp : 0,
   };
 }
 
@@ -88,7 +96,7 @@ export function sampleGamepad(): InputSnapshot {
     return createEmptySnapshot();
   }
   const pad = pickGamepad(navigator.getGamepads());
-  return pad ? mapGamepad(pad) : createEmptySnapshot();
+  return pad ? mapGamepad(pad, nowMs()) : createEmptySnapshot();
 }
 
 /** Polls the Gamepad API once per animation frame. Returns a stop function. */

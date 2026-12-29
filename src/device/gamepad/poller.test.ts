@@ -18,6 +18,7 @@ function makeGamepad(options: {
   mapping?: string;
   buttons?: Record<number, FakeButton>;
   axes?: number[];
+  timestamp?: number;
 } = {}): Gamepad {
   const buttons = Array.from({ length: 17 }, (_, index) => {
     const button = options.buttons?.[index];
@@ -32,7 +33,7 @@ function makeGamepad(options: {
     index: 0,
     connected: options.connected ?? true,
     mapping: options.mapping ?? 'standard',
-    timestamp: 0,
+    timestamp: options.timestamp ?? 0,
     axes: options.axes ?? [0, 0, 0, 0],
     buttons,
     hapticActuators: [],
@@ -55,11 +56,14 @@ describe('mapGamepad', () => {
         14: { pressed: true },
       },
       axes: [0.5, -0.5, 1.5, -2],
+      timestamp: 1234.5,
     });
 
-    const snapshot = mapGamepad(pad);
+    const snapshot = mapGamepad(pad, 42);
 
     expect(snapshot.connected).toBe(true);
+    expect(snapshot.sampledAt).toBe(42);
+    expect(snapshot.deviceTimestamp).toBe(1234.5);
     expect(snapshot.id).toContain('8BitDo Ultimate 2C');
     expect(snapshot.buttons.a).toBe(true);
     expect(snapshot.buttons.up).toBe(true);
@@ -120,6 +124,17 @@ describe('sampleGamepad', () => {
 
     expect(snapshot.connected).toBe(true);
     expect(snapshot.buttons.b).toBe(true);
+    expect(snapshot.sampledAt).toBeGreaterThanOrEqual(0);
+    expect(Number.isFinite(snapshot.sampledAt)).toBe(true);
+    expect(snapshot.deviceTimestamp).toBe(0);
+  });
+
+  it('keeps the device timestamp from the raw gamepad sample', () => {
+    vi.stubGlobal('navigator', {
+      getGamepads: () => [makeGamepad({ timestamp: 987 })],
+    });
+
+    expect(sampleGamepad().deviceTimestamp).toBe(987);
   });
 
   it('returns the empty snapshot when the Gamepad API is missing', () => {

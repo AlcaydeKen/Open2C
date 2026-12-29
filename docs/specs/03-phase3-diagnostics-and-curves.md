@@ -1,6 +1,6 @@
 # Open2C — Phase 3: Diagnostics, Trigger Curves, and Local Profiles
 
-- Status: Draft — **awaiting owner approval**
+- Status: Approved (2026-12-29) — implemented, browser-verified by owner, automated gates green
 - Date: 2026-12-29
 - Owner: Ken
 - Branch: `feat/phase-3-diagnostics-and-curves`

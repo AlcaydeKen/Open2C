@@ -141,6 +141,8 @@ interface MockGamepadState {
   connected: boolean;
   buttons: number[];
   axes: number[];
+  /** Optional [L2, R2] values. When set, these override buttons[6] and buttons[7]. */
+  triggers?: [number, number];
 }
 
 export interface MockGamepadHandle {
@@ -151,6 +153,17 @@ export interface MockGamepadHandle {
 export async function installMockGamepad(page: Page): Promise<void> {
   await page.addInitScript(() => {
     let state: MockGamepadState = { connected: false, buttons: [], axes: [0, 0, 0, 0] };
+    let timestamp = 0;
+
+    const sameNumbers = (left: number[] | undefined, right: number[] | undefined) => {
+      if (!left && !right) {
+        return true;
+      }
+      if (!left || !right || left.length !== right.length) {
+        return false;
+      }
+      return left.every((value, index) => value === right[index]);
+    };
 
     const read = () => {
       if (!state.connected) {
@@ -162,10 +175,15 @@ export async function installMockGamepad(page: Page): Promise<void> {
           index: 0,
           connected: true,
           mapping: 'standard',
-          timestamp: performance.now(),
+          timestamp,
           axes: state.axes.slice(),
           buttons: Array.from({ length: 17 }, (_, index) => {
-            const value = state.buttons[index] ?? 0;
+            const value =
+              index === 6
+                ? (state.triggers?.[0] ?? state.buttons[6] ?? 0)
+                : index === 7
+                  ? (state.triggers?.[1] ?? state.buttons[7] ?? 0)
+                  : (state.buttons[index] ?? 0);
             return { pressed: value > 0.5, touched: value > 0, value };
           }),
         },
@@ -175,10 +193,29 @@ export async function installMockGamepad(page: Page): Promise<void> {
     Object.defineProperty(navigator, 'getGamepads', { value: read, configurable: true });
     (window as unknown as { __open2cMockGamepad?: MockGamepadHandle }).__open2cMockGamepad = {
       set(next) {
-        state = { ...state, ...next };
+        const nextConnected = next.connected ?? state.connected;
+        const nextButtons = next.buttons ?? state.buttons;
+        const nextAxes = next.axes ?? state.axes;
+        const nextTriggers = next.triggers ?? state.triggers;
+        const changed =
+          nextConnected !== state.connected ||
+          !sameNumbers(nextButtons, state.buttons) ||
+          !sameNumbers(nextAxes, state.axes) ||
+          !sameNumbers(nextTriggers, state.triggers);
+        state = {
+          ...state,
+          connected: nextConnected,
+          buttons: nextButtons,
+          axes: nextAxes,
+          triggers: nextTriggers,
+        };
+        if (changed) {
+          timestamp = performance.now();
+        }
       },
       reset() {
         state = { connected: false, buttons: [], axes: [0, 0, 0, 0] };
+        timestamp = 0;
       },
     };
   });

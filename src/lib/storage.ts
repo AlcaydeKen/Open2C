@@ -1,3 +1,125 @@
+import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { cloneCurve, type TriggerCurve } from '../domain/curves';
+import { ProfileSchema, type Profile } from '../domain/schemas';
+
+export const PROFILE_DB_NAME = 'open2c';
+const PROFILE_DB_VERSION = 1;
+const PROFILE_STORE = 'profiles';
+
+interface Open2cDatabase extends DBSchema {
+  profiles: {
+    key: string;
+    value: Profile;
+  };
+}
+
+export interface LoadedProfiles {
+  profiles: Profile[];
+  skipped: number;
+}
+
+const DEFAULT_PROFILE_SEEDS: ReadonlyArray<{ name: string; curve: TriggerCurve }> = [
+  { name: 'Linear', curve: { kind: 'linear' } },
+  { name: 'Hair-trigger', curve: { kind: 'aggressive' } },
+  { name: 'Progressive', curve: { kind: 'progressive' } },
+];
+
+/** The 3 local profiles created on first open and on reset to defaults. */
+export function createDefaultProfiles(now = new Date()): Profile[] {
+  const timestamp = now.toISOString();
+  return DEFAULT_PROFILE_SEEDS.map((seed) => ({
+    id: crypto.randomUUID(),
+    name: seed.name,
+    curve: cloneCurve(seed.curve),
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  }));
+}
+
 export function isIndexedDbAvailable(): boolean {
   return typeof indexedDB !== 'undefined';
+}
+
+function requireIndexedDb(): void {
+  if (!isIndexedDbAvailable()) {
+    throw new Error('IndexedDB is not available in this browser.');
+  }
+}
+
+async function openProfileDb(): Promise<IDBPDatabase<Open2cDatabase>> {
+  requireIndexedDb();
+  return openDB<Open2cDatabase>(PROFILE_DB_NAME, PROFILE_DB_VERSION, {
+    upgrade(database, oldVersion, _newVersion, transaction) {
+      if (oldVersion < 1) {
+        database.createObjectStore(PROFILE_STORE, { keyPath: 'id' });
+        const store = transaction.objectStore(PROFILE_STORE);
+        for (const profile of createDefaultProfiles()) {
+          store.put(profile);
+        }
+      }
+    },
+  });
+}
+
+/** Reads all profiles and validates each record. Invalid rows are skipped and counted. */
+export async function loadProfiles(): Promise<LoadedProfiles> {
+  const db = await openProfileDb();
+  try {
+    const rows: unknown[] = await db.getAll(PROFILE_STORE);
+    const profiles: Profile[] = [];
+    let skipped = 0;
+    for (const row of rows) {
+      const parsed = ProfileSchema.safeParse(row);
+      if (parsed.success) {
+        profiles.push(parsed.data);
+      } else {
+        skipped += 1;
+      }
+    }
+    profiles.sort(
+      (left, right) =>
+        left.createdAt.localeCompare(right.createdAt) || left.name.localeCompare(right.name),
+    );
+    return { profiles, skipped };
+  } finally {
+    db.close();
+  }
+}
+
+/** Validates and saves one profile. Throws when the data is invalid. */
+export async function saveProfile(input: unknown): Promise<Profile> {
+  const profile = ProfileSchema.parse(input);
+  const db = await openProfileDb();
+  try {
+    await db.put(PROFILE_STORE, profile);
+    return profile;
+  } finally {
+    db.close();
+  }
+}
+
+export async function deleteProfile(id: string): Promise<void> {
+  const db = await openProfileDb();
+  try {
+    await db.delete(PROFILE_STORE, id);
+  } finally {
+    db.close();
+  }
+}
+
+/** Validates every profile first, then replaces the whole store in one transaction. */
+export async function replaceProfiles(inputs: readonly unknown[]): Promise<Profile[]> {
+  const profiles = inputs.map((input) => ProfileSchema.parse(input));
+  const db = await openProfileDb();
+  try {
+    const transaction = db.transaction(PROFILE_STORE, 'readwrite');
+    await transaction.store.clear();
+    for (const profile of profiles) {
+      await transaction.store.put(profile);
+    }
+    await transaction.done;
+    return profiles;
+  } finally {
+    db.close();
+  }
 }

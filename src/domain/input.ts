@@ -71,6 +71,10 @@ export interface InputSnapshot {
   rightStick: StickPosition;
   leftTrigger: TriggerValue;
   rightTrigger: TriggerValue;
+  /** Browser time of this sample in milliseconds, or 0 for an empty snapshot. */
+  sampledAt: number;
+  /** Raw Gamepad.timestamp from the browser, or 0 when no gamepad is present. */
+  deviceTimestamp: number;
 }
 
 export function createEmptyButtons(): ButtonState {
@@ -86,5 +90,7 @@ export function createEmptySnapshot(): InputSnapshot {
     rightStick: { x: 0, y: 0 },
     leftTrigger: 0,
     rightTrigger: 0,
+    sampledAt: 0,
+    deviceTimestamp: 0,
   };
 }
