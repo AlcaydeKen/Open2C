@@ -10,12 +10,27 @@ export interface MockHidDeviceOptions {
   productName?: string;
   openError?: Error;
   reply?: { reportId: number; bytes: Uint8Array } | null;
+  /** Optional per-send replies. When set, each sendReport shifts one entry. */
+  replies?: Array<{ reportId: number; bytes: Uint8Array } | null>;
+  collections?: readonly HIDCollectionInfo[];
 }
 
 export interface SentReport {
   reportId: number;
   payload: Uint8Array;
 }
+
+export const DEFAULT_VENDOR_COLLECTIONS: readonly HIDCollectionInfo[] = [
+  {
+    usagePage: 0xff7a,
+    usage: 0x01,
+    type: 'application',
+    children: [],
+    inputReports: [],
+    outputReports: [],
+    featureReports: [],
+  },
+];
 
 function copyBytes(data: BufferSource): Uint8Array {
   if (data instanceof ArrayBuffer) {
@@ -28,6 +43,7 @@ export class MockHidDevice implements ProbeDevice {
   readonly vendorId: number;
   readonly productId: number;
   readonly productName: string;
+  readonly collections: readonly HIDCollectionInfo[];
   opened = false;
   openCalls = 0;
   closeCalls = 0;
@@ -35,14 +51,17 @@ export class MockHidDevice implements ProbeDevice {
 
   private readonly openError?: Error;
   private readonly reply: { reportId: number; bytes: Uint8Array } | null;
+  private readonly replies?: Array<{ reportId: number; bytes: Uint8Array } | null>;
   private readonly listeners = new Set<InputReportListener>();
 
   constructor(options: MockHidDeviceOptions = {}) {
     this.vendorId = options.vendorId ?? 0x2dc8;
     this.productId = options.productId ?? 0x310a;
     this.productName = options.productName ?? '8BitDo Ultimate 2C';
+    this.collections = options.collections ?? DEFAULT_VENDOR_COLLECTIONS;
     this.openError = options.openError;
     this.reply = options.reply ?? null;
+    this.replies = options.replies;
   }
 
   async open(): Promise<void> {
@@ -60,8 +79,9 @@ export class MockHidDevice implements ProbeDevice {
 
   async sendReport(reportId: number, data: BufferSource): Promise<void> {
     this.sentReports.push({ reportId, payload: copyBytes(data) });
-    if (this.reply) {
-      const { reportId: replyId, bytes } = this.reply;
+    const next = this.replies ? (this.replies.shift() ?? null) : this.reply;
+    if (next) {
+      const { reportId: replyId, bytes } = next;
       queueMicrotask(() => this.emitInputReport(replyId, bytes));
     }
   }
@@ -95,23 +115,60 @@ export class MockHidDevice implements ProbeDevice {
 }
 
 export interface MockRequestOptions {
-  filters?: Array<{ vendorId?: number; productId?: number }>;
+  filters?: Array<{ vendorId?: number; productId?: number; usagePage?: number }>;
 }
+
+type MockConnectionListener = (event: { device: MockHidDevice }) => void;
 
 /** Stands in for navigator.hid in tests. No hardware or browser permission needed. */
 export class MockHidAdapter {
   requestCalls = 0;
   lastFilters: MockRequestOptions['filters'];
+  /** When set, requestDevice rejects with this error. */
+  requestError: unknown = null;
+  private readonly listeners = new Map<'connect' | 'disconnect', Set<MockConnectionListener>>();
 
-  constructor(readonly devices: MockHidDevice[] = []) {}
+  constructor(
+    readonly devices: MockHidDevice[] = [],
+    options: { requestError?: unknown } = {},
+  ) {
+    this.requestError = options.requestError ?? null;
+  }
 
   async requestDevice(options: MockRequestOptions = {}): Promise<MockHidDevice[]> {
     this.requestCalls += 1;
     this.lastFilters = options.filters;
+    if (this.requestError) {
+      throw this.requestError;
+    }
     return this.devices;
   }
 
   async getDevices(): Promise<MockHidDevice[]> {
     return this.devices;
+  }
+
+  addEventListener(type: 'connect' | 'disconnect', listener: MockConnectionListener): void {
+    const set = this.listeners.get(type) ?? new Set<MockConnectionListener>();
+    set.add(listener);
+    this.listeners.set(type, set);
+  }
+
+  removeEventListener(type: 'connect' | 'disconnect', listener: MockConnectionListener): void {
+    this.listeners.get(type)?.delete(listener);
+  }
+
+  emitConnect(device: MockHidDevice): void {
+    this.emit('connect', device);
+  }
+
+  emitDisconnect(device: MockHidDevice): void {
+    this.emit('disconnect', device);
+  }
+
+  private emit(type: 'connect' | 'disconnect', device: MockHidDevice): void {
+    for (const listener of [...(this.listeners.get(type) ?? [])]) {
+      listener({ device });
+    }
   }
 }

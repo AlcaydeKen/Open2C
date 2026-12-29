@@ -1,0 +1,185 @@
+import type { Page } from '@playwright/test';
+
+export interface MockHidOptions {
+  /** Picker result: grant returns the mock device, deny rejects, empty returns []. */
+  request?: 'grant' | 'deny' | 'empty';
+  /** When true, getDevices() returns the device before any prompt. */
+  knownDevice?: boolean;
+  /** Probe reply mode. no-reply drops both replies; c1-timeout drops only c1. */
+  probeMode?: 'ok' | 'no-reply' | 'c1-timeout';
+}
+
+export interface MockHidHandle {
+  adapter: {
+    requestCalls: number;
+    lastFilters?: Array<{ vendorId?: number; usagePage?: number }>;
+  };
+  device: {
+    opened: boolean;
+    sentReports: Array<{ reportId: number; bytes: number[] }>;
+  };
+  emitDisconnect: () => void;
+}
+
+export async function installMockHid(page: Page, options: MockHidOptions = {}): Promise<void> {
+  await page.addInitScript((opts: MockHidOptions) => {
+    type ReportListener = (event: { reportId: number; data: DataView }) => void;
+    type ConnectionListener = (event: { device: unknown }) => void;
+
+    const reportListeners = new Set<ReportListener>();
+    const adapterListeners: Record<string, Set<ConnectionListener>> = {
+      connect: new Set(),
+      disconnect: new Set(),
+    };
+
+    const collections = [
+      {
+        usagePage: 0xff7a,
+        usage: 0x01,
+        type: 'application',
+        children: [],
+        inputReports: [],
+        outputReports: [],
+        featureReports: [],
+      },
+    ];
+
+    const identifyReply = [0x22, 0x6d, 0x00, 0x00, 0x00, 0x1b, 0x30, 0x01];
+    const c1Reply = [
+      0x05, 0x00, 0x00, 0xc1, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x34, 0x84, 0x00, 0xf0, 0x33,
+      0x84, 0x00, 0x00, 0x10,
+    ];
+
+    const device = {
+      vendorId: 0x2dc8,
+      productId: 0x310a,
+      productName: '8BitDo Ultimate 2C',
+      opened: false,
+      collections,
+      sentReports: [] as Array<{ reportId: number; bytes: number[] }>,
+      async open() {
+        this.opened = true;
+      },
+      async close() {
+        this.opened = false;
+      },
+      addEventListener(type: string, listener: ReportListener) {
+        if (type === 'inputreport') {
+          reportListeners.add(listener);
+        }
+      },
+      removeEventListener(type: string, listener: ReportListener) {
+        if (type === 'inputreport') {
+          reportListeners.delete(listener);
+        }
+      },
+      emitReport(reportId: number, bytes: number[]) {
+        const copy = Uint8Array.from(bytes);
+        const event = { reportId, data: new DataView(copy.buffer) };
+        for (const listener of [...reportListeners]) {
+          listener(event);
+        }
+      },
+      async sendReport(reportId: number, data: BufferSource) {
+        const view =
+          data instanceof ArrayBuffer
+            ? new Uint8Array(data)
+            : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+        const bytes = Array.from(view);
+        this.sentReports.push({ reportId, bytes });
+        if (opts.probeMode === 'no-reply') {
+          return;
+        }
+        const isC1 = bytes[1] === 0xc1;
+        if (opts.probeMode === 'c1-timeout' && isC1) {
+          return;
+        }
+        setTimeout(() => {
+          device.emitReport(0x02, isC1 ? c1Reply : identifyReply);
+        }, 0);
+      },
+    };
+
+    const adapter = {
+      requestCalls: 0,
+      lastFilters: undefined as Array<{ vendorId?: number; usagePage?: number }> | undefined,
+      async requestDevice(requestOptions: {
+        filters?: Array<{ vendorId?: number; usagePage?: number }>;
+      }) {
+        adapter.requestCalls += 1;
+        adapter.lastFilters = requestOptions?.filters;
+        if (opts.request === 'deny') {
+          throw new DOMException('User denied the request', 'NotAllowedError');
+        }
+        return opts.request === 'empty' ? [] : [device];
+      },
+      async getDevices() {
+        return opts.knownDevice ? [device] : [];
+      },
+      addEventListener(type: string, listener: ConnectionListener) {
+        adapterListeners[type]?.add(listener);
+      },
+      removeEventListener(type: string, listener: ConnectionListener) {
+        adapterListeners[type]?.delete(listener);
+      },
+    };
+
+    Object.defineProperty(navigator, 'hid', { value: adapter, configurable: true });
+    (window as unknown as { __open2cMockHid?: MockHidHandle }).__open2cMockHid = {
+      adapter,
+      device,
+      emitDisconnect() {
+        for (const listener of [...adapterListeners.disconnect]) {
+          listener({ device });
+        }
+      },
+    };
+  }, options);
+}
+
+interface MockGamepadState {
+  connected: boolean;
+  buttons: number[];
+  axes: number[];
+}
+
+export interface MockGamepadHandle {
+  set: (next: Partial<MockGamepadState>) => void;
+  reset: () => void;
+}
+
+export async function installMockGamepad(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    let state: MockGamepadState = { connected: false, buttons: [], axes: [0, 0, 0, 0] };
+
+    const read = () => {
+      if (!state.connected) {
+        return [];
+      }
+      return [
+        {
+          id: 'Mock 8BitDo Ultimate 2C (STANDARD GAMEPAD)',
+          index: 0,
+          connected: true,
+          mapping: 'standard',
+          timestamp: performance.now(),
+          axes: state.axes.slice(),
+          buttons: Array.from({ length: 17 }, (_, index) => {
+            const value = state.buttons[index] ?? 0;
+            return { pressed: value > 0.5, touched: value > 0, value };
+          }),
+        },
+      ];
+    };
+
+    Object.defineProperty(navigator, 'getGamepads', { value: read, configurable: true });
+    (window as unknown as { __open2cMockGamepad?: MockGamepadHandle }).__open2cMockGamepad = {
+      set(next) {
+        state = { ...state, ...next };
+      },
+      reset() {
+        state = { connected: false, buttons: [], axes: [0, 0, 0, 0] };
+      },
+    };
+  });
+}

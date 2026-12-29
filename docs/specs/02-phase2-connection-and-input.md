@@ -1,6 +1,6 @@
 # Open2C — Phase 2: Connection and Read-Only Input
 
-- Status: Draft — **awaiting owner approval**
+- Status: Approved (2026-12-29) — implemented, verified with automated tests and owner browser test
 - Date: 2026-12-29
 - Owner: Ken
 - Branch: `feat/phase-2-connection-and-input`

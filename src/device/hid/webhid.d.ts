@@ -1,4 +1,4 @@
-// Minimal WebHID types used in Phase 1. Expand when device inspection lands in Phase 2.
+// Minimal WebHID types used in Phase 1 and Phase 2.
 
 interface HIDReportInfo {
   readonly reportId: number;
@@ -37,11 +37,14 @@ interface HIDDeviceRequestOptions {
   filters: HIDDeviceFilter[];
 }
 
+type HIDConnectionEvent = { device: HIDDevice };
+type HIDConnectionListener = (event: HIDConnectionEvent) => void;
+
 interface HID {
   requestDevice(options: HIDDeviceRequestOptions): Promise<HIDDevice[]>;
   getDevices(): Promise<HIDDevice[]>;
-  addEventListener(type: 'disconnect', listener: (event: { device: HIDDevice }) => void): void;
-  removeEventListener(type: 'disconnect', listener: (event: { device: HIDDevice }) => void): void;
+  addEventListener(type: 'connect' | 'disconnect', listener: HIDConnectionListener): void;
+  removeEventListener(type: 'connect' | 'disconnect', listener: HIDConnectionListener): void;
 }
 
 interface Navigator {

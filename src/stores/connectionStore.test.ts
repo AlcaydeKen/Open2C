@@ -1,0 +1,196 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  V109_FIRMWARE_LABEL,
+  V109_PRODUCT_ID,
+  V109_PRODUCT_NAME,
+  V109_REPLIES,
+  V109_USAGE_PAGE,
+  V109_VENDOR_ID,
+} from '../test/fixtures/v109';
+import { MockHidAdapter, MockHidDevice, type MockHidDeviceOptions } from '../test/mockHid';
+import { VENDOR_OUT_REPORT_ID } from '../device/protocol/reports';
+import {
+  attachHidListeners,
+  createInitialConnectionState,
+  useConnectionStore,
+} from './connectionStore';
+
+function stubHid(adapter: MockHidAdapter | null) {
+  vi.stubGlobal('navigator', adapter ? { hid: adapter } : {});
+}
+
+function makeConnectedDevice(options: MockHidDeviceOptions = {}) {
+  return new MockHidDevice({ replies: [...V109_REPLIES], ...options });
+}
+
+beforeEach(() => {
+  useConnectionStore.setState(createInitialConnectionState());
+});
+
+afterEach(() => {
+  useConnectionStore.getState().release();
+  vi.unstubAllGlobals();
+});
+
+describe('connectionStore', () => {
+  it('marks the browser as unsupported when WebHID is missing', async () => {
+    stubHid(null);
+
+    await useConnectionStore.getState().init();
+
+    expect(useConnectionStore.getState().status).toBe('unsupported');
+    await useConnectionStore.getState().requestAndConnect();
+    expect(useConnectionStore.getState().status).toBe('unsupported');
+    expect(useConnectionStore.getState().error).toContain('WebHID is not available');
+  });
+
+  it('starts idle when no device is known', async () => {
+    stubHid(new MockHidAdapter([]));
+
+    await useConnectionStore.getState().init();
+
+    expect(useConnectionStore.getState().status).toBe('idle');
+    expect(useConnectionStore.getState().device).toBeNull();
+  });
+
+  it('lists a known device as waiting to connect and connects without a prompt', async () => {
+    const device = makeConnectedDevice();
+    const adapter = new MockHidAdapter([device]);
+    stubHid(adapter);
+
+    await useConnectionStore.getState().init();
+    expect(useConnectionStore.getState().status).toBe('disconnected');
+    expect(useConnectionStore.getState().device).toEqual({
+      vendorId: V109_VENDOR_ID,
+      productId: V109_PRODUCT_ID,
+      productName: V109_PRODUCT_NAME,
+      usagePages: [V109_USAGE_PAGE],
+    });
+
+    await useConnectionStore.getState().connectKnown();
+
+    const state = useConnectionStore.getState();
+    expect(state.status).toBe('connected');
+    expect(state.error).toBeNull();
+    expect(state.probes?.identify.firmwareLabel).toBe(V109_FIRMWARE_LABEL);
+    expect(state.probes?.identify.firmwareByte).toBe(0x6d);
+    expect(state.probes?.c1.matched).toBe(true);
+    expect(adapter.requestCalls).toBe(0);
+    expect(device.sentReports).toHaveLength(2);
+    expect(device.sentReports.every((report) => report.reportId === VENDOR_OUT_REPORT_ID)).toBe(true);
+    expect(device.opened).toBe(false);
+  });
+
+  it('requests a device with the vendor filter and connects', async () => {
+    const adapter = new MockHidAdapter([makeConnectedDevice()]);
+    stubHid(adapter);
+
+    await useConnectionStore.getState().requestAndConnect();
+
+    const state = useConnectionStore.getState();
+    expect(adapter.requestCalls).toBe(1);
+    expect(adapter.lastFilters).toEqual([
+      { vendorId: V109_VENDOR_ID, usagePage: V109_USAGE_PAGE },
+    ]);
+    expect(state.status).toBe('connected');
+    expect(state.probes?.identify.firmwareLabel).toBe(V109_FIRMWARE_LABEL);
+  });
+
+  it('shows a clear error when permission is denied', async () => {
+    const denied = Object.assign(new Error('denied'), { name: 'NotAllowedError' });
+    stubHid(new MockHidAdapter([makeConnectedDevice()], { requestError: denied }));
+
+    await useConnectionStore.getState().requestAndConnect();
+
+    const state = useConnectionStore.getState();
+    expect(state.status).toBe('error');
+    expect(state.error).toContain('Permission to use the controller was denied');
+    expect(state.probes).toBeNull();
+  });
+
+  it('returns to idle and tells the user when the picker is closed with no device', async () => {
+    stubHid(new MockHidAdapter([]));
+
+    await useConnectionStore.getState().requestAndConnect();
+
+    const state = useConnectionStore.getState();
+    expect(state.status).toBe('idle');
+    expect(state.error).toBe('No controller was selected.');
+  });
+
+  it('shows an error when the device cannot open', async () => {
+    const device = makeConnectedDevice({ openError: new Error('busy') });
+    stubHid(new MockHidAdapter([device]));
+
+    await useConnectionStore.getState().requestAndConnect();
+
+    const state = useConnectionStore.getState();
+    expect(state.status).toBe('error');
+    expect(state.error).toContain('could not open the controller');
+    expect(state.probes).toBeNull();
+  });
+
+  it('disconnects and can reconnect without a new permission prompt', async () => {
+    const adapter = new MockHidAdapter([makeConnectedDevice()]);
+    stubHid(adapter);
+    await useConnectionStore.getState().requestAndConnect();
+    expect(useConnectionStore.getState().status).toBe('connected');
+
+    await useConnectionStore.getState().disconnect();
+    expect(useConnectionStore.getState().status).toBe('disconnected');
+    expect(useConnectionStore.getState().probes).toBeNull();
+    expect(useConnectionStore.getState().device).not.toBeNull();
+
+    await useConnectionStore.getState().connectKnown();
+    expect(useConnectionStore.getState().status).toBe('connected');
+    expect(adapter.requestCalls).toBe(1);
+  });
+
+  it('handles device disconnect and connect events for matching devices only', async () => {
+    const device = makeConnectedDevice();
+    const other = makeConnectedDevice();
+    const adapter = new MockHidAdapter([device]);
+    stubHid(adapter);
+    const detach = attachHidListeners();
+
+    await useConnectionStore.getState().requestAndConnect();
+    expect(useConnectionStore.getState().status).toBe('connected');
+
+    adapter.emitDisconnect(other);
+    expect(useConnectionStore.getState().status).toBe('connected');
+
+    adapter.emitDisconnect(device);
+    expect(useConnectionStore.getState().status).toBe('disconnected');
+    expect(useConnectionStore.getState().probes).toBeNull();
+    detach();
+  });
+
+  it('accepts a connect event for a supported device when idle', async () => {
+    const device = makeConnectedDevice();
+    const adapter = new MockHidAdapter([]);
+    stubHid(adapter);
+    const detach = attachHidListeners();
+    await useConnectionStore.getState().init();
+
+    adapter.emitConnect(new MockHidDevice({ vendorId: 0x1234 }));
+    expect(useConnectionStore.getState().status).toBe('idle');
+
+    adapter.emitConnect(device);
+    expect(useConnectionStore.getState().status).toBe('disconnected');
+    expect(useConnectionStore.getState().device?.productName).toBe(V109_PRODUCT_NAME);
+    detach();
+  });
+
+  it('closes an open device and clears state on release', async () => {
+    const device = makeConnectedDevice();
+    stubHid(new MockHidAdapter([device]));
+    await useConnectionStore.getState().requestAndConnect();
+    device.opened = true;
+
+    useConnectionStore.getState().release();
+
+    expect(device.opened).toBe(false);
+    expect(useConnectionStore.getState().device).toBeNull();
+    expect(useConnectionStore.getState().error).toBeNull();
+  });
+});
