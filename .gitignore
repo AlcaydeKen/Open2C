@@ -21,3 +21,6 @@ Thumbs.db
 
 # Archify working files
 .archify/
+
+# Local hardware capture helper (not part of the app)
+local/
