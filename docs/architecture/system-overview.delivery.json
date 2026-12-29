@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7be71be2-3abe-4d0b-9b60-a9f656f98a01",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-overview-20261229-162321\\candidate.json",
+  "output": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
+  "specification": {
+    "sha256": "990333c0bed95584639d666390a7be4f7ec0b13980cb3f9b3e946047e095c1fd",
+    "bytes": 4941
+  },
+  "artifact": {
+    "sha256": "a0e439d08cdc63dfc20a7e537cb1614201e98e047fc230015ad814f9e46086e3",
+    "bytes": 887120
+  }
+}
