@@ -7,16 +7,16 @@ export const PROFILE_EXPORT_FORMAT = 'open2c-profiles';
 export const PROFILE_EXPORT_VERSION = 1;
 export const MAX_IMPORT_PROFILES = 100;
 
-export const CurvePointSchema = z.object({
+export const CurvePointSchema = z.strictObject({
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),
 });
 
 export const TriggerCurveSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('linear') }),
-  z.object({ kind: z.literal('aggressive') }),
-  z.object({ kind: z.literal('progressive') }),
-  z.object({
+  z.strictObject({ kind: z.literal('linear') }),
+  z.strictObject({ kind: z.literal('aggressive') }),
+  z.strictObject({ kind: z.literal('progressive') }),
+  z.strictObject({
     kind: z.literal('custom'),
     points: z.array(CurvePointSchema).superRefine((points, ctx) => {
       const issue = validateCustomPoints(points);

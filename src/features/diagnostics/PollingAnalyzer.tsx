@@ -10,9 +10,9 @@ import { useInputStore } from '../../stores/inputStore';
 import { StatTile } from './StatTile';
 
 const primaryButtonClass =
-  'rounded-lg bg-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-teal-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400';
+  'rounded-lg bg-brand-strong px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
 const secondaryButtonClass =
-  'rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-slate-50 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-500';
+  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 
 const COLLECTING = 'Collecting samples...';
 
@@ -86,10 +86,10 @@ function PollingRecorder() {
         <StatTile label="Device update rate" stat="device-rate" value={deviceRateText} />
       </dl>
 
-      <p className="mt-4 text-xs text-slate-500">
-        Sample rate comes from the Gamepad API poll loop and is capped by your display refresh
-        rate. Device update rate comes from changes in the Gamepad API timestamp between polls.
-        Statistics use the last {POLL_WINDOW} samples.
+      <p className="mt-4 text-xs text-muted">
+        Sample rate comes from the Gamepad API poll loop and is capped by your display refresh rate.
+        Device update rate comes from changes in the Gamepad API timestamp between polls. Statistics
+        use the last {POLL_WINDOW} samples.
       </p>
     </Panel>
   );

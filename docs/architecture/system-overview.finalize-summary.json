@@ -6,14 +6,14 @@
   "type": "architecture",
   "quality": "showcase",
   "specification": {
-    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-overview-20261229-162321\\candidate.json",
-    "sha256": "990333c0bed95584639d666390a7be4f7ec0b13980cb3f9b3e946047e095c1fd",
-    "bytes": 4941
+    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
+    "sha256": "36ea11a02e4bef0f11a09f399ad418a24afb034765ae8ca7c00be4cd349d4696",
+    "bytes": 4807
   },
   "artifact": {
     "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-    "sha256": "a0e439d08cdc63dfc20a7e537cb1614201e98e047fc230015ad814f9e46086e3",
-    "bytes": 887120
+    "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
+    "bytes": 883168
   },
   "gates": {
     "validate": "pass",
@@ -28,9 +28,9 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize.json",
-    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize-summary.json",
-    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
+    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.finalize.json",
+    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.browser-check.json"
   },
   "update": {
     "status": "current",
@@ -38,66 +38,14 @@
     "availableVersion": "3.5.0",
     "releaseNotes": null,
     "checkedAt": "2026-12-29T08:26:23.380Z",
-    "source": "network",
+    "source": "cache",
     "noticeRequired": false,
     "noticeText": null
   },
   "visualReview": "not-requested",
-  "durationMs": 3319,
+  "durationMs": 3357,
   "browserCheck": {
     "requested": true,
     "ran": true
-  },
-  "visualReviewRecommendation": {
-    "action": "inspect-route-readability",
-    "signals": {
-      "routesOverSuggestedStretch": 3
-    },
-    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
-    "affectedRoutes": {
-      "crossings": [],
-      "detours": [
-        {
-          "relationship": {
-            "from": "settings",
-            "to": "protocol",
-            "label": "Encode validated config",
-            "collectionIndex": 3,
-            "artifactIndex": 4
-          },
-          "bends": 2,
-          "stretch": 1.415
-        },
-        {
-          "relationship": {
-            "from": "protocol",
-            "to": "controller",
-            "label": "Write config report",
-            "collectionIndex": 4,
-            "artifactIndex": 5
-          },
-          "bends": 2,
-          "stretch": 1.379
-        },
-        {
-          "relationship": {
-            "from": "ui",
-            "to": "connection",
-            "label": "Request device access",
-            "collectionIndex": 5,
-            "artifactIndex": 6
-          },
-          "bends": 2,
-          "stretch": 1.48
-        }
-      ],
-      "truncated": false
-    },
-    "hints": [
-      "settings → protocol needs 2 bends. If the detour is confusing, move node settings or protocol to align their centers on one row or column.",
-      "protocol → controller needs 2 bends. If the detour is confusing, move node protocol or controller to align their centers on one row or column.",
-      "ui → connection needs 2 bends. If the detour is confusing, move node ui or connection to align their centers on one row or column."
-    ],
-    "repair": "Trace each path to its arrowhead at desktop size. Keep clear paths and user-fixed geometry. Only if a path is hard to follow in an editable draft, try one placement repair from references/architecture-layout-repair.md and rerun finalize."
   }
 }

@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "architecture",
   "quality": "showcase",
-  "startedAt": "2026-12-29T08:26:23.151Z",
+  "startedAt": "2026-12-30T07:54:10.610Z",
   "specification": {
-    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-overview-20261229-162321\\candidate.json",
-    "sha256": "990333c0bed95584639d666390a7be4f7ec0b13980cb3f9b3e946047e095c1fd",
-    "bytes": 4941
+    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
+    "sha256": "36ea11a02e4bef0f11a09f399ad418a24afb034765ae8ca7c00be4cd349d4696",
+    "bytes": 4807
   },
   "artifact": {
     "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-    "sha256": "a0e439d08cdc63dfc20a7e537cb1614201e98e047fc230015ad814f9e46086e3",
-    "bytes": 887120
+    "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
+    "bytes": 883168
   },
   "stages": {
     "validate": {
@@ -27,7 +27,7 @@
         "C:\\Users\\Administrator\\.agents\\skills\\archify\\bin\\archify.mjs",
         "deliver",
         "architecture",
-        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-overview-20261229-162321\\candidate.json",
+        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
         "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "--quality",
         "showcase",
@@ -38,8 +38,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "990333c0bed95584639d666390a7be4f7ec0b13980cb3f9b3e946047e095c1fd",
-          "bytes": 4941
+          "sha256": "36ea11a02e4bef0f11a09f399ad418a24afb034765ae8ca7c00be4cd349d4696",
+          "bytes": 4807
         },
         "validation": {
           "checksPassed": 9,
@@ -54,13 +54,13 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 710,
+      "durationMs": 723,
       "command": [
         "C:\\Softwares\\nodejs\\node.exe",
         "C:\\Users\\Administrator\\.agents\\skills\\archify\\bin\\archify.mjs",
         "deliver",
         "architecture",
-        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-overview-20261229-162321\\candidate.json",
+        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
         "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "--quality",
         "showcase",
@@ -68,19 +68,19 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "7be71be2-3abe-4d0b-9b60-a9f656f98a01",
+        "receiptId": "93e4ac76-7617-4c23-9c07-180d40c98c45",
         "ok": true,
         "command": "deliver",
         "type": "architecture",
-        "input": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-overview-20261229-162321\\candidate.json",
+        "input": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
         "output": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "specification": {
-          "sha256": "990333c0bed95584639d666390a7be4f7ec0b13980cb3f9b3e946047e095c1fd",
-          "bytes": 4941
+          "sha256": "36ea11a02e4bef0f11a09f399ad418a24afb034765ae8ca7c00be4cd349d4696",
+          "bytes": 4807
         },
         "artifact": {
-          "sha256": "a0e439d08cdc63dfc20a7e537cb1614201e98e047fc230015ad814f9e46086e3",
-          "bytes": 887120
+          "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
+          "bytes": 883168
         },
         "validation": {
           "checksPassed": 9,
@@ -106,7 +106,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 168,
+      "durationMs": 194,
       "command": [
         "C:\\Softwares\\nodejs\\node.exe",
         "C:\\Users\\Administrator\\.agents\\skills\\archify\\bin\\archify.mjs",
@@ -118,8 +118,8 @@
         "ok": true,
         "file": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "artifact": {
-          "sha256": "a0e439d08cdc63dfc20a7e537cb1614201e98e047fc230015ad814f9e46086e3",
-          "bytes": 887120
+          "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
+          "bytes": 883168
         },
         "checks": [
           {
@@ -186,16 +186,16 @@
             "containerBorderRuns": 0,
             "labelRouteClearanceIssues": 0,
             "labelCanvasOverflowIssues": 0,
-            "minLabelRouteClearance": 9.5,
+            "minLabelRouteClearance": 17,
             "desktopReadabilityIssues": 0,
             "viewportHeightIssues": 0,
             "minProjectedNodeTextPx": 10,
             "maxBends": 2,
             "routesOverSuggestedBends": 0,
-            "maxStretch": 1.48,
-            "routesOverSuggestedStretch": 3,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
             "minSegmentPx": 26,
-            "minInteriorSegmentPx": 150,
+            "minInteriorSegmentPx": 152,
             "shortSegmentCount": 0,
             "shortEndpointSegmentCount": 0,
             "shortInteriorSegmentCount": 0,
@@ -209,59 +209,25 @@
           },
           "routeReview": {
             "crossings": [],
-            "detours": [
-              {
-                "relationship": {
-                  "from": "settings",
-                  "to": "protocol",
-                  "label": "Encode validated config",
-                  "collectionIndex": 3,
-                  "artifactIndex": 4
-                },
-                "bends": 2,
-                "stretch": 1.415
-              },
-              {
-                "relationship": {
-                  "from": "protocol",
-                  "to": "controller",
-                  "label": "Write config report",
-                  "collectionIndex": 4,
-                  "artifactIndex": 5
-                },
-                "bends": 2,
-                "stretch": 1.379
-              },
-              {
-                "relationship": {
-                  "from": "ui",
-                  "to": "connection",
-                  "label": "Request device access",
-                  "collectionIndex": 5,
-                  "artifactIndex": 6
-                },
-                "bends": 2,
-                "stretch": 1.48
-              }
-            ]
+            "detours": []
           },
           "leadingSpace": {
             "measured": true,
             "emptyTopPx": 26,
-            "emptyTopRatio": 0.042,
+            "emptyTopRatio": 0.041,
             "occupiedTop": 26,
             "viewBoxTop": 0,
-            "canvasHeight": 616,
-            "typicalNodeHeight": 80,
+            "canvasHeight": 632,
+            "typicalNodeHeight": 76,
             "reviewSuggested": false
           },
           "desktopReadability": {
             "budgetBasis": "recognized-declared-wide",
             "readerContract": "declared-wide-v1",
-            "availableDiagramWidth": 1267.2727272727273,
-            "actualBudgetPx": 1267.2727272727273,
-            "actualReaderWidth": 1297.2727272727273,
-            "desiredReaderWidth": 1297.2727272727273,
+            "availableDiagramWidth": 1207.2727272727273,
+            "actualBudgetPx": 1207.2727272727273,
+            "actualReaderWidth": 1237.2727272727273,
+            "desiredReaderWidth": 1237.2727272727273,
             "viewportCap": 1376,
             "limit": "source-size",
             "requestedTargetPx": 10,
@@ -271,30 +237,32 @@
             "minimumOwner": {
               "kind": "edge",
               "id": null,
-              "from": "host",
-              "to": "ui"
+              "from": "connection",
+              "to": "controller"
             },
             "minimumSourceTextPx": 11,
             "minimumProjectedTextPx": 10,
-            "semanticTextCount": 36
+            "semanticTextCount": 33
           },
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "7be71be2-3abe-4d0b-9b60-a9f656f98a01"
+        "deliveryReceiptId": "93e4ac76-7617-4c23-9c07-180d40c98c45"
       }
     },
     "browser-check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 1772,
+      "durationMs": 1663,
       "command": [
         "C:\\Softwares\\nodejs\\node.exe",
         "C:\\Users\\Administrator\\.agents\\skills\\archify\\bin\\archify.mjs",
         "browser-check",
         "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "--json",
-        "--require-provenance"
+        "--require-provenance",
+        "--out-dir",
+        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1"
       ],
       "execution": "in-process",
       "receipt": {
@@ -305,11 +273,11 @@
         "status": "pass",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "7be71be2-3abe-4d0b-9b60-a9f656f98a01",
+        "deliveryReceiptId": "93e4ac76-7617-4c23-9c07-180d40c98c45",
         "artifact": {
           "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-          "sha256": "a0e439d08cdc63dfc20a7e537cb1614201e98e047fc230015ad814f9e46086e3",
-          "bytes": 887120
+          "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
+          "bytes": 883168
         },
         "state": {
           "detail": "read",
@@ -344,27 +312,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1380,
-              "diagramWidth": 1354,
+              "readerWidth": 1318,
+              "diagramWidth": 1292,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 42,
                 "diagramChromePx": 82,
-                "svgPx": 598,
-                "cardsPx": 98,
-                "viewBoxHeight": 616
+                "svgPx": 615,
+                "cardsPx": 81,
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
-              "minimumProjectedNodeTextPx": 10.684361549497847,
-              "minimumProjectedNonEdgeTextPx": 10.684361549497847,
-              "minimumProjectedEdgeTextPx": 10.684361549497847,
-              "minimumProjectedNodeText": "Serve static app",
+              "viewBoxWidth": 1328,
+              "minimumProjectedNodeTextPx": 10.701807228915662,
+              "minimumProjectedNonEdgeTextPx": 10.701807228915662,
+              "minimumProjectedEdgeTextPx": 10.701807228915662,
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -400,27 +368,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1552,
-              "diagramWidth": 1526,
+              "readerWidth": 1536,
+              "diagramWidth": 1510,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
-                "diagramChromePx": 127,
-                "svgPx": 674,
+                "diagramChromePx": 82,
+                "svgPx": 719,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -428,10 +396,10 @@
               "hasNavigationDock": true,
               "legendDockIntersectionArea": 0,
               "dockStageIntersectionArea": 0,
-              "dockStageGap": 10.25,
+              "dockStageGap": 10.109375,
               "requiredDockStageGap": 10,
               "viewerChromeStageOk": true,
-              "viewerChromeReserve": 12,
+              "viewerChromeReserve": 56,
               "viewerChromeActive": true,
               "viewerChromeOk": true,
               "resolvedTheme": "light"
@@ -456,27 +424,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1834,
-              "diagramWidth": 1808,
+              "readerWidth": 1705,
+              "diagramWidth": 1679,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
                 "diagramChromePx": 82,
                 "svgPx": 799,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -517,22 +485,22 @@
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
-                "diagramChromePx": 284,
-                "svgPx": 837,
+                "diagramChromePx": 219,
+                "svgPx": 901,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -540,7 +508,7 @@
               "hasNavigationDock": true,
               "legendDockIntersectionArea": 0,
               "dockStageIntersectionArea": 0,
-              "dockStageGap": 82.953125,
+              "dockStageGap": 50.734375,
               "requiredDockStageGap": 10,
               "viewerChromeStageOk": true,
               "viewerChromeReserve": 0,
@@ -621,27 +589,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1380,
-              "diagramWidth": 1354,
+              "readerWidth": 1318,
+              "diagramWidth": 1292,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 42,
                 "diagramChromePx": 82,
-                "svgPx": 598,
-                "cardsPx": 98,
-                "viewBoxHeight": 616
+                "svgPx": 615,
+                "cardsPx": 81,
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
-              "minimumProjectedNodeTextPx": 10.684361549497847,
-              "minimumProjectedNonEdgeTextPx": 10.684361549497847,
-              "minimumProjectedEdgeTextPx": 10.684361549497847,
-              "minimumProjectedNodeText": "Serve static app",
+              "viewBoxWidth": 1328,
+              "minimumProjectedNodeTextPx": 10.701807228915662,
+              "minimumProjectedNonEdgeTextPx": 10.701807228915662,
+              "minimumProjectedEdgeTextPx": 10.701807228915662,
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -677,27 +645,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1552,
-              "diagramWidth": 1526,
+              "readerWidth": 1536,
+              "diagramWidth": 1510,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
-                "diagramChromePx": 127,
-                "svgPx": 674,
+                "diagramChromePx": 82,
+                "svgPx": 719,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -705,10 +673,10 @@
               "hasNavigationDock": true,
               "legendDockIntersectionArea": 0,
               "dockStageIntersectionArea": 0,
-              "dockStageGap": 10.25,
+              "dockStageGap": 10.109375,
               "requiredDockStageGap": 10,
               "viewerChromeStageOk": true,
-              "viewerChromeReserve": 12,
+              "viewerChromeReserve": 56,
               "viewerChromeActive": true,
               "viewerChromeOk": true,
               "resolvedTheme": "light"
@@ -733,27 +701,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1834,
-              "diagramWidth": 1808,
+              "readerWidth": 1705,
+              "diagramWidth": 1679,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
                 "diagramChromePx": 82,
                 "svgPx": 799,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -794,22 +762,22 @@
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
-                "diagramChromePx": 284,
-                "svgPx": 837,
+                "diagramChromePx": 219,
+                "svgPx": 901,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -817,7 +785,7 @@
               "hasNavigationDock": true,
               "legendDockIntersectionArea": 0,
               "dockStageIntersectionArea": 0,
-              "dockStageGap": 82.953125,
+              "dockStageGap": 50.734375,
               "requiredDockStageGap": 10,
               "viewerChromeStageOk": true,
               "viewerChromeReserve": 0,
@@ -850,27 +818,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1380,
-              "diagramWidth": 1354,
+              "readerWidth": 1318,
+              "diagramWidth": 1292,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 42,
                 "diagramChromePx": 82,
-                "svgPx": 598,
-                "cardsPx": 98,
-                "viewBoxHeight": 616
+                "svgPx": 615,
+                "cardsPx": 81,
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
-              "minimumProjectedNodeTextPx": 10.684361549497847,
-              "minimumProjectedNonEdgeTextPx": 10.684361549497847,
-              "minimumProjectedEdgeTextPx": 10.684361549497847,
-              "minimumProjectedNodeText": "Serve static app",
+              "viewBoxWidth": 1328,
+              "minimumProjectedNodeTextPx": 10.701807228915662,
+              "minimumProjectedNonEdgeTextPx": 10.701807228915662,
+              "minimumProjectedEdgeTextPx": 10.701807228915662,
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -906,27 +874,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1552,
-              "diagramWidth": 1526,
+              "readerWidth": 1536,
+              "diagramWidth": 1510,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
-                "diagramChromePx": 127,
-                "svgPx": 674,
+                "diagramChromePx": 82,
+                "svgPx": 719,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -934,10 +902,10 @@
               "hasNavigationDock": true,
               "legendDockIntersectionArea": 0,
               "dockStageIntersectionArea": 0,
-              "dockStageGap": 10.25,
+              "dockStageGap": 10.109375,
               "requiredDockStageGap": 10,
               "viewerChromeStageOk": true,
-              "viewerChromeReserve": 12,
+              "viewerChromeReserve": 56,
               "viewerChromeActive": true,
               "viewerChromeOk": true,
               "resolvedTheme": "light"
@@ -962,27 +930,27 @@
               "primaryLabelCollisions": [],
               "primaryLabelCheckStatus": "checked",
               "ok": true,
-              "readerWidth": 1834,
-              "diagramWidth": 1808,
+              "readerWidth": 1705,
+              "diagramWidth": 1679,
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
                 "diagramChromePx": 82,
                 "svgPx": 799,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1023,22 +991,22 @@
               "pageComposition": {
                 "bodyPaddingPx": 20,
                 "headerPx": 38,
-                "diagramChromePx": 284,
-                "svgPx": 837,
+                "diagramChromePx": 219,
+                "svgPx": 901,
                 "cardsPx": 81,
-                "viewBoxHeight": 616
+                "viewBoxHeight": 632
               },
-              "viewBoxWidth": 1394,
+              "viewBoxWidth": 1328,
               "minimumProjectedNodeTextPx": 11,
               "minimumProjectedNonEdgeTextPx": 11,
               "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Serve static app",
+              "minimumProjectedNodeText": "Two probes",
               "minimumProjectedNodeTextDetail": "edge",
               "minimumProjectedNodeTextOwner": {
                 "kind": "edge",
                 "id": null,
-                "from": "host",
-                "to": "ui"
+                "from": "connection",
+                "to": "controller"
               },
               "minimumRequiredNodeTextPx": 6,
               "readabilityOk": true,
@@ -1046,7 +1014,7 @@
               "hasNavigationDock": true,
               "legendDockIntersectionArea": 0,
               "dockStageIntersectionArea": 0,
-              "dockStageGap": 82.953125,
+              "dockStageGap": 50.734375,
               "requiredDockStageGap": 10,
               "viewerChromeStageOk": true,
               "viewerChromeReserve": 0,
@@ -1062,6 +1030,7 @@
           "contactSheet": null
         },
         "sidecars": {
+          "directory": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1",
           "receipt": "system-overview.browser-check.json",
           "files": []
         }
@@ -1074,20 +1043,20 @@
   },
   "diagnostics": [],
   "evidence": {
-    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize.json",
-    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize-summary.json",
-    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
+    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.finalize.json",
+    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-29T08:26:26.471Z",
-  "durationMs": 3319,
+  "finishedAt": "2026-12-30T07:54:13.967Z",
+  "durationMs": 3357,
   "update": {
     "status": "current",
     "installedVersion": "3.5.0",
     "availableVersion": "3.5.0",
     "releaseNotes": null,
     "checkedAt": "2026-12-29T08:26:23.380Z",
-    "source": "network",
+    "source": "cache",
     "noticeRequired": false,
     "noticeText": null
   }

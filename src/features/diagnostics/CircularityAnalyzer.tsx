@@ -15,9 +15,9 @@ import { StatTile } from './StatTile';
 type StickSide = 'left' | 'right';
 
 const primaryButtonClass =
-  'rounded-lg bg-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-teal-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400';
+  'rounded-lg bg-brand-strong px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
 const secondaryButtonClass =
-  'rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-slate-50 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-500';
+  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 
 const PLOT_CENTER = 120;
 const PLOT_SCALE = 100;
@@ -64,16 +64,34 @@ function CircularityRecorder() {
           viewBox="0 0 240 240"
           role="img"
           aria-label={chartLabel}
-          className="mx-auto h-auto w-full max-w-80 rounded-xl border border-slate-800 bg-slate-950/60"
+          className="mx-auto h-auto w-full max-w-80 rounded-2xl border border-line bg-surface"
         >
-          <line x1="20" y1="120" x2="220" y2="120" stroke="#1e293b" strokeWidth="1" />
-          <line x1="120" y1="20" x2="120" y2="220" stroke="#1e293b" strokeWidth="1" />
+          <g aria-hidden="true">
+            {Array.from({ length: SECTOR_COUNT }, (_, index) => {
+              const angle = (index / SECTOR_COUNT) * Math.PI * 2;
+              const inner = PLOT_SCALE - 8;
+              const outer = PLOT_SCALE + 6;
+              return (
+                <line
+                  key={index}
+                  x1={PLOT_CENTER + Math.cos(angle) * inner}
+                  y1={PLOT_CENTER + Math.sin(angle) * inner}
+                  x2={PLOT_CENTER + Math.cos(angle) * outer}
+                  y2={PLOT_CENTER + Math.sin(angle) * outer}
+                  stroke="var(--border-strong)"
+                  strokeWidth="1"
+                />
+              );
+            })}
+          </g>
+          <line x1="20" y1="120" x2="220" y2="120" stroke="var(--border-subtle)" strokeWidth="1" />
+          <line x1="120" y1="20" x2="120" y2="220" stroke="var(--border-subtle)" strokeWidth="1" />
           <circle
             cx="120"
             cy="120"
             r={EDGE_THRESHOLD * PLOT_SCALE}
             fill="none"
-            stroke="#334155"
+            stroke="var(--border-strong)"
             strokeWidth="1"
             strokeDasharray="3 5"
           />
@@ -82,27 +100,28 @@ function CircularityRecorder() {
             cy="120"
             r={PLOT_SCALE}
             fill="none"
-            stroke="#475569"
+            stroke="var(--text-secondary)"
+            strokeOpacity="0.6"
             strokeWidth="1.5"
           />
           {plotted.length > 1 ? (
             <polyline
               points={polyline}
               fill="none"
-              stroke="#2dd4bf"
-              strokeWidth="1.5"
+              stroke="var(--accent-primary)"
+              strokeWidth="1.75"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           ) : null}
-          <circle cx="120" cy="120" r="2" fill="#94a3b8" />
+          <circle cx="120" cy="120" r="2" fill="var(--text-secondary)" />
         </svg>
-        <p className="mt-3 text-center text-xs text-slate-500">
+        <p className="mt-3 text-center text-xs text-muted">
           Solid circle: full reach (1.00). Dashed circle: edge threshold (0.70). Y is up in the
           plot.
         </p>
         {stats.averageErrorPercent === null ? (
-          <p role="status" className="mt-2 text-center text-sm text-slate-400">
+          <p role="status" className="mt-2 text-center text-sm text-muted">
             Move the stick around the outer edge to measure.
           </p>
         ) : null}
@@ -110,17 +129,15 @@ function CircularityRecorder() {
 
       <Panel title="Measurements">
         <fieldset className="flex flex-wrap items-center gap-3">
-          <legend className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            Stick
-          </legend>
+          <legend className="text-xs font-medium uppercase tracking-wide text-muted">Stick</legend>
           {(['left', 'right'] as const).map((side) => (
             <label
               key={side}
               className={cx(
-                'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm',
+                'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors duration-150',
                 stick === side
-                  ? 'border-teal-400 bg-teal-500/10 text-teal-200'
-                  : 'border-slate-800 bg-slate-950/40 text-slate-300',
+                  ? 'border-brand bg-brand/10 text-brand'
+                  : 'border-line bg-canvas/40 text-ink',
               )}
             >
               <input
@@ -134,7 +151,7 @@ function CircularityRecorder() {
                     setPoints([]);
                   }
                 }}
-                className="accent-teal-400"
+                className="accent-brand"
               />
               {side === 'left' ? 'Left stick' : 'Right stick'}
             </label>
@@ -175,9 +192,7 @@ function CircularityRecorder() {
             label="Circularity error"
             stat="circularity-error"
             value={
-              stats.averageErrorPercent !== null
-                ? `${stats.averageErrorPercent.toFixed(1)}%`
-                : '—'
+              stats.averageErrorPercent !== null ? `${stats.averageErrorPercent.toFixed(1)}%` : '—'
             }
           />
           <StatTile
@@ -203,7 +218,7 @@ function CircularityRecorder() {
           />
         </dl>
 
-        <p className="mt-4 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-muted">
           Records samples when the stick leaves the center deadzone (0.15). Edge samples use a
           radius of 0.70 or more. The trace keeps the newest 5000 samples.
         </p>
