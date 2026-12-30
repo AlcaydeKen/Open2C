@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
+import { Download, Eraser, ScrollText } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
+import { SettingRow } from '../../components/ui/SettingRow';
 import { BUTTON_LABELS } from '../../domain/input';
 import {
   buildReportLogExportFile,
@@ -11,7 +13,7 @@ import { downloadTextFile } from '../../lib/download';
 import { useLogStore } from '../../stores/logStore';
 
 const secondaryButtonClass =
-  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 
 const VISIBLE_ENTRY_LIMIT = 50;
 const listStyle: CSSProperties = { maxHeight: '24rem' };
@@ -54,28 +56,36 @@ export function ReportLogPage() {
         it. Nothing is saved to browser storage or sent over the network.
       </p>
 
-      <Panel title="Log controls">
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(event) => setEnabled(event.target.checked)}
-            className="h-4 w-4 accent-brand"
-          />
-          Enable report log
-        </label>
-        <p className="mt-2 text-xs text-muted">
+      <Panel title="Log controls" flush>
+        <SettingRow
+          label={<label htmlFor="report-log-enabled">Capture events</label>}
+          description="Records HID probe traffic and Gamepad state changes in memory."
+          icon={ScrollText}
+        >
+          <label className="flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-canvas/60 px-3 text-xs font-semibold text-ink">
+            <input
+              id="report-log-enabled"
+              type="checkbox"
+              checked={enabled}
+              onChange={(event) => setEnabled(event.target.checked)}
+              className="h-4 w-4 accent-brand"
+            />
+            Enable report log
+          </label>
+        </SettingRow>
+        <p className="border-b border-line px-4 py-2.5 text-xs leading-relaxed text-muted">
           Logging stays on while you move between pages in this tab. Reload clears the log and turns
           logging off. The controller still only receives the two read-only probes.
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-2.5">
           <button
             type="button"
             className={secondaryButtonClass}
             disabled={entries.length === 0 && dropped === 0}
             onClick={clear}
           >
+            <Eraser aria-hidden="true" className="h-3.5 w-3.5" />
             Clear
           </button>
           <button
@@ -84,11 +94,12 @@ export function ReportLogPage() {
             disabled={entries.length === 0}
             onClick={handleExport}
           >
+            <Download aria-hidden="true" className="h-3.5 w-3.5" />
             Export log
           </button>
         </div>
 
-        <p role="status" className="mt-3 text-sm text-ink">
+        <p role="status" className="border-t border-line px-4 py-2.5 text-sm text-ink">
           <span data-log-count={entries.length}>
             Entries: {entries.length} / {REPORT_LOG_CAP}
           </span>

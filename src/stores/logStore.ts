@@ -74,12 +74,13 @@ export const useLogStore = create<LogStoreState>((set, get) => ({
   },
 
   clear: () => {
-    set({
+    set((state) => ({
       entries: [],
       dropped: 0,
       nextSeq: 1,
-      previousGamepad: null,
-    });
+      // Keep the last input summary so the next frame does not re-log the same unchanged state.
+      previousGamepad: state.previousGamepad,
+    }));
   },
 
   recordHidReport: (direction, reportId, bytes) => {

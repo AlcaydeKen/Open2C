@@ -1,11 +1,12 @@
 import * as Tabs from '@radix-ui/react-tabs';
+import { CheckCircle2, FlaskConical, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
 import { cx } from '../../lib/utils';
 import { detectBrowserSupport, readEnvironment } from './browserSupport';
 
 const tabTriggerClass =
-  'border-b-2 border-transparent px-1 pb-2 text-sm font-medium text-muted transition-colors duration-150 hover:text-ink data-[state=active]:border-brand data-[state=active]:text-brand';
+  'inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors duration-150 hover:text-ink data-[state=active]:bg-brand-strong data-[state=active]:text-accent-contrast';
 
 export function SupportPage() {
   const checks = detectBrowserSupport(readEnvironment());
@@ -32,10 +33,15 @@ export function SupportPage() {
                 </div>
                 <span
                   className={cx(
-                    'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium',
+                    'inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium',
                     check.ok ? 'bg-ok/15 text-ok' : 'bg-danger/15 text-danger',
                   )}
                 >
+                  {check.ok ? (
+                    <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />
+                  ) : (
+                    <XCircle aria-hidden="true" className="h-3.5 w-3.5" />
+                  )}
                   {check.ok ? 'Available' : 'Not available'}
                 </span>
               </li>
@@ -48,14 +54,20 @@ export function SupportPage() {
 
         <Panel title="Device and driver limits">
           <Tabs.Root defaultValue="readonly">
-            <Tabs.List aria-label="Support topics" className="flex gap-4 border-b border-line">
+            <Tabs.List
+              aria-label="Support topics"
+              className="inline-flex flex-wrap gap-0.5 rounded-xl border border-line bg-canvas/60 p-0.5"
+            >
               <Tabs.Trigger value="readonly" className={tabTriggerClass}>
+                <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
                 v1 read-only
               </Tabs.Trigger>
               <Tabs.Trigger value="stock" className={tabTriggerClass}>
+                <TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" />
                 Stock v1.09 limit
               </Tabs.Trigger>
               <Tabs.Trigger value="v2" className={tabTriggerClass}>
+                <FlaskConical aria-hidden="true" className="h-3.5 w-3.5" />
                 v2 plans
               </Tabs.Trigger>
             </Tabs.List>

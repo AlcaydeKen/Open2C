@@ -1,25 +1,43 @@
 @import 'tailwindcss';
 
-@theme {
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
 }
 
-/* Light theme (default): warm studio alabaster, crisp white cards, mint accents. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans:
+    'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+/* Light theme (default): warm studio alabaster, white cards, signal teal/cyan accents. */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg-canvas: #f6f5f1;
+  --bg-canvas: #f8f7f4;
   --bg-surface: #ffffff;
-  --bg-elevated: #efeee8;
-  --border-subtle: #e2e0d8;
-  --border-strong: #cfccc2;
-  --text-primary: #18181b;
-  --text-secondary: #52525b;
+  --bg-elevated: #efeee9;
+  --border-subtle: #e4e2dc;
+  --border-strong: #cbc8bf;
+  --text-primary: #141518;
+  --text-secondary: #5b5f66;
   --accent-primary: #0d9488;
   --accent-strong: #0f766e;
-  --accent-bright: #10b981;
+  --accent-bright: #0284c7;
   --accent-hover: #115e59;
   --accent-ink: #0f766e;
   --accent-contrast: #ffffff;
@@ -28,34 +46,41 @@
   --status-danger: #be123c;
   --status-info: #0369a1;
 
-  --shadow-highlight: rgb(24 24 27 / 0.04);
-  --shadow-drop: rgb(24 24 27 / 0.18);
-  --shadow-drop-strong: rgb(24 24 27 / 0.22);
+  --shadow-highlight: rgb(20 21 24 / 0.04);
+  --shadow-drop: rgb(20 21 24 / 0.16);
+  --shadow-drop-strong: rgb(20 21 24 / 0.2);
   --button-highlight: rgb(255 255 255 / 0.28);
-  --cta-glow: rgb(13 148 136 / 0.45);
+  --cta-glow: rgb(13 148 136 / 0.42);
   --notice-highlight: rgb(180 83 9 / 0.1);
   --brand-highlight: rgb(13 148 136 / 0.18);
 
-  --spotlight-a: rgb(13 148 136 / 0.08);
-  --spotlight-b: rgb(16 185 129 / 0.05);
-  --dot-color: rgb(24 24 27 / 0.1);
+  --spotlight-a: rgb(13 148 136 / 0.1);
+  --spotlight-b: rgb(2 132 199 / 0.06);
+  --dot-color: rgb(20 21 24 / 0.08);
+  --grid-line: rgb(20 21 24 / 0.045);
 
-  /* Controller diagram palette. */
-  --controller-body-top: #ffffff;
-  --controller-body-mid: #f2f1ec;
-  --controller-body-bottom: #e0ded6;
-  --controller-grip-top: #e9e7e0;
-  --controller-grip-bottom: #d2d0c7;
-  --controller-face-top: #ffffff;
-  --controller-face-bottom: #eceae4;
-  --controller-stroke: #b9b6ab;
-  --controller-stroke-soft: #d8d6ce;
-  --controller-highlight: #ffffff;
+  /* Chassis finish: Mint (default). */
+  --chassis-body-top: #ffffff;
+  --chassis-body-mid: #f1f8f6;
+  --chassis-body-bottom: #d9ede7;
+  --chassis-grip-top: #e7f2ef;
+  --chassis-grip-bottom: #cfe3dd;
+  --chassis-face-top: #ffffff;
+  --chassis-face-bottom: #eef5f3;
+  --chassis-stroke: #b6c6c1;
+  --chassis-stroke-soft: #d8e4e0;
+  --chassis-highlight: #ffffff;
+  --chassis-accent: #0d9488;
+  --chassis-accent-soft: #ccfbf1;
+  --chassis-trigger-top: #14b8a6;
+  --chassis-trigger-bottom: #0d9488;
+
+  /* Controller interactive palette. */
   --controller-button-fill: #ffffff;
   --controller-button-stroke: #b9b6ab;
-  --controller-button-text: #18181b;
-  --controller-button-status: #52525b;
-  --controller-button-shadow: rgb(24 24 27 / 0.12);
+  --controller-button-text: #141518;
+  --controller-button-status: #5b5f66;
+  --controller-button-shadow: rgb(20 21 24 / 0.14);
   --controller-button-active-fill: #ccfbf1;
   --controller-button-active-stroke: #0d9488;
   --controller-button-active-text: #115e59;
@@ -72,54 +97,113 @@
   --controller-stick-knob-bottom: #0f766e;
   --controller-stick-ring-soft: #5eead4;
   --controller-stick-highlight: #d1fae5;
-  --controller-trigger-top: #10b981;
-  --controller-trigger-bottom: #0d9488;
+  --controller-trigger-top: #0d9488;
+  --controller-trigger-bottom: #0284c7;
 }
 
-/* Dark theme: true neutral carbon/obsidian with mint telemetry highlights. */
+/* Light chassis finishes. */
+[data-finish='charcoal'] {
+  --chassis-body-top: #3d4048;
+  --chassis-body-mid: #2a2c32;
+  --chassis-body-bottom: #1b1d21;
+  --chassis-grip-top: #2c2e34;
+  --chassis-grip-bottom: #15161a;
+  --chassis-face-top: #34373e;
+  --chassis-face-bottom: #23252a;
+  --chassis-stroke: #555963;
+  --chassis-stroke-soft: #3c3f47;
+  --chassis-highlight: #ffffff;
+  --chassis-accent: #0d9488;
+  --chassis-accent-soft: #134e4a;
+  --chassis-trigger-top: #14b8a6;
+  --chassis-trigger-bottom: #0d9488;
+}
+
+[data-finish='peach'] {
+  --chassis-body-top: #fff3eb;
+  --chassis-body-mid: #fde4d6;
+  --chassis-body-bottom: #f6c9b3;
+  --chassis-grip-top: #fce6d9;
+  --chassis-grip-bottom: #f2bfa6;
+  --chassis-face-top: #fff7f1;
+  --chassis-face-bottom: #fbe3d6;
+  --chassis-stroke: #d9a993;
+  --chassis-stroke-soft: #f0cdbd;
+  --chassis-highlight: #ffffff;
+  --chassis-accent: #d97757;
+  --chassis-accent-soft: #fde4d6;
+  --chassis-trigger-top: #e88d6d;
+  --chassis-trigger-bottom: #c9643f;
+}
+
+[data-finish='green'] {
+  --chassis-body-top: #f2fbf0;
+  --chassis-body-mid: #e0f3dc;
+  --chassis-body-bottom: #c0e0b7;
+  --chassis-grip-top: #e3f3df;
+  --chassis-grip-bottom: #b9d9af;
+  --chassis-face-top: #f7fdf5;
+  --chassis-face-bottom: #d9edd4;
+  --chassis-stroke: #9cbd93;
+  --chassis-stroke-soft: #cfe3ca;
+  --chassis-highlight: #ffffff;
+  --chassis-accent: #16a34a;
+  --chassis-accent-soft: #dcfce7;
+  --chassis-trigger-top: #22c55e;
+  --chassis-trigger-bottom: #16a34a;
+}
+
+/* Dark theme: matte graphite, crisp off-white text, vibrant signal teal telemetry. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg-canvas: #0d0d0f;
-  --bg-surface: #151518;
-  --bg-elevated: #1e1e22;
-  --border-subtle: #26262b;
-  --border-strong: #3a3a41;
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --accent-primary: #10b981;
-  --accent-strong: #10b981;
-  --accent-bright: #34d399;
-  --accent-hover: #34d399;
-  --accent-ink: #34d399;
-  --accent-contrast: #04120f;
-  --status-success: #34d399;
+  --bg-canvas: #0e0f12;
+  --bg-surface: #15171c;
+  --bg-elevated: #1d2027;
+  --border-subtle: #242832;
+  --border-strong: #343b4a;
+  --text-primary: #f4f5f7;
+  --text-secondary: #98a2b3;
+  --accent-primary: #2dd4bf;
+  --accent-strong: #2dd4bf;
+  --accent-bright: #38bdf8;
+  --accent-hover: #5eead4;
+  --accent-ink: #5eead4;
+  --accent-contrast: #042f2e;
+  --status-success: #2dd4bf;
   --status-warning: #fbbf24;
   --status-danger: #fb7185;
-  --status-info: #7dd3fc;
+  --status-info: #38bdf8;
 
   --shadow-highlight: rgb(255 255 255 / 0.06);
   --shadow-drop: rgb(0 0 0 / 0.55);
   --shadow-drop-strong: rgb(0 0 0 / 0.8);
   --button-highlight: rgb(255 255 255 / 0.25);
-  --cta-glow: rgb(16 185 129 / 0.55);
+  --cta-glow: rgb(45 212 191 / 0.45);
   --notice-highlight: rgb(251 191 36 / 0.12);
   --brand-highlight: rgb(153 246 228 / 0.3);
 
-  --spotlight-a: rgb(16 185 129 / 0.1);
-  --spotlight-b: rgb(16 185 129 / 0.04);
-  --dot-color: rgb(244 244 245 / 0.08);
+  --spotlight-a: rgb(45 212 191 / 0.1);
+  --spotlight-b: rgb(56 189 248 / 0.04);
+  --dot-color: rgb(244 245 247 / 0.08);
+  --grid-line: rgb(244 245 247 / 0.05);
 
-  /* Controller diagram palette. */
-  --controller-body-top: #222429;
-  --controller-body-mid: #17181b;
-  --controller-body-bottom: #101013;
-  --controller-grip-top: #1a1b1f;
-  --controller-grip-bottom: #0f1012;
-  --controller-face-top: #23252a;
-  --controller-face-bottom: #15161a;
-  --controller-stroke: #3a3a42;
-  --controller-stroke-soft: #26262b;
-  --controller-highlight: #f4f4f5;
+  /* Chassis finish: Mint in dark mode. */
+  --chassis-body-top: #232e2d;
+  --chassis-body-mid: #182221;
+  --chassis-body-bottom: #0f1817;
+  --chassis-grip-top: #1a2423;
+  --chassis-grip-bottom: #0b1211;
+  --chassis-face-top: #2a3635;
+  --chassis-face-bottom: #131c1b;
+  --chassis-stroke: #3d4a48;
+  --chassis-stroke-soft: #26312f;
+  --chassis-highlight: #e6fffa;
+  --chassis-accent: #2dd4bf;
+  --chassis-accent-soft: #134e4a;
+  --chassis-trigger-top: #2dd4bf;
+  --chassis-trigger-bottom: #0f766e;
+
+  /* Controller interactive palette. */
   --controller-button-fill: #1b1c20;
   --controller-button-stroke: #4a4a54;
   --controller-button-text: #e4e4e7;
@@ -143,6 +227,58 @@
   --controller-stick-highlight: #99f6e4;
   --controller-trigger-top: #2dd4bf;
   --controller-trigger-bottom: #0f766e;
+}
+
+/* Dark chassis finishes. */
+:root[data-theme='dark'] [data-finish='charcoal'] {
+  --chassis-body-top: #2b2d33;
+  --chassis-body-mid: #1a1c20;
+  --chassis-body-bottom: #101114;
+  --chassis-grip-top: #202227;
+  --chassis-grip-bottom: #0c0d10;
+  --chassis-face-top: #32353c;
+  --chassis-face-bottom: #17181c;
+  --chassis-stroke: #4d515c;
+  --chassis-stroke-soft: #2d3038;
+  --chassis-highlight: #ffffff;
+  --chassis-accent: #2dd4bf;
+  --chassis-accent-soft: #134e4a;
+  --chassis-trigger-top: #2dd4bf;
+  --chassis-trigger-bottom: #0f766e;
+}
+
+:root[data-theme='dark'] [data-finish='peach'] {
+  --chassis-body-top: #3b2a23;
+  --chassis-body-mid: #2a1d18;
+  --chassis-body-bottom: #1a1210;
+  --chassis-grip-top: #30211b;
+  --chassis-grip-bottom: #160f0d;
+  --chassis-face-top: #422f27;
+  --chassis-face-bottom: #1e1512;
+  --chassis-stroke: #5d4338;
+  --chassis-stroke-soft: #3a2a23;
+  --chassis-highlight: #fff1e8;
+  --chassis-accent: #fb923c;
+  --chassis-accent-soft: #431407;
+  --chassis-trigger-top: #fdba74;
+  --chassis-trigger-bottom: #ea580c;
+}
+
+:root[data-theme='dark'] [data-finish='green'] {
+  --chassis-body-top: #203021;
+  --chassis-body-mid: #172318;
+  --chassis-body-bottom: #0e160f;
+  --chassis-grip-top: #1b291c;
+  --chassis-grip-bottom: #0a100b;
+  --chassis-face-top: #263727;
+  --chassis-face-bottom: #121a13;
+  --chassis-stroke: #3c523e;
+  --chassis-stroke-soft: #27372a;
+  --chassis-highlight: #f0fff4;
+  --chassis-accent: #4ade80;
+  --chassis-accent-soft: #14532d;
+  --chassis-trigger-top: #4ade80;
+  --chassis-trigger-bottom: #16a34a;
 }
 
 @theme inline {
@@ -177,6 +313,14 @@ body {
   color: var(--text-primary);
 }
 
+code,
+kbd,
+samp,
+pre,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Studio canvas: faint dot grid with a soft radial spotlight behind the workspace. */
 .studio-canvas {
   background-image:
@@ -192,6 +336,32 @@ body {
     center top,
     0 0;
   background-repeat: no-repeat, no-repeat, repeat;
+}
+
+/* Landing hero: hairline grid with soft brand spotlights. */
+.landing-hero {
+  background-image:
+    radial-gradient(760px 440px at 82% 4%, var(--spotlight-a), transparent 68%),
+    radial-gradient(620px 380px at 6% 0%, var(--spotlight-b), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+.landing-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+
+/* Interactive hardware highlights. */
+.controller-part {
+  transition: filter 150ms ease-out;
+}
+
+.controller-part:hover {
+  filter: brightness(1.08) drop-shadow(0 0 8px var(--cta-glow));
 }
 
 /* Theme-aware elevation helpers. */

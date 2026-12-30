@@ -12,11 +12,15 @@ export const ROUTES = [
   { id: 'support', hash: '#/support', label: 'Support' },
 ] as const;
 
-export type RouteId = (typeof ROUTES)[number]['id'];
+export type WorkspaceRouteId = (typeof ROUTES)[number]['id'];
+export type RouteId = WorkspaceRouteId | 'landing';
 
 export function getRouteFromHash(hash: string): RouteId {
   const path = hash.split('?')[0];
-  return ROUTES.find((route) => route.hash === path)?.id ?? 'connection';
+  if (path === '' || path === '#' || path === '#/' || path === '/') {
+    return 'landing';
+  }
+  return ROUTES.find((route) => route.hash === path)?.id ?? 'landing';
 }
 
 export function useHashRoute(): RouteId {

@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { getRouteFromHash } from './routes';
 
 describe('getRouteFromHash', () => {
-  it('maps known hashes to routes', () => {
+  it('maps the root hash to the landing page and known hashes to workspace routes', () => {
+    expect(getRouteFromHash('')).toBe('landing');
+    expect(getRouteFromHash('#/')).toBe('landing');
+    expect(getRouteFromHash('#/connection')).toBe('connection');
     expect(getRouteFromHash('#/support')).toBe('support');
     expect(getRouteFromHash('#/diagnostics?tab=polling')).toBe('diagnostics');
     expect(getRouteFromHash('#/remap')).toBe('remap');
@@ -10,8 +13,8 @@ describe('getRouteFromHash', () => {
     expect(getRouteFromHash('#/report-log')).toBe('report-log');
   });
 
-  it('falls back to connection for empty or unknown hashes', () => {
-    expect(getRouteFromHash('')).toBe('connection');
-    expect(getRouteFromHash('#/unknown')).toBe('connection');
+  it('falls back to landing for unknown hashes', () => {
+    expect(getRouteFromHash('#/unknown')).toBe('landing');
+    expect(getRouteFromHash('#features')).toBe('landing');
   });
 });

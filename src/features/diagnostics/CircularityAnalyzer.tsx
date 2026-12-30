@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CircleDot, Eraser, Pause, Play } from 'lucide-react';
 import { Panel } from '../../components/ui/Panel';
+import { SegmentedPills, type SegmentedOption } from '../../components/ui/SegmentedPills';
+import { SettingRow } from '../../components/ui/SettingRow';
 import {
   appendTraceSample,
   computeCircularityStats,
@@ -8,16 +11,20 @@ import {
   SECTOR_COUNT,
   type TracePoint,
 } from '../../domain/diagnostics';
-import { cx } from '../../lib/utils';
 import { useInputStore } from '../../stores/inputStore';
 import { StatTile } from './StatTile';
 
 type StickSide = 'left' | 'right';
 
+const STICK_OPTIONS: readonly SegmentedOption<StickSide>[] = [
+  { value: 'left', label: 'Left stick' },
+  { value: 'right', label: 'Right stick' },
+];
+
 const primaryButtonClass =
-  'rounded-lg bg-brand-strong px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-strong px-4 py-2 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
 const secondaryButtonClass =
-  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 
 const PLOT_CENTER = 120;
 const PLOT_SCALE = 100;
@@ -127,44 +134,34 @@ function CircularityRecorder() {
         ) : null}
       </Panel>
 
-      <Panel title="Measurements">
-        <fieldset className="flex flex-wrap items-center gap-3">
-          <legend className="text-xs font-medium uppercase tracking-wide text-muted">Stick</legend>
-          {(['left', 'right'] as const).map((side) => (
-            <label
-              key={side}
-              className={cx(
-                'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors duration-150',
-                stick === side
-                  ? 'border-brand bg-brand/10 text-brand'
-                  : 'border-line bg-canvas/40 text-ink',
-              )}
-            >
-              <input
-                type="radio"
-                name="circularity-stick"
-                value={side}
-                checked={stick === side}
-                onChange={() => {
-                  if (side !== stick) {
-                    setStick(side);
-                    setPoints([]);
-                  }
-                }}
-                className="accent-brand"
-              />
-              {side === 'left' ? 'Left stick' : 'Right stick'}
-            </label>
-          ))}
-        </fieldset>
+      <Panel title="Measurements" flush>
+        <SettingRow
+          label="Stick under test"
+          description="Switching sticks clears the current trace."
+          icon={CircleDot}
+        >
+          <SegmentedPills<StickSide>
+            name="circularity-stick"
+            ariaLabel="Stick under test"
+            value={stick}
+            options={STICK_OPTIONS}
+            onChange={(side) => {
+              if (side !== stick) {
+                setStick(side);
+                setPoints([]);
+              }
+            }}
+          />
+        </SettingRow>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 px-4 py-2.5">
           <button
             type="button"
             className={primaryButtonClass}
             disabled={running}
             onClick={() => setRunning(true)}
           >
+            <Play aria-hidden="true" className="h-3.5 w-3.5" />
             Start
           </button>
           <button
@@ -173,6 +170,7 @@ function CircularityRecorder() {
             disabled={!running}
             onClick={() => setRunning(false)}
           >
+            <Pause aria-hidden="true" className="h-3.5 w-3.5" />
             Pause
           </button>
           <button
@@ -183,11 +181,12 @@ function CircularityRecorder() {
               setPoints([]);
             }}
           >
+            <Eraser aria-hidden="true" className="h-3.5 w-3.5" />
             Clear
           </button>
         </div>
 
-        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <dl className="grid grid-cols-2 gap-2 px-4 pt-1 pb-3 sm:grid-cols-3">
           <StatTile
             label="Circularity error"
             stat="circularity-error"
@@ -218,7 +217,7 @@ function CircularityRecorder() {
           />
         </dl>
 
-        <p className="mt-4 text-xs text-muted">
+        <p className="border-t border-line px-4 py-2.5 text-xs text-muted">
           Records samples when the stick leaves the center deadzone (0.15). Edge samples use a
           radius of 0.70 or more. The trace keeps the newest 5000 samples.
         </p>

@@ -1,6 +1,9 @@
 import { useState } from 'react';
+import { Plus, RotateCcw, Spline, Trash2 } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
+import { SegmentedPills, type SegmentedOption } from '../../components/ui/SegmentedPills';
+import { SettingRow } from '../../components/ui/SettingRow';
 import {
   addCustomPoint,
   CURVE_KIND_LABELS,
@@ -18,10 +21,15 @@ import { useInputStore } from '../../stores/inputStore';
 import { useProfileStore } from '../../stores/profileStore';
 import { CurveChart } from './CurveChart';
 
+const CURVE_OPTIONS: readonly SegmentedOption<CurveKind>[] = CURVE_KINDS.map((kind) => ({
+  value: kind,
+  label: CURVE_KIND_LABELS[kind],
+}));
+
 const secondaryButtonClass =
-  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 const smallButtonClass =
-  'rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1 rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 const numberInputClass =
   'w-20 rounded-md border border-line bg-canvas px-2 py-1.5 font-mono text-sm text-ink transition-colors duration-150 focus:border-brand focus:outline-none disabled:border-line disabled:text-muted';
 
@@ -160,41 +168,30 @@ export function TriggerCurvesPage() {
           </p>
         </Panel>
 
-        <Panel title="Curve settings">
-          <p className="rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-sm text-warn">
+        <Panel title="Curve settings" flush>
+          <p className="border-b border-line bg-warn/10 px-4 py-2.5 text-sm text-warn">
             App-only curve. Does not change the controller.
           </p>
 
-          <fieldset className="mt-4">
-            <legend className="text-xs font-medium tracking-wide text-muted uppercase">
-              Curve
-            </legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {CURVE_KINDS.map((kind) => (
-                <label
-                  key={kind}
-                  className={cx(
-                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors duration-150',
-                    curve.kind === kind
-                      ? 'border-brand bg-brand/10 text-brand'
-                      : 'border-line bg-canvas/40 text-ink',
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="trigger-curve"
-                    value={kind}
-                    checked={curve.kind === kind}
-                    onChange={() => selectKind(kind)}
-                    className="accent-brand"
-                  />
-                  {CURVE_KIND_LABELS[kind]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <SettingRow
+            label="Response curve"
+            description="Presets update mapped output instantly. Custom starts with 3 points."
+            icon={Spline}
+          >
+            <SegmentedPills<CurveKind>
+              name="trigger-curve"
+              ariaLabel="Response curve"
+              value={curve.kind}
+              options={CURVE_OPTIONS}
+              onChange={selectKind}
+            />
+          </SettingRow>
 
-          <div className="mt-4">
+          <SettingRow
+            label="Reset to default"
+            description="Return to a straight linear response."
+            icon={RotateCcw}
+          >
             <button
               type="button"
               className={secondaryButtonClass}
@@ -205,12 +202,12 @@ export function TriggerCurvesPage() {
             >
               Reset curve to Linear
             </button>
-          </div>
+          </SettingRow>
 
           {curve.kind === 'custom' ? (
-            <div className="mt-5 border-t border-line pt-4">
+            <div className="px-4 py-3">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-xs font-medium uppercase tracking-wide text-muted">
+                <h3 className="text-xs font-semibold tracking-wide text-muted uppercase">
                   Custom points
                 </h3>
                 <button
@@ -219,15 +216,21 @@ export function TriggerCurvesPage() {
                   disabled={curve.points.length >= MAX_CUSTOM_POINTS}
                   onClick={addPoint}
                 >
+                  <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                   Add point
                 </button>
               </div>
-              <ol className="mt-3 space-y-2">
+              <ol className="mt-2 divide-y divide-line rounded-xl border border-line bg-canvas/40">
                 {curve.points.map((point, index) => {
                   const isEndpoint = index === 0 || index === curve.points.length - 1;
                   return (
-                    <li key={index} className="flex flex-wrap items-center gap-2">
-                      <span className="w-14 text-xs text-muted">Point {index + 1}</span>
+                    <li
+                      key={index}
+                      className="flex flex-wrap items-center gap-2 px-3 py-2"
+                    >
+                      <span className="w-14 font-mono text-xs text-muted tabular-nums">
+                        Point {index + 1}
+                      </span>
                       <label className="flex items-center gap-1 text-xs text-muted">
                         X
                         <input
@@ -263,14 +266,15 @@ export function TriggerCurvesPage() {
                         />
                       </label>
                       {isEndpoint ? (
-                        <span className="text-xs text-muted">Fixed</span>
+                        <span className="ml-auto text-xs text-muted">Fixed</span>
                       ) : (
                         <button
                           type="button"
-                          className={smallButtonClass}
+                          className={cx(smallButtonClass, 'ml-auto')}
                           aria-label={`Remove point ${index + 1}`}
                           onClick={() => removePoint(index)}
                         >
+                          <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                           Remove
                         </button>
                       )}
@@ -278,7 +282,7 @@ export function TriggerCurvesPage() {
                   );
                 })}
               </ol>
-              <p className="mt-3 text-xs text-muted">
+              <p className="mt-2.5 text-xs text-muted">
                 2–8 points. First point fixed at (0, 0), last point fixed at (1, 1). X must increase
                 from left to right.
               </p>

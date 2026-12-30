@@ -1,10 +1,11 @@
 import * as Tabs from '@radix-ui/react-tabs';
+import { CircleDot, Timer } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { CircularityAnalyzer } from './CircularityAnalyzer';
 import { PollingAnalyzer } from './PollingAnalyzer';
 
 const triggerClass =
-  'rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-muted transition-colors duration-150 hover:text-ink data-[state=active]:border-brand/30 data-[state=active]:bg-brand/15 data-[state=active]:text-brand';
+  'inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors duration-150 hover:text-ink data-[state=active]:bg-brand-strong data-[state=active]:text-accent-contrast';
 
 export function DiagnosticsPage() {
   return (
@@ -17,12 +18,14 @@ export function DiagnosticsPage() {
       <Tabs.Root defaultValue="circularity">
         <Tabs.List
           aria-label="Diagnostics analyzers"
-          className="inline-flex gap-1 rounded-xl border border-line/70 bg-surface/50 p-1"
+          className="inline-flex gap-0.5 rounded-xl border border-line bg-canvas/60 p-0.5"
         >
           <Tabs.Trigger value="circularity" className={triggerClass}>
+            <CircleDot aria-hidden="true" className="h-3.5 w-3.5" />
             Stick circularity
           </Tabs.Trigger>
           <Tabs.Trigger value="polling" className={triggerClass}>
+            <Timer aria-hidden="true" className="h-3.5 w-3.5" />
             Polling rate
           </Tabs.Trigger>
         </Tabs.List>
