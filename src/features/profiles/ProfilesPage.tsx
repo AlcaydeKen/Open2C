@@ -1,6 +1,19 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  Check,
+  Download,
+  FolderOpen,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Save,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
+import { SettingRow } from '../../components/ui/SettingRow';
 import {
   CURVE_KIND_LABELS,
   CURVE_KINDS,
@@ -13,14 +26,13 @@ import { downloadTextFile } from '../../lib/download';
 import { useProfileStore } from '../../stores/profileStore';
 
 const pressClass = 'transition duration-150 ease-out active:scale-[0.98] disabled:active:scale-100';
-const primaryButtonClass =
-  'rounded-lg bg-brand-strong px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
-const secondaryButtonClass = `rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:border-line disabled:text-muted ${pressClass}`;
-const dangerButtonClass = `rounded-lg border border-danger/40 px-4 py-2.5 text-sm font-medium text-danger hover:border-danger hover:bg-danger/10 disabled:cursor-not-allowed disabled:border-line disabled:text-muted ${pressClass}`;
-const rowButtonClass = `rounded-md border border-line px-3 py-2 text-xs font-medium text-ink hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:border-line disabled:text-muted ${pressClass}`;
-const rowDangerButtonClass = `rounded-md border border-danger/40 px-3 py-2 text-xs font-medium text-danger hover:border-danger hover:bg-danger/10 disabled:cursor-not-allowed disabled:border-line disabled:text-muted ${pressClass}`;
+const primaryButtonClass = `inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-strong px-4 py-2 text-sm font-semibold text-accent-contrast shadow-button hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted ${pressClass}`;
+const secondaryButtonClass = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:border-line disabled:text-muted ${pressClass}`;
+const dangerButtonClass = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-danger/40 px-4 py-2 text-sm font-medium text-danger hover:border-danger hover:bg-danger/10 disabled:cursor-not-allowed disabled:border-line disabled:text-muted ${pressClass}`;
+const rowButtonClass = `inline-flex items-center justify-center gap-1 rounded-md border border-line px-2.5 py-1.5 text-xs font-medium text-ink hover:border-line-strong hover:text-ink disabled:cursor-not-allowed disabled:border-line disabled:text-muted ${pressClass}`;
+const rowDangerButtonClass = `inline-flex items-center justify-center gap-1 rounded-md border border-danger/40 px-2.5 py-1.5 text-xs font-medium text-danger hover:border-danger hover:bg-danger/10 disabled:cursor-not-allowed disabled:border-line disabled:text-muted ${pressClass}`;
 const fieldClass =
-  'mt-1.5 w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink transition-colors duration-150 placeholder:text-muted focus:border-brand focus:outline-none';
+  'w-48 rounded-lg border border-line bg-canvas px-3 py-1.5 text-sm text-ink transition-colors duration-150 placeholder:text-muted focus:border-brand focus:outline-none sm:w-52';
 
 export function ProfilesPage() {
   const profiles = useProfileStore((state) => state.profiles);
@@ -135,12 +147,14 @@ export function ProfilesPage() {
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <Panel title="New profile">
-          <form onSubmit={(event) => void handleCreate(event)} className="space-y-4">
-            <div>
-              <label htmlFor="profile-name" className="text-xs font-medium text-ink">
-                Profile name
-              </label>
+        <Panel title="New profile" flush>
+          <form onSubmit={(event) => void handleCreate(event)}>
+            <SettingRow
+              label={
+                <label htmlFor="profile-name">Profile name</label>
+              }
+              icon={FolderOpen}
+            >
               <input
                 id="profile-name"
                 type="text"
@@ -152,11 +166,13 @@ export function ProfilesPage() {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
               />
-            </div>
-            <div>
-              <label htmlFor="profile-curve" className="text-xs font-medium text-ink">
-                Base curve
-              </label>
+            </SettingRow>
+            <SettingRow
+              label={
+                <label htmlFor="profile-curve">Base curve</label>
+              }
+              description="Start from a preset or from the default custom points."
+            >
               <select
                 id="profile-curve"
                 className={fieldClass}
@@ -169,26 +185,31 @@ export function ProfilesPage() {
                   </option>
                 ))}
               </select>
+            </SettingRow>
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+              <p className="max-w-xs text-xs leading-relaxed text-muted">
+                Custom profiles start with three points. Apply the profile, then edit its points on
+                the Trigger curves page. Valid edits save to the profile.
+              </p>
+              <button type="submit" className={primaryButtonClass}>
+                <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+                Create profile
+              </button>
             </div>
-            <button type="submit" className={primaryButtonClass}>
-              Create profile
-            </button>
-            <p className="text-xs text-muted">
-              Custom profiles start with three points. Apply the profile, then edit its points on
-              the Trigger curves page. Valid edits save to the profile.
-            </p>
           </form>
         </Panel>
 
-        <Panel title="Local profiles">
+        <Panel title="Local profiles" flush>
           {!loaded ? (
-            <p role="status">Loading profiles...</p>
+            <p role="status" className="px-4 py-3">
+              Loading profiles...
+            </p>
           ) : profiles.length === 0 ? (
-            <p className="text-sm text-muted">
+            <p className="px-4 py-3 text-sm text-muted">
               No local profiles. Create one, or reset to the three seeded defaults.
             </p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-line">
               {profiles.map((profile) => {
                 const isActive = profile.id === activeProfileId;
                 const isRenaming = renamingId === profile.id;
@@ -196,7 +217,7 @@ export function ProfilesPage() {
                   <li
                     key={profile.id}
                     data-profile-name={profile.name}
-                    className="rounded-xl border border-line/80 bg-canvas/50 p-3 shadow-inset"
+                    className="px-4 py-2.5"
                   >
                     {isRenaming ? (
                       <form
@@ -208,11 +229,12 @@ export function ProfilesPage() {
                           autoFocus
                           maxLength={60}
                           aria-label={`New name for ${profile.name}`}
-                          className="min-w-0 flex-1 rounded-md border border-line bg-canvas px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                          className="min-w-0 flex-1 rounded-md border border-line bg-canvas px-3 py-1.5 text-sm text-ink focus:border-brand focus:outline-none"
                           value={renameValue}
                           onChange={(event) => setRenameValue(event.target.value)}
                         />
                         <button type="submit" className={rowButtonClass}>
+                          <Save aria-hidden="true" className="h-3.5 w-3.5" />
                           Save
                         </button>
                         <button
@@ -220,23 +242,25 @@ export function ProfilesPage() {
                           className={rowButtonClass}
                           onClick={() => setRenamingId(null)}
                         >
+                          <X aria-hidden="true" className="h-3.5 w-3.5" />
                           Cancel
                         </button>
                       </form>
                     ) : (
-                      <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="break-words font-medium text-ink">{profile.name}</p>
-                          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
+                          <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
                             <span>{CURVE_KIND_LABELS[profile.curve.kind]}</span>
                             {isActive ? (
-                              <span className="rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 text-brand">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 text-brand">
+                                <Check aria-hidden="true" className="h-3 w-3" />
                                 Active
                               </span>
                             ) : null}
                           </p>
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-1.5">
                           <button
                             type="button"
                             aria-label={`Apply profile ${profile.name}`}
@@ -244,6 +268,7 @@ export function ProfilesPage() {
                             disabled={isActive}
                             onClick={() => apply(profile.id)}
                           >
+                            <Check aria-hidden="true" className="h-3.5 w-3.5" />
                             Apply
                           </button>
                           <button
@@ -255,6 +280,7 @@ export function ProfilesPage() {
                               setRenameValue(profile.name);
                             }}
                           >
+                            <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                             Rename
                           </button>
                           <button
@@ -265,6 +291,7 @@ export function ProfilesPage() {
                               void remove(profile.id);
                             }}
                           >
+                            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                             Delete
                           </button>
                         </div>
@@ -276,7 +303,7 @@ export function ProfilesPage() {
             </ul>
           )}
 
-          <div className="mt-4 border-t border-line pt-4">
+          <div className="border-t border-line px-4 py-3">
             {confirmingReset ? (
               <div className="space-y-3">
                 <p className="text-sm text-ink">Replace all local profiles with the 3 defaults?</p>
@@ -286,6 +313,7 @@ export function ProfilesPage() {
                     className={dangerButtonClass}
                     onClick={() => void handleConfirmReset()}
                   >
+                    <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                     Confirm reset
                   </button>
                   <button
@@ -304,6 +332,7 @@ export function ProfilesPage() {
                 disabled={loading}
                 onClick={() => setConfirmingReset(true)}
               >
+                <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
                 Reset to defaults
               </button>
             )}
@@ -319,6 +348,7 @@ export function ProfilesPage() {
             disabled={profiles.length === 0}
             onClick={handleExport}
           >
+            <Download aria-hidden="true" className="h-3.5 w-3.5" />
             Export profiles
           </button>
           <button
@@ -327,6 +357,7 @@ export function ProfilesPage() {
             disabled={importing || !loaded}
             onClick={() => fileInputRef.current?.click()}
           >
+            <Upload aria-hidden="true" className="h-3.5 w-3.5" />
             {importing ? 'Importing...' : 'Import profiles'}
           </button>
           <input

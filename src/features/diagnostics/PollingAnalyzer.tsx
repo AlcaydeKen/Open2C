@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Eraser, Play, Square } from 'lucide-react';
 import { Panel } from '../../components/ui/Panel';
 import {
   appendPollSample,
@@ -10,9 +11,9 @@ import { useInputStore } from '../../stores/inputStore';
 import { StatTile } from './StatTile';
 
 const primaryButtonClass =
-  'rounded-lg bg-brand-strong px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-strong px-4 py-2 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
 const secondaryButtonClass =
-  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 
 const COLLECTING = 'Collecting samples...';
 
@@ -55,6 +56,7 @@ function PollingRecorder() {
           disabled={running}
           onClick={() => setRunning(true)}
         >
+          <Play aria-hidden="true" className="h-3.5 w-3.5" />
           Start
         </button>
         <button
@@ -63,6 +65,7 @@ function PollingRecorder() {
           disabled={!running}
           onClick={() => setRunning(false)}
         >
+          <Square aria-hidden="true" className="h-3.5 w-3.5" />
           Stop
         </button>
         <button
@@ -73,6 +76,7 @@ function PollingRecorder() {
             setSamples([]);
           }}
         >
+          <Eraser aria-hidden="true" className="h-3.5 w-3.5" />
           Clear
         </button>
       </div>

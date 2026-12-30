@@ -18,6 +18,21 @@ describe('App shell', () => {
     expect(screen.getAllByRole('link', { name: 'Support' }).length).toBeGreaterThan(0);
   });
 
+  it('renders the public landing page at the root hash', () => {
+    window.location.hash = '#/';
+    render(<App />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Browser-native diagnostics/ }),
+    ).toBeInTheDocument();
+    const launchLinks = screen.getAllByRole('link', { name: 'Launch Driver' });
+    expect(launchLinks.length).toBeGreaterThan(0);
+    expect(launchLinks[0]).toHaveAttribute('href', '#/connection');
+    expect(screen.getAllByRole('link', { name: 'Supported Hardware' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('note')).toHaveTextContent('Read-only diagnostics.');
+    expect(screen.getByRole('button', { name: 'Toggle color theme' })).toBeInTheDocument();
+  });
+
   it('renders the support page with browser checks and limit tabs', () => {
     window.location.hash = '#/support';
     render(<App />);

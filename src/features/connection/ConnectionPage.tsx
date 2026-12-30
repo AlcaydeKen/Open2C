@@ -1,3 +1,15 @@
+import {
+  Check,
+  CheckCircle2,
+  Circle,
+  CircleAlert,
+  Clock,
+  LoaderCircle,
+  PlugZap,
+  RefreshCw,
+  ShieldCheck,
+  Unplug,
+} from 'lucide-react';
 import { ControllerDiagram } from '../../components/ui/ControllerDiagram';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
@@ -7,9 +19,22 @@ import { cx } from '../../lib/utils';
 import { useConnectionStore, type ConnectionStatus } from '../../stores/connectionStore';
 
 const primaryButtonClass =
-  'rounded-xl bg-brand-strong px-6 py-3 text-base font-semibold text-accent-contrast shadow-cta transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:shadow-none disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-strong px-6 py-3 text-base font-semibold text-accent-contrast shadow-cta transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:shadow-none disabled:active:scale-100';
 const secondaryButtonClass =
-  'rounded-xl border border-line bg-surface/40 px-5 py-3 text-base font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface/40 px-5 py-3 text-base font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+
+function StatusIcon({ status }: { status: ConnectionStatus }) {
+  if (status === 'connected') {
+    return <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5" />;
+  }
+  if (status === 'error' || status === 'unsupported') {
+    return <CircleAlert aria-hidden="true" className="h-3.5 w-3.5" />;
+  }
+  if (status === 'requesting' || status === 'connecting') {
+    return <LoaderCircle aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />;
+  }
+  return <Circle aria-hidden="true" className="h-3.5 w-3.5" />;
+}
 
 const HARDWARE_SPECS = ['VID:PID 2DC8:310A', 'Interface 0xFF7A', 'Firmware v1.09'] as const;
 
@@ -90,10 +115,17 @@ function ProbeTrigger({
       </div>
       <span
         className={cx(
-          'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase',
+          'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase',
           !started ? 'bg-elevated/80 text-muted' : ok ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn',
         )}
       >
+        {!started ? (
+          <Circle aria-hidden="true" className="h-3 w-3" />
+        ) : ok ? (
+          <Check aria-hidden="true" className="h-3 w-3" />
+        ) : (
+          <Clock aria-hidden="true" className="h-3 w-3" />
+        )}
         {!started ? 'Standby' : ok ? 'OK' : 'Timeout'}
       </span>
     </div>
@@ -112,7 +144,7 @@ function ProbeRow({
   detail: string;
 }) {
   return (
-    <li className="rounded-xl border border-line/80 bg-canvas/50 p-3 shadow-inset">
+    <li className="px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium text-ink">{label}</p>
         <span
@@ -164,8 +196,8 @@ export function ConnectionPage() {
         <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10 lg:p-10">
           <div className="min-w-0">
             <h2 className="text-3xl leading-[1.08] font-bold tracking-tight text-ink sm:text-4xl">
-              <span className="mb-2 block text-xs font-semibold tracking-[0.24em] text-brand uppercase">
-                8BitDo Ultimate 2C
+              <span className="mb-2 block font-mono text-xs font-semibold tracking-[0.2em] text-brand uppercase">
+                Flagship device · WebHID
               </span>
               WebHID Telemetry <span className="text-muted">&amp;</span> Curve Studio
             </h2>
@@ -173,10 +205,11 @@ export function ConnectionPage() {
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <span
                 className={cx(
-                  'rounded-full px-3 py-1 text-xs font-semibold',
+                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold',
                   statusBadgeClass(status),
                 )}
               >
+                <StatusIcon status={status} />
                 {statusLabel(status, Boolean(device))}
               </span>
               {status === 'connected' ? (
@@ -210,6 +243,7 @@ export function ConnectionPage() {
                     className={secondaryButtonClass}
                     onClick={() => void disconnect()}
                   >
+                    <Unplug aria-hidden="true" className="h-4 w-4" />
                     Disconnect
                   </button>
                 ) : hasKnownDevice ? (
@@ -220,6 +254,7 @@ export function ConnectionPage() {
                       disabled={busy}
                       onClick={() => void connectKnown()}
                     >
+                      <PlugZap aria-hidden="true" className="h-4 w-4" />
                       {status === 'error' ? 'Reconnect' : 'Connect'}
                     </button>
                     <button
@@ -228,6 +263,7 @@ export function ConnectionPage() {
                       disabled={busy}
                       onClick={() => void requestAndConnect()}
                     >
+                      <RefreshCw aria-hidden="true" className="h-4 w-4" />
                       Choose another device
                     </button>
                   </>
@@ -238,6 +274,7 @@ export function ConnectionPage() {
                     disabled={busy}
                     onClick={() => void requestAndConnect()}
                   >
+                    <PlugZap aria-hidden="true" className="h-4 w-4" />
                     Connect
                   </button>
                 )}
@@ -271,6 +308,7 @@ export function ConnectionPage() {
                 buttons={EMPTY_BUTTONS}
                 mode="physical"
                 connected={connected}
+                showFinishSwitcher={false}
                 className="drop-shadow-[0_18px_30px_var(--shadow-drop)]"
               />
             </div>
@@ -320,15 +358,16 @@ export function ConnectionPage() {
               </div>
             </dl>
           ) : (
-            <p className="text-base text-muted">
+            <p className="flex items-start gap-2 text-base text-muted">
+              <ShieldCheck aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand" />
               No device info yet. Click Connect to choose your controller.
             </p>
           )}
         </Panel>
 
-        <Panel title="Read-only probes">
+        <Panel title="Read-only probes" flush>
           {probes ? (
-            <ul className="space-y-3">
+            <ul className="divide-y divide-line">
               <ProbeRow
                 label="Identify"
                 requestHex={probes.identify.requestHex}
@@ -353,13 +392,16 @@ export function ConnectionPage() {
               />
             </ul>
           ) : (
-            <p className="text-base text-muted">
-              Connect to run the two approved read-only probes. Open2C sends only the identify and
-              c1 commands and never writes controller settings.
-            </p>
+            <div className="flex items-start gap-2 px-4 py-3 text-base text-muted">
+              <ShieldCheck aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand" />
+              <p>
+                Connect to run the two approved read-only probes. Open2C sends only the identify and
+                c1 commands and never writes controller settings.
+              </p>
+            </div>
           )}
           {probes?.identify.firmwareLabel ? (
-            <p className="mt-4 text-sm text-ink">
+            <p className="border-t border-line px-4 py-3 text-sm text-ink">
               Firmware:{' '}
               <span className="font-semibold text-brand">{probes.identify.firmwareLabel}</span>
             </p>

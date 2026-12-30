@@ -83,6 +83,7 @@ function TriggerGauge({
         y={TOP + PLOT_HEIGHT + 16}
         textAnchor="middle"
         fontSize="10"
+        fontFamily="var(--font-mono)"
         fill={color}
       >
         {label}
@@ -148,6 +149,7 @@ export function CurveChart({ curve, leftTrigger, rightTrigger }: CurveChartProps
               y={TOP + PLOT_HEIGHT + 16}
               textAnchor="middle"
               fontSize="10"
+              fontFamily="var(--font-mono)"
               fill="var(--text-secondary)"
             >
               {tick}
@@ -158,6 +160,7 @@ export function CurveChart({ curve, leftTrigger, rightTrigger }: CurveChartProps
               textAnchor="end"
               dominantBaseline="middle"
               fontSize="10"
+              fontFamily="var(--font-mono)"
               fill="var(--text-secondary)"
             >
               {tick}

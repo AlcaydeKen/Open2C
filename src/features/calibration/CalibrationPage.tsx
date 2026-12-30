@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Play, RotateCcw, X } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
 import {
@@ -17,9 +18,9 @@ import { cx } from '../../lib/utils';
 import { useInputStore } from '../../stores/inputStore';
 
 const primaryButtonClass =
-  'rounded-lg bg-brand-strong px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-strong px-4 py-2 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
 const secondaryButtonClass =
-  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 
 type CalibrationStatus = 'idle' | 'running' | 'done';
 
@@ -302,6 +303,7 @@ export function CalibrationPage() {
         <div className="mt-4 flex flex-wrap gap-2">
           {status === 'running' ? (
             <button type="button" className={secondaryButtonClass} onClick={cancelRun}>
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
               Cancel
             </button>
           ) : (
@@ -311,6 +313,11 @@ export function CalibrationPage() {
               disabled={!connected}
               onClick={startRun}
             >
+              {status === 'done' ? (
+                <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+              ) : (
+                <Play aria-hidden="true" className="h-3.5 w-3.5" />
+              )}
               {status === 'done' ? 'Restart' : 'Start calibration'}
             </button>
           )}
@@ -323,7 +330,7 @@ export function CalibrationPage() {
 
       {status === 'done' && results ? (
         <Panel title="Calibration results" className="mt-4">
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-2">
             <StickResult side="left" stats={results.leftStick} />
             <StickResult side="right" stats={results.rightStick} />
             <TriggerResult label="L2" stats={results.leftTrigger} />
