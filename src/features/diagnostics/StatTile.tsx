@@ -6,9 +6,9 @@ interface StatTileProps {
 
 export function StatTile({ label, value, stat }: StatTileProps) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-3">
-      <dt className="text-xs text-slate-400">{label}</dt>
-      <dd data-stat={stat} className="mt-1 font-mono text-sm text-slate-100 sm:text-base">
+    <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset">
+      <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">{label}</dt>
+      <dd data-stat={stat} className="mt-1.5 font-mono text-base text-ink tabular-nums sm:text-lg">
         {value}
       </dd>
     </div>

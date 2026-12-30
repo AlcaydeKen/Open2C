@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseProfileImport } from './profileTransfer';
 import {
   MAX_IMPORT_PROFILES,
   ProfileExportFileSchema,
@@ -188,5 +189,109 @@ describe('ProfileExportFileSchema', () => {
         profiles: Array.from({ length: MAX_IMPORT_PROFILES }, () => baseProfile),
       }).success,
     ).toBe(true);
+  });
+});
+
+describe('profile import sanitization', () => {
+  const exportJson = JSON.stringify({
+    format: 'open2c-profiles',
+    version: 1,
+    exportedAt: '2026-12-30T10:00:00.000Z',
+    profiles: [baseProfile],
+  });
+
+  it('rejects prototype-pollution keys at the root, profile, remap, and curve point levels', () => {
+    const rootPollution = exportJson.replace(
+      '"profiles":',
+      '"__proto__":{"polluted":true},"profiles":',
+    );
+    expect(parseProfileImport(rootPollution).ok).toBe(false);
+
+    const profilePollution = JSON.stringify({
+      format: 'open2c-profiles',
+      version: 1,
+      exportedAt: '2026-12-30T10:00:00.000Z',
+      profiles: [{ ...baseProfile, constructor: { prototype: { polluted: true } } }],
+    });
+    expect(parseProfileImport(profilePollution).ok).toBe(false);
+
+    const remapPollution = JSON.stringify({
+      format: 'open2c-profiles',
+      version: 1,
+      exportedAt: '2026-12-30T10:00:00.000Z',
+      profiles: [{ ...baseProfile, remap: [{ from: 'a', to: 'b', prototype: true }] }],
+    });
+    expect(parseProfileImport(remapPollution).ok).toBe(false);
+
+    const pointPollution = exportJson.replace(
+      '"kind":"linear"',
+      '"kind":"custom","points":[{"x":0,"y":0,"__proto__":{"polluted":true}},{"x":1,"y":1}]',
+    );
+    expect(parseProfileImport(pointPollution).ok).toBe(false);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it('rejects unknown keys nested inside curve objects and curve points', () => {
+    const extraCurveKey = JSON.stringify({
+      format: 'open2c-profiles',
+      version: 1,
+      exportedAt: '2026-12-30T10:00:00.000Z',
+      profiles: [{ ...baseProfile, curve: { kind: 'linear', extra: true } }],
+    });
+    expect(parseProfileImport(extraCurveKey).ok).toBe(false);
+
+    const extraPointKey = JSON.stringify({
+      format: 'open2c-profiles',
+      version: 1,
+      exportedAt: '2026-12-30T10:00:00.000Z',
+      profiles: [
+        {
+          ...baseProfile,
+          curve: {
+            kind: 'custom',
+            points: [
+              { x: 0, y: 0 },
+              { x: 0.5, y: 0.5, extra: true },
+              { x: 1, y: 1 },
+            ],
+          },
+        },
+      ],
+    });
+    expect(parseProfileImport(extraPointKey).ok).toBe(false);
+  });
+
+  it('rejects non-string types for text and identifier fields', () => {
+    const numberName = JSON.stringify({
+      format: 'open2c-profiles',
+      version: 1,
+      exportedAt: '2026-12-30T10:00:00.000Z',
+      profiles: [{ ...baseProfile, name: 42 }],
+    });
+    expect(parseProfileImport(numberName).ok).toBe(false);
+
+    const numberId = JSON.stringify({
+      format: 'open2c-profiles',
+      version: 1,
+      exportedAt: '2026-12-30T10:00:00.000Z',
+      profiles: [{ ...baseProfile, id: 123 }],
+    });
+    expect(parseProfileImport(numberId).ok).toBe(false);
+
+    const numberFormat = JSON.stringify({
+      format: 123,
+      version: 1,
+      exportedAt: '2026-12-30T10:00:00.000Z',
+      profiles: [baseProfile],
+    });
+    expect(parseProfileImport(numberFormat).ok).toBe(false);
+
+    const numberButton = JSON.stringify({
+      format: 'open2c-profiles',
+      version: 1,
+      exportedAt: '2026-12-30T10:00:00.000Z',
+      profiles: [{ ...baseProfile, remap: [{ from: 'a', to: 7 }] }],
+    });
+    expect(parseProfileImport(numberButton).ok).toBe(false);
   });
 });

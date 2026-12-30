@@ -1,20 +1,24 @@
 interface PageHeaderProps {
   title: string;
   description: string;
+  eyebrow?: string;
   phase?: string;
 }
 
-export function PageHeader({ title, description, phase }: PageHeaderProps) {
+export function PageHeader({ title, description, eyebrow, phase }: PageHeaderProps) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <div className="mb-8 flex flex-wrap items-start justify-between gap-3">
       <div className="max-w-2xl">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-50 sm:text-3xl">
-          {title}
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">{description}</p>
+        {eyebrow ? (
+          <p className="mb-2 text-[11px] font-semibold tracking-[0.2em] text-brand/90 uppercase">
+            {eyebrow}
+          </p>
+        ) : null}
+        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h1>
+        <p className="mt-3 text-base leading-relaxed text-muted">{description}</p>
       </div>
       {phase ? (
-        <span className="rounded-full border border-teal-500/30 bg-teal-500/10 px-3 py-1 text-xs font-medium text-teal-300">
+        <span className="rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-medium text-brand">
           {phase}
         </span>
       ) : null}

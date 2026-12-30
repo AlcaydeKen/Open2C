@@ -17,9 +17,9 @@ import { cx } from '../../lib/utils';
 import { useInputStore } from '../../stores/inputStore';
 
 const primaryButtonClass =
-  'rounded-lg bg-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-teal-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400';
+  'rounded-lg bg-brand-strong px-4 py-2.5 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:active:scale-100';
 const secondaryButtonClass =
-  'rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-slate-50 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-500';
+  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 
 type CalibrationStatus = 'idle' | 'running' | 'done';
 
@@ -27,19 +27,11 @@ function formatValue(value: number | null): string {
   return value === null ? 'No samples' : value.toFixed(3);
 }
 
-function StatRow({
-  label,
-  value,
-  resultKey,
-}: {
-  label: string;
-  value: string;
-  resultKey: string;
-}) {
+function StatRow({ label, value, resultKey }: { label: string; value: string; resultKey: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-slate-800/60 py-1.5 last:border-b-0">
-      <dt className="text-xs text-slate-400">{label}</dt>
-      <dd data-cal-result={resultKey} className="font-mono text-sm text-slate-100">
+    <div className="flex items-center justify-between gap-3 border-b border-line/60 py-1.5 last:border-b-0">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd data-cal-result={resultKey} className="font-mono text-sm text-ink tabular-nums">
         {value}
       </dd>
     </div>
@@ -49,8 +41,8 @@ function StatRow({
 function StickResult({ side, stats }: { side: 'left' | 'right'; stats: StickCalibrationStats }) {
   const name = side === 'left' ? 'Left stick' : 'Right stick';
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-      <h3 className="font-medium text-slate-100">{name}</h3>
+    <div className="rounded-xl border border-line/80 bg-canvas/50 p-4 shadow-inset">
+      <h3 className="font-medium text-ink">{name}</h3>
       <dl className="mt-2">
         <StatRow
           label="Rest samples"
@@ -104,8 +96,8 @@ function StickResult({ side, stats }: { side: 'left' | 'right'; stats: StickCali
 function TriggerResult({ label, stats }: { label: 'L2' | 'R2'; stats: TriggerCalibrationStats }) {
   const key = label === 'L2' ? 'l2' : 'r2';
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-      <h3 className="font-medium text-slate-100">{label}</h3>
+    <div className="rounded-xl border border-line/80 bg-canvas/50 p-4 shadow-inset">
+      <h3 className="font-medium text-ink">{label}</h3>
       <dl className="mt-2">
         <StatRow
           label="Rest samples"
@@ -198,8 +190,7 @@ export function CalibrationPage() {
   }, [status]);
 
   const phase = CALIBRATION_PHASES[phaseIndex];
-  const phaseProgress =
-    phase.durationMs > 0 ? Math.min(1, phaseElapsedMs / phase.durationMs) : 1;
+  const phaseProgress = phase.durationMs > 0 ? Math.min(1, phaseElapsedMs / phase.durationMs) : 1;
   const completedBefore = CALIBRATION_PHASES.slice(0, phaseIndex).reduce(
     (total, item) => total + item.durationMs,
     0,
@@ -232,22 +223,23 @@ export function CalibrationPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="App-only / Measurement"
         title="Calibration"
         description="Measure stick resting drift, stick outer bounds, and trigger rest and full pull in three timed steps."
       />
 
-      <p className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+      <p className="mb-4 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn">
         App-only measurement. Does not change the controller.
       </p>
 
       <Panel title="Guided calibration">
         {!connected ? (
-          <p role="status" className="text-slate-300">
+          <p role="status" className="text-ink">
             No gamepad detected. Connect the controller and wait for it to appear in the Input
             tester, then start calibration.
           </p>
         ) : status === 'idle' ? (
-          <p role="status" className="text-slate-300">
+          <p role="status" className="text-ink">
             Ready. The run has three timed steps: stick rest, stick outer bounds, and trigger rest
             and full pull.
           </p>
@@ -257,10 +249,10 @@ export function CalibrationPage() {
               role="status"
               aria-live="polite"
               data-calibration-phase={phase.id}
-              className="text-slate-100"
+              className="text-ink"
             >
-              Step {phase.step} of {CALIBRATION_STEP_COUNT}: {phase.stepTitle}.{' '}
-              {phase.instruction} {remainingSeconds.toFixed(1)} s left.
+              Step {phase.step} of {CALIBRATION_STEP_COUNT}: {phase.stepTitle}. {phase.instruction}{' '}
+              {remainingSeconds.toFixed(1)} s left.
             </p>
             <div
               role="progressbar"
@@ -268,14 +260,14 @@ export function CalibrationPage() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={overallPercent}
-              className="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-800"
+              className="mt-4 h-3 w-full overflow-hidden rounded-full bg-elevated"
             >
               <div
-                className="h-full rounded-full bg-teal-400 transition-colors"
+                className="h-full rounded-full bg-gradient-to-r from-brand-strong to-brand-bright transition-[width] duration-150 ease-out"
                 style={{ width: `${overallPercent}%` }}
               />
             </div>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
               <span>Overall progress: {overallPercent}%</span>
               <span>
                 Current phase: {Math.round(phaseProgress * 100)}% ({remainingSeconds.toFixed(1)} s
@@ -289,10 +281,10 @@ export function CalibrationPage() {
                   className={cx(
                     'rounded-full border px-2.5 py-1',
                     index === phaseIndex
-                      ? 'border-teal-400 bg-teal-500/10 text-teal-200'
+                      ? 'border-brand bg-brand/10 text-brand'
                       : index < phaseIndex
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
-                        : 'border-slate-800 text-slate-500',
+                        ? 'border-ok/40 bg-ok/10 text-ok'
+                        : 'border-line text-muted',
                   )}
                 >
                   {item.stepTitle}
@@ -302,7 +294,7 @@ export function CalibrationPage() {
             </ol>
           </div>
         ) : (
-          <p role="status" className="text-emerald-200">
+          <p role="status" className="text-ok">
             Calibration complete. Results are shown below.
           </p>
         )}
@@ -323,7 +315,7 @@ export function CalibrationPage() {
             </button>
           )}
         </div>
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-muted">
           Results stay in memory for this page only. Leaving or reloading clears them. Calibration
           does not change profiles, curves, or the controller.
         </p>

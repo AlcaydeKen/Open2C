@@ -1,13 +1,19 @@
+import { ControllerDiagram } from '../../components/ui/ControllerDiagram';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
 import { PROBE_TIMEOUT_MS } from '../../device/hid/probes';
+import { createEmptyButtons } from '../../domain/input';
 import { cx } from '../../lib/utils';
 import { useConnectionStore, type ConnectionStatus } from '../../stores/connectionStore';
 
 const primaryButtonClass =
-  'rounded-lg bg-teal-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-teal-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400';
+  'rounded-xl bg-brand-strong px-6 py-3 text-base font-semibold text-accent-contrast shadow-cta transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:shadow-none disabled:active:scale-100';
 const secondaryButtonClass =
-  'rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-slate-50 disabled:cursor-not-allowed disabled:text-slate-500';
+  'rounded-xl border border-line bg-surface/40 px-5 py-3 text-base font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
+
+const HARDWARE_SPECS = ['VID:PID 2DC8:310A', 'Interface 0xFF7A', 'Firmware v1.09'] as const;
+
+const EMPTY_BUTTONS = createEmptyButtons();
 
 function formatHex(value: number): string {
   return `0x${value.toString(16).toUpperCase().padStart(4, '0')}`;
@@ -32,49 +38,103 @@ function statusLabel(status: ConnectionStatus, hasDevice: boolean): string {
   }
 }
 
-function statusBadgeClass(status: ConnectionStatus): string {
-  if (status === 'connected') {
-    return 'bg-emerald-500/15 text-emerald-300';
+function statusSummary(status: ConnectionStatus, hasDevice: boolean): string {
+  switch (status) {
+    case 'unsupported':
+      return 'This browser does not expose WebHID. Try desktop Chrome or Edge on HTTPS or localhost.';
+    case 'connected':
+      return 'The controller session is open. Open2C reads input and probe replies only.';
+    case 'disconnected':
+    case 'error':
+      return hasDevice
+        ? 'A known controller is remembered. Reconnect without a new browser permission prompt.'
+        : 'Connect to choose a controller and start a read-only session.';
+    case 'requesting':
+    case 'connecting':
+      return 'Keep the controller connected while the browser opens the session.';
+    case 'idle':
+      return 'No controller selected yet. Connect to run the two approved read-only probes.';
   }
-  if (status === 'error' || status === 'unsupported') {
-    return 'bg-rose-500/15 text-rose-300';
-  }
-  if (status === 'requesting' || status === 'connecting') {
-    return 'bg-amber-500/15 text-amber-300';
-  }
-  return 'bg-slate-500/15 text-slate-300';
 }
 
-function ProbeRow({ label, requestHex, replyHex, detail }: {
+function statusBadgeClass(status: ConnectionStatus): string {
+  if (status === 'connected') {
+    return 'border border-ok/30 bg-ok/15 text-ok';
+  }
+  if (status === 'error' || status === 'unsupported') {
+    return 'border border-danger/30 bg-danger/15 text-danger';
+  }
+  if (status === 'requesting' || status === 'connecting') {
+    return 'border border-warn/30 bg-warn/15 text-warn';
+  }
+  return 'border border-line-strong/60 bg-muted/15 text-ink';
+}
+
+function ProbeTrigger({
+  label,
+  hint,
+  replyHex,
+  started,
+}: {
+  label: string;
+  hint: string;
+  replyHex: string | null;
+  started: boolean;
+}) {
+  const ok = Boolean(replyHex);
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-line/80 bg-canvas/60 px-3 py-2">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-ink">{label}</p>
+        <p className="truncate text-[10px] text-muted">{hint}</p>
+      </div>
+      <span
+        className={cx(
+          'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase',
+          !started ? 'bg-elevated/80 text-muted' : ok ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn',
+        )}
+      >
+        {!started ? 'Standby' : ok ? 'OK' : 'Timeout'}
+      </span>
+    </div>
+  );
+}
+
+function ProbeRow({
+  label,
+  requestHex,
+  replyHex,
+  detail,
+}: {
   label: string;
   requestHex: string;
   replyHex: string | null;
   detail: string;
 }) {
   return (
-    <li className="rounded-lg border border-slate-800 bg-slate-950/40 p-3">
+    <li className="rounded-xl border border-line/80 bg-canvas/50 p-3 shadow-inset">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium text-slate-100">{label}</p>
+        <p className="font-medium text-ink">{label}</p>
         <span
           className={cx(
             'rounded-full px-2.5 py-1 text-xs font-medium',
-            replyHex ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300',
+            replyHex ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn',
           )}
         >
           {replyHex ? 'Reply received' : `No reply within ${PROBE_TIMEOUT_MS} ms`}
         </span>
       </div>
-      <dl className="mt-2 space-y-1 font-mono text-xs text-slate-300">
+      <dl className="mt-2 space-y-1 font-mono text-xs text-ink tabular-nums">
         <div className="flex flex-wrap gap-2">
-          <dt className="text-slate-500">Request</dt>
+          <dt className="text-muted">Request</dt>
           <dd>{requestHex}</dd>
         </div>
         <div className="flex flex-wrap gap-2">
-          <dt className="text-slate-500">Reply</dt>
+          <dt className="text-muted">Reply</dt>
           <dd>{replyHex ?? 'None'}</dd>
         </div>
       </dl>
-      <p className="mt-2 text-xs text-slate-400">{detail}</p>
+      <p className="mt-2 text-xs text-muted">{detail}</p>
     </li>
   );
 }
@@ -95,106 +155,164 @@ export function ConnectionPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Device / WebHID"
         title="Connection"
         description="Inspect the controller over WebHID: device identity, usage pages, and read-only probe replies."
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Device connection">
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              className={cx(
-                'rounded-full px-2.5 py-1 text-xs font-medium',
-                statusBadgeClass(status),
-              )}
-            >
-              {statusLabel(status, Boolean(device))}
-            </span>
-            {status === 'connected' ? (
-              <span className="text-xs text-slate-500">Session open. Read-only.</span>
+      <section className="overflow-hidden rounded-3xl border border-line/80 bg-gradient-to-br from-surface/90 via-surface/60 to-canvas/80 shadow-hero">
+        <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-10 lg:p-10">
+          <div className="min-w-0">
+            <h2 className="text-3xl leading-[1.08] font-bold tracking-tight text-ink sm:text-4xl">
+              <span className="mb-2 block text-xs font-semibold tracking-[0.24em] text-brand uppercase">
+                8BitDo Ultimate 2C
+              </span>
+              WebHID Telemetry <span className="text-muted">&amp;</span> Curve Studio
+            </h2>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <span
+                className={cx(
+                  'rounded-full px-3 py-1 text-xs font-semibold',
+                  statusBadgeClass(status),
+                )}
+              >
+                {statusLabel(status, Boolean(device))}
+              </span>
+              {status === 'connected' ? (
+                <span className="text-xs text-muted">Session open. Read-only.</span>
+              ) : null}
+            </div>
+
+            <p className="mt-3 max-w-md text-base leading-relaxed text-ink">
+              {statusSummary(status, Boolean(device))}
+            </p>
+
+            {error ? (
+              <p
+                role="alert"
+                className="mt-4 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
+              >
+                {error}
+              </p>
             ) : null}
-          </div>
 
-          {error ? (
-            <p
-              role="alert"
-              className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200"
-            >
-              {error}
-            </p>
-          ) : null}
-
-          {status === 'unsupported' ? (
-            <p className="mt-3 text-sm text-slate-400">
-              Open2C uses WebHID to inspect the controller. Use desktop Chrome or Edge on HTTPS or
-              localhost. The Input tester still works through the Gamepad API.
-            </p>
-          ) : (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {connected ? (
-                <button
-                  type="button"
-                  className={secondaryButtonClass}
-                  onClick={() => void disconnect()}
-                >
-                  Disconnect
-                </button>
-              ) : hasKnownDevice ? (
-                <>
+            {status === 'unsupported' ? (
+              <p className="mt-4 text-sm text-muted">
+                Open2C uses WebHID to inspect the controller. Use desktop Chrome or Edge on HTTPS or
+                localhost. The Input tester still works through the Gamepad API.
+              </p>
+            ) : (
+              <div className="mt-6 flex flex-wrap gap-3">
+                {connected ? (
+                  <button
+                    type="button"
+                    className={secondaryButtonClass}
+                    onClick={() => void disconnect()}
+                  >
+                    Disconnect
+                  </button>
+                ) : hasKnownDevice ? (
+                  <>
+                    <button
+                      type="button"
+                      className={primaryButtonClass}
+                      disabled={busy}
+                      onClick={() => void connectKnown()}
+                    >
+                      {status === 'error' ? 'Reconnect' : 'Connect'}
+                    </button>
+                    <button
+                      type="button"
+                      className={secondaryButtonClass}
+                      disabled={busy}
+                      onClick={() => void requestAndConnect()}
+                    >
+                      Choose another device
+                    </button>
+                  </>
+                ) : (
                   <button
                     type="button"
                     className={primaryButtonClass}
                     disabled={busy}
-                    onClick={() => void connectKnown()}
-                  >
-                    {status === 'error' ? 'Reconnect' : 'Connect'}
-                  </button>
-                  <button
-                    type="button"
-                    className={secondaryButtonClass}
-                    disabled={busy}
                     onClick={() => void requestAndConnect()}
                   >
-                    Choose another device
+                    Connect
                   </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className={primaryButtonClass}
-                  disabled={busy}
-                  onClick={() => void requestAndConnect()}
-                >
-                  Connect
-                </button>
-              )}
+                )}
+              </div>
+            )}
+
+            <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <ProbeTrigger
+                label="Identify"
+                hint="Firmware read"
+                replyHex={probes?.identify.replyHex ?? null}
+                started={Boolean(probes)}
+              />
+              <ProbeTrigger
+                label="Probe C1"
+                hint="Echo check"
+                replyHex={probes?.c1.replyHex ?? null}
+                started={Boolean(probes)}
+              />
             </div>
-          )}
 
-          <p className="mt-4 text-xs text-slate-500">
-            Connect requests access to 8BitDo devices on usage page 0xFF7A. Known devices reconnect
-            without a new permission prompt.
-          </p>
-        </Panel>
+            <p className="mt-4 text-xs leading-relaxed text-muted">
+              Connect requests access to 8BitDo devices on usage page 0xFF7A. Known devices
+              reconnect without a new permission prompt.
+            </p>
+          </div>
 
+          <div className="relative min-w-0">
+            <div className="relative overflow-hidden rounded-2xl border border-line/70 bg-canvas/60 p-3 shadow-inset sm:p-6">
+              <ControllerDiagram
+                buttons={EMPTY_BUTTONS}
+                mode="physical"
+                connected={connected}
+                className="drop-shadow-[0_18px_30px_var(--shadow-drop)]"
+              />
+            </div>
+            <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {HARDWARE_SPECS.map((spec) => (
+                <li
+                  key={spec}
+                  className="rounded-xl border border-line/80 bg-canvas/60 px-3 py-2 text-center font-mono text-[11px] tracking-tight text-ink tabular-nums"
+                >
+                  {spec}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Panel title="Device info">
           {device ? (
-            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">Product</dt>
-                <dd className="mt-1 font-medium text-slate-100">{device.productName}</dd>
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset">
+                <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">
+                  Vendor ID
+                </dt>
+                <dd className="mt-1.5 font-mono text-base text-ink tabular-nums">
+                  {formatHex(device.vendorId)}
+                </dd>
               </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">Vendor ID</dt>
-                <dd className="mt-1 font-mono text-slate-100">{formatHex(device.vendorId)}</dd>
+              <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset">
+                <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">
+                  Product ID
+                </dt>
+                <dd className="mt-1.5 font-mono text-base text-ink tabular-nums">
+                  {formatHex(device.productId)}
+                </dd>
               </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">Product ID</dt>
-                <dd className="mt-1 font-mono text-slate-100">{formatHex(device.productId)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wide text-slate-500">Usage pages</dt>
-                <dd className="mt-1 font-mono text-slate-100">
+              <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset">
+                <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">
+                  Usage pages
+                </dt>
+                <dd className="mt-1.5 font-mono text-base text-ink tabular-nums">
                   {device.usagePages.length > 0
                     ? device.usagePages.map((page) => formatHex(page)).join(', ')
                     : 'None reported'}
@@ -202,52 +320,52 @@ export function ConnectionPage() {
               </div>
             </dl>
           ) : (
-            <p className="text-slate-400">
+            <p className="text-base text-muted">
               No device info yet. Click Connect to choose your controller.
             </p>
           )}
         </Panel>
-      </div>
 
-      <Panel title="Read-only probes" className="mt-4">
-        {probes ? (
-          <ul className="space-y-3">
-            <ProbeRow
-              label="Identify"
-              requestHex={probes.identify.requestHex}
-              replyHex={probes.identify.replyHex}
-              detail={
-                probes.identify.firmwareLabel
-                  ? `Firmware ${probes.identify.firmwareLabel} (byte 0x${(probes.identify.firmwareByte ?? 0).toString(16).padStart(2, '0')}).`
-                  : 'The reply was missing or too short to read the firmware byte.'
-              }
-            />
-            <ProbeRow
-              label="c1 probe"
-              requestHex={probes.c1.requestHex}
-              replyHex={probes.c1.replyHex}
-              detail={
-                probes.c1.replyHex
-                  ? probes.c1.matched
-                    ? 'Reply matches the known echo pattern. It contains no stick or trigger setting.'
-                    : 'Reply does not match the known echo pattern for stock firmware.'
-                  : 'The controller did not answer the c1 probe.'
-              }
-            />
-          </ul>
-        ) : (
-          <p className="text-slate-400">
-            Connect to run the two approved read-only probes. Open2C sends only the identify and c1
-            commands and never writes controller settings.
-          </p>
-        )}
-        {probes?.identify.firmwareLabel ? (
-          <p className="mt-4 text-sm text-slate-300">
-            Firmware:{' '}
-            <span className="font-semibold text-teal-300">{probes.identify.firmwareLabel}</span>
-          </p>
-        ) : null}
-      </Panel>
+        <Panel title="Read-only probes">
+          {probes ? (
+            <ul className="space-y-3">
+              <ProbeRow
+                label="Identify"
+                requestHex={probes.identify.requestHex}
+                replyHex={probes.identify.replyHex}
+                detail={
+                  probes.identify.firmwareLabel
+                    ? `Firmware ${probes.identify.firmwareLabel} (byte 0x${(probes.identify.firmwareByte ?? 0).toString(16).padStart(2, '0')}).`
+                    : 'The reply was missing or too short to read the firmware byte.'
+                }
+              />
+              <ProbeRow
+                label="c1 probe"
+                requestHex={probes.c1.requestHex}
+                replyHex={probes.c1.replyHex}
+                detail={
+                  probes.c1.replyHex
+                    ? probes.c1.matched
+                      ? 'Reply matches the known echo pattern. It contains no stick or trigger setting.'
+                      : 'Reply does not match the known echo pattern for stock firmware.'
+                    : 'The controller did not answer the c1 probe.'
+                }
+              />
+            </ul>
+          ) : (
+            <p className="text-base text-muted">
+              Connect to run the two approved read-only probes. Open2C sends only the identify and
+              c1 commands and never writes controller settings.
+            </p>
+          )}
+          {probes?.identify.firmwareLabel ? (
+            <p className="mt-4 text-sm text-ink">
+              Firmware:{' '}
+              <span className="font-semibold text-brand">{probes.identify.firmwareLabel}</span>
+            </p>
+          ) : null}
+        </Panel>
+      </div>
     </div>
   );
 }

@@ -31,13 +31,15 @@ export function detectBrowserSupport(environment: SupportEnvironment): SupportCh
       id: 'hid',
       label: 'WebHID',
       ok: environment.hasHid && environment.isSecureContext,
-      detail: 'Needed for device inspection. Use desktop Chrome or Edge on HTTPS or localhost.',
+      detail:
+        'Needed for device inspection. Use desktop Chrome, Edge, Brave, or Opera on HTTPS or localhost. Firefox, Safari, and mobile browsers have no WebHID support.',
     },
     {
       id: 'gamepad',
       label: 'Gamepad API',
       ok: environment.hasGamepads,
-      detail: 'Needed for the live input tester, circularity, polling rate, and trigger curves.',
+      detail:
+        'Needed for the live input tester, diagnostics, and trigger curves. Works in other modern browsers where the Gamepad API is available.',
     },
     {
       id: 'storage',

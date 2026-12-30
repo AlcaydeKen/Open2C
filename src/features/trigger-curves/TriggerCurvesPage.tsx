@@ -19,11 +19,11 @@ import { useProfileStore } from '../../stores/profileStore';
 import { CurveChart } from './CurveChart';
 
 const secondaryButtonClass =
-  'rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-slate-50 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-500';
+  'rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 const smallButtonClass =
-  'rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-slate-50 disabled:cursor-not-allowed disabled:border-slate-800 disabled:text-slate-500';
+  'rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink transition duration-150 ease-out hover:border-line-strong hover:text-ink active:scale-[0.98] disabled:cursor-not-allowed disabled:border-line disabled:text-muted disabled:active:scale-100';
 const numberInputClass =
-  'w-20 rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 font-mono text-sm text-slate-100 disabled:border-slate-800 disabled:text-slate-400';
+  'w-20 rounded-md border border-line bg-canvas px-2 py-1.5 font-mono text-sm text-ink transition-colors duration-150 focus:border-brand focus:outline-none disabled:border-line disabled:text-muted';
 
 interface TriggerReadoutProps {
   label: string;
@@ -34,18 +34,24 @@ interface TriggerReadoutProps {
 
 function TriggerReadout({ label, trigger, raw, output }: TriggerReadoutProps) {
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-      <p className="font-medium text-slate-100">{label}</p>
+    <div className="rounded-xl border border-line/80 bg-canvas/50 p-4 shadow-inset">
+      <p className="font-medium text-ink">{label}</p>
       <dl className="mt-3 grid grid-cols-2 gap-3">
         <div>
-          <dt className="text-xs text-slate-400">Raw input</dt>
-          <dd data-readout={`${trigger}-raw`} className="mt-1 font-mono text-lg text-slate-100">
+          <dt className="text-xs text-muted">Raw input</dt>
+          <dd
+            data-readout={`${trigger}-raw`}
+            className="mt-1 font-mono text-lg text-ink tabular-nums"
+          >
             {Math.round(raw * 100)}%
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-slate-400">Mapped output</dt>
-          <dd data-readout={`${trigger}-output`} className="mt-1 font-mono text-lg text-teal-300">
+          <dt className="text-xs text-muted">Mapped output</dt>
+          <dd
+            data-readout={`${trigger}-output`}
+            className="mt-1 font-mono text-lg text-brand tabular-nums"
+          >
             {Math.round(output * 100)}%
           </dd>
         </div>
@@ -124,6 +130,7 @@ export function TriggerCurvesPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="App-only / Response curves"
         title="Trigger curves"
         description="Compare live raw L2/R2 input with app-only response curves. Curves change the app preview only."
       />
@@ -131,38 +138,35 @@ export function TriggerCurvesPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Curve preview">
           <CurveChart curve={curve} leftTrigger={leftRaw} rightTrigger={rightRaw} />
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-muted">
             <span className="flex items-center gap-1.5">
-              <span className="h-0.5 w-4 rounded bg-teal-400" aria-hidden="true" />
+              <span className="h-0.5 w-4 rounded bg-brand-strong" aria-hidden="true" />
               Curve
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-300" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-full bg-warn" aria-hidden="true" />
               L2
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-sky-300" aria-hidden="true" />
+              <span className="h-2.5 w-2.5 rounded-full bg-info" aria-hidden="true" />
               R2
             </span>
           </div>
-          <p className="mt-3 text-center text-sm text-slate-400">
+          <p className="mt-3 text-center text-sm text-muted">
             Active profile:{' '}
-            <span
-              data-active-profile={activeProfile?.name ?? ''}
-              className="font-medium text-slate-100"
-            >
+            <span data-active-profile={activeProfile?.name ?? ''} className="font-medium text-ink">
               {activeProfile?.name ?? 'None'}
             </span>
           </p>
         </Panel>
 
         <Panel title="Curve settings">
-          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-100">
+          <p className="rounded-lg border border-warn/30 bg-warn/10 px-3 py-2 text-sm text-warn">
             App-only curve. Does not change the controller.
           </p>
 
           <fieldset className="mt-4">
-            <legend className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <legend className="text-xs font-medium tracking-wide text-muted uppercase">
               Curve
             </legend>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -170,10 +174,10 @@ export function TriggerCurvesPage() {
                 <label
                   key={kind}
                   className={cx(
-                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm',
+                    'flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors duration-150',
                     curve.kind === kind
-                      ? 'border-teal-400 bg-teal-500/10 text-teal-200'
-                      : 'border-slate-800 bg-slate-950/40 text-slate-300',
+                      ? 'border-brand bg-brand/10 text-brand'
+                      : 'border-line bg-canvas/40 text-ink',
                   )}
                 >
                   <input
@@ -182,7 +186,7 @@ export function TriggerCurvesPage() {
                     value={kind}
                     checked={curve.kind === kind}
                     onChange={() => selectKind(kind)}
-                    className="accent-teal-400"
+                    className="accent-brand"
                   />
                   {CURVE_KIND_LABELS[kind]}
                 </label>
@@ -204,9 +208,9 @@ export function TriggerCurvesPage() {
           </div>
 
           {curve.kind === 'custom' ? (
-            <div className="mt-5 border-t border-slate-800 pt-4">
+            <div className="mt-5 border-t border-line pt-4">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                <h3 className="text-xs font-medium uppercase tracking-wide text-muted">
                   Custom points
                 </h3>
                 <button
@@ -223,8 +227,8 @@ export function TriggerCurvesPage() {
                   const isEndpoint = index === 0 || index === curve.points.length - 1;
                   return (
                     <li key={index} className="flex flex-wrap items-center gap-2">
-                      <span className="w-14 text-xs text-slate-500">Point {index + 1}</span>
-                      <label className="flex items-center gap-1 text-xs text-slate-400">
+                      <span className="w-14 text-xs text-muted">Point {index + 1}</span>
+                      <label className="flex items-center gap-1 text-xs text-muted">
                         X
                         <input
                           type="number"
@@ -236,10 +240,12 @@ export function TriggerCurvesPage() {
                           className={numberInputClass}
                           value={point.x}
                           disabled={isEndpoint}
-                          onChange={(event) => updatePoint(index, { x: event.target.valueAsNumber })}
+                          onChange={(event) =>
+                            updatePoint(index, { x: event.target.valueAsNumber })
+                          }
                         />
                       </label>
-                      <label className="flex items-center gap-1 text-xs text-slate-400">
+                      <label className="flex items-center gap-1 text-xs text-muted">
                         Y
                         <input
                           type="number"
@@ -251,11 +257,13 @@ export function TriggerCurvesPage() {
                           className={numberInputClass}
                           value={point.y}
                           disabled={isEndpoint}
-                          onChange={(event) => updatePoint(index, { y: event.target.valueAsNumber })}
+                          onChange={(event) =>
+                            updatePoint(index, { y: event.target.valueAsNumber })
+                          }
                         />
                       </label>
                       {isEndpoint ? (
-                        <span className="text-xs text-slate-500">Fixed</span>
+                        <span className="text-xs text-muted">Fixed</span>
                       ) : (
                         <button
                           type="button"
@@ -270,12 +278,12 @@ export function TriggerCurvesPage() {
                   );
                 })}
               </ol>
-              <p className="mt-3 text-xs text-slate-500">
-                2–8 points. First point fixed at (0, 0), last point fixed at (1, 1). X must
-                increase from left to right.
+              <p className="mt-3 text-xs text-muted">
+                2–8 points. First point fixed at (0, 0), last point fixed at (1, 1). X must increase
+                from left to right.
               </p>
               {editError ? (
-                <p role="alert" className="mt-2 text-sm text-rose-300">
+                <p role="alert" className="mt-2 text-sm text-danger">
                   {editError}
                 </p>
               ) : null}
@@ -286,7 +294,7 @@ export function TriggerCurvesPage() {
 
       <Panel title="Live trigger mapping" className="mt-4">
         {!snapshot.connected ? (
-          <p role="status" className="mb-3 text-sm text-slate-400">
+          <p role="status" className="mb-3 text-sm text-muted">
             No gamepad detected. Connect the controller and press L2 or R2 to see live mapping.
             Curve controls still work.
           </p>

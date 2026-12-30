@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "7be71be2-3abe-4d0b-9b60-a9f656f98a01",
+  "deliveryReceiptId": "93e4ac76-7617-4c23-9c07-180d40c98c45",
   "artifact": {
     "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-    "sha256": "a0e439d08cdc63dfc20a7e537cb1614201e98e047fc230015ad814f9e46086e3",
-    "bytes": 887120
+    "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
+    "bytes": 883168
   },
   "state": {
     "detail": "read",
@@ -45,27 +45,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1380,
-        "diagramWidth": 1354,
+        "readerWidth": 1318,
+        "diagramWidth": 1292,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 42,
           "diagramChromePx": 82,
-          "svgPx": 598,
-          "cardsPx": 98,
-          "viewBoxHeight": 616
+          "svgPx": 615,
+          "cardsPx": 81,
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
-        "minimumProjectedNodeTextPx": 10.684361549497847,
-        "minimumProjectedNonEdgeTextPx": 10.684361549497847,
-        "minimumProjectedEdgeTextPx": 10.684361549497847,
-        "minimumProjectedNodeText": "Serve static app",
+        "viewBoxWidth": 1328,
+        "minimumProjectedNodeTextPx": 10.701807228915662,
+        "minimumProjectedNonEdgeTextPx": 10.701807228915662,
+        "minimumProjectedEdgeTextPx": 10.701807228915662,
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -101,27 +101,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1552,
-        "diagramWidth": 1526,
+        "readerWidth": 1536,
+        "diagramWidth": 1510,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
-          "diagramChromePx": 127,
-          "svgPx": 674,
+          "diagramChromePx": 82,
+          "svgPx": 719,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -129,10 +129,10 @@
         "hasNavigationDock": true,
         "legendDockIntersectionArea": 0,
         "dockStageIntersectionArea": 0,
-        "dockStageGap": 10.25,
+        "dockStageGap": 10.109375,
         "requiredDockStageGap": 10,
         "viewerChromeStageOk": true,
-        "viewerChromeReserve": 12,
+        "viewerChromeReserve": 56,
         "viewerChromeActive": true,
         "viewerChromeOk": true,
         "resolvedTheme": "light"
@@ -157,27 +157,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1834,
-        "diagramWidth": 1808,
+        "readerWidth": 1705,
+        "diagramWidth": 1679,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
           "diagramChromePx": 82,
           "svgPx": 799,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -218,22 +218,22 @@
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
-          "diagramChromePx": 284,
-          "svgPx": 837,
+          "diagramChromePx": 219,
+          "svgPx": 901,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -241,7 +241,7 @@
         "hasNavigationDock": true,
         "legendDockIntersectionArea": 0,
         "dockStageIntersectionArea": 0,
-        "dockStageGap": 82.953125,
+        "dockStageGap": 50.734375,
         "requiredDockStageGap": 10,
         "viewerChromeStageOk": true,
         "viewerChromeReserve": 0,
@@ -322,27 +322,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1380,
-        "diagramWidth": 1354,
+        "readerWidth": 1318,
+        "diagramWidth": 1292,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 42,
           "diagramChromePx": 82,
-          "svgPx": 598,
-          "cardsPx": 98,
-          "viewBoxHeight": 616
+          "svgPx": 615,
+          "cardsPx": 81,
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
-        "minimumProjectedNodeTextPx": 10.684361549497847,
-        "minimumProjectedNonEdgeTextPx": 10.684361549497847,
-        "minimumProjectedEdgeTextPx": 10.684361549497847,
-        "minimumProjectedNodeText": "Serve static app",
+        "viewBoxWidth": 1328,
+        "minimumProjectedNodeTextPx": 10.701807228915662,
+        "minimumProjectedNonEdgeTextPx": 10.701807228915662,
+        "minimumProjectedEdgeTextPx": 10.701807228915662,
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -378,27 +378,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1552,
-        "diagramWidth": 1526,
+        "readerWidth": 1536,
+        "diagramWidth": 1510,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
-          "diagramChromePx": 127,
-          "svgPx": 674,
+          "diagramChromePx": 82,
+          "svgPx": 719,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -406,10 +406,10 @@
         "hasNavigationDock": true,
         "legendDockIntersectionArea": 0,
         "dockStageIntersectionArea": 0,
-        "dockStageGap": 10.25,
+        "dockStageGap": 10.109375,
         "requiredDockStageGap": 10,
         "viewerChromeStageOk": true,
-        "viewerChromeReserve": 12,
+        "viewerChromeReserve": 56,
         "viewerChromeActive": true,
         "viewerChromeOk": true,
         "resolvedTheme": "light"
@@ -434,27 +434,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1834,
-        "diagramWidth": 1808,
+        "readerWidth": 1705,
+        "diagramWidth": 1679,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
           "diagramChromePx": 82,
           "svgPx": 799,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -495,22 +495,22 @@
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
-          "diagramChromePx": 284,
-          "svgPx": 837,
+          "diagramChromePx": 219,
+          "svgPx": 901,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -518,7 +518,7 @@
         "hasNavigationDock": true,
         "legendDockIntersectionArea": 0,
         "dockStageIntersectionArea": 0,
-        "dockStageGap": 82.953125,
+        "dockStageGap": 50.734375,
         "requiredDockStageGap": 10,
         "viewerChromeStageOk": true,
         "viewerChromeReserve": 0,
@@ -551,27 +551,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1380,
-        "diagramWidth": 1354,
+        "readerWidth": 1318,
+        "diagramWidth": 1292,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 42,
           "diagramChromePx": 82,
-          "svgPx": 598,
-          "cardsPx": 98,
-          "viewBoxHeight": 616
+          "svgPx": 615,
+          "cardsPx": 81,
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
-        "minimumProjectedNodeTextPx": 10.684361549497847,
-        "minimumProjectedNonEdgeTextPx": 10.684361549497847,
-        "minimumProjectedEdgeTextPx": 10.684361549497847,
-        "minimumProjectedNodeText": "Serve static app",
+        "viewBoxWidth": 1328,
+        "minimumProjectedNodeTextPx": 10.701807228915662,
+        "minimumProjectedNonEdgeTextPx": 10.701807228915662,
+        "minimumProjectedEdgeTextPx": 10.701807228915662,
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -607,27 +607,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1552,
-        "diagramWidth": 1526,
+        "readerWidth": 1536,
+        "diagramWidth": 1510,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
-          "diagramChromePx": 127,
-          "svgPx": 674,
+          "diagramChromePx": 82,
+          "svgPx": 719,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -635,10 +635,10 @@
         "hasNavigationDock": true,
         "legendDockIntersectionArea": 0,
         "dockStageIntersectionArea": 0,
-        "dockStageGap": 10.25,
+        "dockStageGap": 10.109375,
         "requiredDockStageGap": 10,
         "viewerChromeStageOk": true,
-        "viewerChromeReserve": 12,
+        "viewerChromeReserve": 56,
         "viewerChromeActive": true,
         "viewerChromeOk": true,
         "resolvedTheme": "light"
@@ -663,27 +663,27 @@
         "primaryLabelCollisions": [],
         "primaryLabelCheckStatus": "checked",
         "ok": true,
-        "readerWidth": 1834,
-        "diagramWidth": 1808,
+        "readerWidth": 1705,
+        "diagramWidth": 1679,
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
           "diagramChromePx": 82,
           "svgPx": 799,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -724,22 +724,22 @@
         "pageComposition": {
           "bodyPaddingPx": 20,
           "headerPx": 38,
-          "diagramChromePx": 284,
-          "svgPx": 837,
+          "diagramChromePx": 219,
+          "svgPx": 901,
           "cardsPx": 81,
-          "viewBoxHeight": 616
+          "viewBoxHeight": 632
         },
-        "viewBoxWidth": 1394,
+        "viewBoxWidth": 1328,
         "minimumProjectedNodeTextPx": 11,
         "minimumProjectedNonEdgeTextPx": 11,
         "minimumProjectedEdgeTextPx": 11,
-        "minimumProjectedNodeText": "Serve static app",
+        "minimumProjectedNodeText": "Two probes",
         "minimumProjectedNodeTextDetail": "edge",
         "minimumProjectedNodeTextOwner": {
           "kind": "edge",
           "id": null,
-          "from": "host",
-          "to": "ui"
+          "from": "connection",
+          "to": "controller"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -747,7 +747,7 @@
         "hasNavigationDock": true,
         "legendDockIntersectionArea": 0,
         "dockStageIntersectionArea": 0,
-        "dockStageGap": 82.953125,
+        "dockStageGap": 50.734375,
         "requiredDockStageGap": 10,
         "viewerChromeStageOk": true,
         "viewerChromeReserve": 0,
@@ -763,6 +763,7 @@
     "contactSheet": null
   },
   "sidecars": {
+    "directory": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1",
     "receipt": "system-overview.browser-check.json",
     "files": []
   }
