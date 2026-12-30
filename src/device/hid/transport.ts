@@ -8,6 +8,17 @@ export interface InputReportEventLike {
 
 export type InputReportListener = (event: InputReportEventLike) => void;
 
+export type ProbeReportDirection = 'in' | 'out';
+
+export interface ProbeReportEvent {
+  direction: ProbeReportDirection;
+  reportId: number;
+  bytes: Uint8Array;
+}
+
+/** Optional read-only observer for probe traffic. Logging must never break a probe. */
+export type ProbeReportObserver = (event: ProbeReportEvent) => void;
+
 /** Minimal read-only device surface. A real HIDDevice satisfies this shape. */
 export interface ProbeDevice {
   open(): Promise<void>;
@@ -28,9 +39,22 @@ export interface ProbeResult {
 
 export class ProbeTransport {
   private readonly device: ProbeDevice;
+  private readonly onReport?: ProbeReportObserver;
 
-  constructor(device: ProbeDevice) {
+  constructor(device: ProbeDevice, onReport?: ProbeReportObserver) {
     this.device = device;
+    this.onReport = onReport;
+  }
+
+  private notify(event: ProbeReportEvent): void {
+    if (!this.onReport) {
+      return;
+    }
+    try {
+      this.onReport(event);
+    } catch {
+      // Logging failures must not stop a probe.
+    }
   }
 
   async open(): Promise<void> {
@@ -55,11 +79,11 @@ export class ProbeTransport {
         settled = true;
         clearTimeout(timer);
         this.device.removeEventListener('inputreport', listener);
-        resolve(
-          Uint8Array.from(
-            new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength),
-          ),
+        const bytes = Uint8Array.from(
+          new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength),
         );
+        this.notify({ direction: 'in', reportId: event.reportId, bytes: bytes.slice() });
+        resolve(bytes);
       };
 
       const timer = setTimeout(() => {
@@ -74,7 +98,9 @@ export class ProbeTransport {
       this.device.addEventListener('inputreport', listener);
     });
 
-    await this.device.sendReport(VENDOR_OUT_REPORT_ID, buildOutReportPayload(command));
+    const payload = buildOutReportPayload(command);
+    this.notify({ direction: 'out', reportId: VENDOR_OUT_REPORT_ID, bytes: payload.slice() });
+    await this.device.sendReport(VENDOR_OUT_REPORT_ID, payload);
     return { reply: await replyPromise };
   }
 }

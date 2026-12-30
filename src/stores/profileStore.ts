@@ -1,9 +1,11 @@
 import { create } from 'zustand';
 import { cloneCurve, LINEAR_CURVE, type TriggerCurve } from '../domain/curves';
-import { ProfileSchema, type Profile } from '../domain/schemas';
+import { parseProfileImport } from '../domain/profileTransfer';
+import { ProfileSchema, type Profile, type RemapEntry } from '../domain/schemas';
 import {
   createDefaultProfiles,
   deleteProfile,
+  insertProfiles,
   loadProfiles,
   replaceProfiles,
   saveProfile,
@@ -14,6 +16,10 @@ const LOAD_ERROR =
 const SAVE_ERROR =
   'Could not save local profiles. Check that this browser allows IndexedDB storage.';
 const NAME_ERROR = 'Enter a profile name between 1 and 60 characters.';
+
+export type ProfileImportOutcome =
+  | { ok: true; imported: number }
+  | { ok: false; error: string };
 
 export interface ProfileStoreState {
   profiles: Profile[];
@@ -31,6 +37,8 @@ export interface ProfileStoreState {
   resetDefaults: () => Promise<boolean>;
   setCurve: (curve: TriggerCurve) => void;
   resetCurve: () => void;
+  setRemap: (remap: RemapEntry[]) => Promise<boolean>;
+  importProfiles: (text: string) => Promise<ProfileImportOutcome>;
 }
 
 export function createInitialProfileState(): Pick<
@@ -206,5 +214,63 @@ export const useProfileStore = create<ProfileStoreState>((set, get) => ({
 
   resetCurve: () => {
     get().setCurve(LINEAR_CURVE);
+  },
+
+  setRemap: async (remap) => {
+    const { activeProfileId, profiles } = get();
+    const active = activeProfileId
+      ? profiles.find((profile) => profile.id === activeProfileId)
+      : undefined;
+    if (!active) {
+      set({ error: 'Apply a profile before you edit its remap.' });
+      return false;
+    }
+    const nextRemap = remap
+      .filter((entry) => entry.from !== entry.to)
+      .map((entry) => ({ ...entry }));
+    if (JSON.stringify(active.remap ?? []) === JSON.stringify(nextRemap)) {
+      return true;
+    }
+    const candidate: Record<string, unknown> = {
+      ...active,
+      updatedAt: new Date().toISOString(),
+    };
+    if (nextRemap.length > 0) {
+      candidate.remap = nextRemap;
+    } else {
+      delete candidate.remap;
+    }
+    const parsed = ProfileSchema.safeParse(candidate);
+    if (!parsed.success) {
+      set({ error: 'Could not update the remap. Each source and target button must be unique.' });
+      return false;
+    }
+    try {
+      const saved = await saveProfile(parsed.data);
+      set({
+        profiles: get().profiles.map((profile) =>
+          profile.id === active.id ? saved : profile,
+        ),
+        error: null,
+      });
+      return true;
+    } catch {
+      set({ error: SAVE_ERROR });
+      return false;
+    }
+  },
+
+  importProfiles: async (text) => {
+    const parsed = parseProfileImport(text);
+    if (!parsed.ok) {
+      return { ok: false, error: parsed.error };
+    }
+    try {
+      const saved = await insertProfiles(parsed.profiles);
+      set({ profiles: [...get().profiles, ...saved], error: null });
+      return { ok: true, imported: saved.length };
+    } catch {
+      return { ok: false, error: SAVE_ERROR };
+    }
   },
 }));

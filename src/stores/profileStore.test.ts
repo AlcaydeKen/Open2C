@@ -8,6 +8,7 @@ vi.mock('../lib/storage', () => ({
   loadProfiles: vi.fn(),
   saveProfile: vi.fn(),
   deleteProfile: vi.fn(),
+  insertProfiles: vi.fn(),
   replaceProfiles: vi.fn(),
   createDefaultProfiles: vi.fn(),
 }));
@@ -42,6 +43,9 @@ beforeEach(() => {
   vi.mocked(storage.saveProfile).mockImplementation(async (input: unknown) => input as Profile);
   vi.mocked(storage.deleteProfile).mockResolvedValue(undefined);
   vi.mocked(storage.replaceProfiles).mockImplementation(async (inputs: readonly unknown[]) =>
+    inputs.map((input) => input as Profile),
+  );
+  vi.mocked(storage.insertProfiles).mockImplementation(async (inputs: readonly unknown[]) =>
     inputs.map((input) => input as Profile),
   );
   vi.mocked(storage.createDefaultProfiles).mockReturnValue(defaultProfiles);
@@ -325,5 +329,140 @@ describe('profileStore reset and curve changes', () => {
     const state = useProfileStore.getState();
     expect(state.curve).toEqual({ kind: 'linear' });
     expect(state.activeProfileId).toBeNull();
+  });
+});
+
+describe('profileStore remap', () => {
+  it('asks the user to apply a profile when none is active', async () => {
+    useProfileStore.setState({ profiles: [linearProfile], loaded: true });
+
+    const ok = await useProfileStore.getState().setRemap([{ from: 'a', to: 'b' }]);
+
+    expect(ok).toBe(false);
+    expect(useProfileStore.getState().error).toContain('Apply a profile');
+    expect(storage.saveProfile).not.toHaveBeenCalled();
+  });
+
+  it('saves a valid remap to the active profile and updates updatedAt', async () => {
+    useProfileStore.setState({ profiles: [linearProfile], loaded: true });
+    useProfileStore.getState().apply(ID1);
+
+    const ok = await useProfileStore.getState().setRemap([{ from: 'a', to: 'b' }]);
+
+    expect(ok).toBe(true);
+    const saved = vi.mocked(storage.saveProfile).mock.calls[0][0] as Profile;
+    expect(saved.remap).toEqual([{ from: 'a', to: 'b' }]);
+    expect(saved.updatedAt).not.toBe(TIMESTAMP);
+    expect(saved.curve).toEqual({ kind: 'linear' });
+    expect(useProfileStore.getState().profiles[0].remap).toEqual([{ from: 'a', to: 'b' }]);
+    expect(useProfileStore.getState().activeProfileId).toBe(ID1);
+  });
+
+  it('removes the remap field when reset to identity', async () => {
+    useProfileStore.setState({
+      profiles: [{ ...linearProfile, remap: [{ from: 'a', to: 'b' }] }],
+      loaded: true,
+    });
+    useProfileStore.getState().apply(ID1);
+
+    const ok = await useProfileStore.getState().setRemap([]);
+
+    expect(ok).toBe(true);
+    const saved = vi.mocked(storage.saveProfile).mock.calls[0][0] as Profile;
+    expect(saved).not.toHaveProperty('remap');
+  });
+
+  it('skips saving when the remap does not change', async () => {
+    useProfileStore.setState({
+      profiles: [{ ...linearProfile, remap: [{ from: 'a', to: 'b' }] }],
+      loaded: true,
+    });
+    useProfileStore.getState().apply(ID1);
+
+    const ok = await useProfileStore.getState().setRemap([{ from: 'a', to: 'b' }]);
+
+    expect(ok).toBe(true);
+    expect(storage.saveProfile).not.toHaveBeenCalled();
+  });
+
+  it('rejects a one-to-many remap without saving', async () => {
+    useProfileStore.setState({ profiles: [linearProfile], loaded: true });
+    useProfileStore.getState().apply(ID1);
+
+    const ok = await useProfileStore
+      .getState()
+      .setRemap([
+        { from: 'a', to: 'b' },
+        { from: 'x', to: 'b' },
+      ]);
+
+    expect(ok).toBe(false);
+    expect(useProfileStore.getState().error).toContain('unique');
+    expect(storage.saveProfile).not.toHaveBeenCalled();
+  });
+
+  it('reports a remap save failure and leaves the profile unchanged', async () => {
+    useProfileStore.setState({ profiles: [linearProfile], loaded: true });
+    useProfileStore.getState().apply(ID1);
+    vi.mocked(storage.saveProfile).mockRejectedValue(new Error('full'));
+
+    const ok = await useProfileStore.getState().setRemap([{ from: 'a', to: 'b' }]);
+
+    expect(ok).toBe(false);
+    expect(useProfileStore.getState().error).toContain('Could not save');
+    expect(useProfileStore.getState().profiles[0]).toEqual(linearProfile);
+  });
+});
+
+describe('profileStore import', () => {
+  const imported = makeProfile(ID2, 'Imported', { kind: 'progressive' });
+  const importJson = JSON.stringify({
+    format: 'open2c-profiles',
+    version: 1,
+    exportedAt: TIMESTAMP,
+    profiles: [imported],
+  });
+
+  it('imports valid profiles and appends them without changing the active profile', async () => {
+    useProfileStore.setState({ profiles: [linearProfile], activeProfileId: ID1, loaded: true });
+    vi.mocked(storage.insertProfiles).mockResolvedValue([
+      { ...imported, id: ID3, name: 'Renamed on collision' },
+    ]);
+
+    const outcome = await useProfileStore.getState().importProfiles(importJson);
+
+    expect(outcome).toEqual({ ok: true, imported: 1 });
+    expect(storage.insertProfiles).toHaveBeenCalledWith([imported]);
+    const state = useProfileStore.getState();
+    expect(state.profiles).toHaveLength(2);
+    expect(state.profiles[1].id).toBe(ID3);
+    expect(state.profiles[1].name).toBe('Renamed on collision');
+    expect(state.activeProfileId).toBe(ID1);
+  });
+
+  it('returns clear errors for bad files and does not write', async () => {
+    const badJson = await useProfileStore.getState().importProfiles('{nope');
+    expect(badJson.ok).toBe(false);
+    if (!badJson.ok) {
+      expect(badJson.error).toContain('Invalid JSON');
+    }
+
+    const wrongVersion = await useProfileStore
+      .getState()
+      .importProfiles(JSON.stringify({ format: 'open2c-profiles', version: 2, profiles: [] }));
+    expect(wrongVersion.ok).toBe(false);
+    expect(storage.insertProfiles).not.toHaveBeenCalled();
+  });
+
+  it('returns a save error when the insert fails', async () => {
+    vi.mocked(storage.insertProfiles).mockRejectedValue(new Error('full'));
+
+    const outcome = await useProfileStore.getState().importProfiles(importJson);
+
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) {
+      expect(outcome.error).toContain('Could not save');
+    }
+    expect(useProfileStore.getState().profiles).toEqual([]);
   });
 });

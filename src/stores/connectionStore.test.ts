@@ -14,6 +14,7 @@ import {
   createInitialConnectionState,
   useConnectionStore,
 } from './connectionStore';
+import { useLogStore } from './logStore';
 
 function stubHid(adapter: MockHidAdapter | null) {
   vi.stubGlobal('navigator', adapter ? { hid: adapter } : {});
@@ -29,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   useConnectionStore.getState().release();
+  useLogStore.getState().setEnabled(false);
   vi.unstubAllGlobals();
 });
 
@@ -79,6 +81,22 @@ describe('connectionStore', () => {
     expect(device.sentReports).toHaveLength(2);
     expect(device.sentReports.every((report) => report.reportId === VENDOR_OUT_REPORT_ID)).toBe(true);
     expect(device.opened).toBe(false);
+  });
+
+  it('forwards probe traffic to the report log when logging is enabled', async () => {
+    const device = makeConnectedDevice();
+    const adapter = new MockHidAdapter([device]);
+    stubHid(adapter);
+    useLogStore.getState().setEnabled(true);
+
+    await useConnectionStore.getState().requestAndConnect();
+
+    const hidEntries = useLogStore.getState().entries.filter((entry) => entry.source === 'hid');
+    expect(hidEntries).toHaveLength(4);
+    expect(hidEntries.map((entry) => entry.direction)).toEqual(['out', 'in', 'out', 'in']);
+    expect(device.sentReports).toHaveLength(2);
+    expect(device.opened).toBe(false);
+    expect(useConnectionStore.getState().probes?.identify.firmwareLabel).toBe(V109_FIRMWARE_LABEL);
   });
 
   it('requests a device with the vendor filter and connects', async () => {

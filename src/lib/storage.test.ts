@@ -5,6 +5,7 @@ import type { Profile } from '../domain/schemas';
 import {
   createDefaultProfiles,
   deleteProfile,
+  insertProfiles,
   isIndexedDbAvailable,
   loadProfiles,
   PROFILE_DB_NAME,
@@ -120,6 +121,51 @@ describe('profile storage', () => {
     await expect(replaceProfiles([next, { ...makeProfile(), name: '' }])).rejects.toThrow();
     const afterBadReplace = await loadProfiles();
     expect(afterBadReplace.profiles).toEqual([next]);
+  });
+
+  it('inserts profiles in one transaction and gives colliding ids new UUIDs', async () => {
+    const seeded = await loadProfiles();
+    const existing = seeded.profiles[0];
+    const fresh = makeProfile({
+      id: '55555555-5555-4555-8555-555555555555',
+      name: 'Fresh import',
+    });
+    const colliding = makeProfile({
+      id: existing.id,
+      name: 'Imported copy',
+      remap: [{ from: 'a', to: 'b' }],
+    });
+    const duplicateInBatch = makeProfile({
+      id: fresh.id,
+      name: 'Second copy',
+    });
+
+    const saved = await insertProfiles([fresh, colliding, duplicateInBatch]);
+
+    expect(saved).toHaveLength(3);
+    expect(saved[0].id).toBe(fresh.id);
+    expect(saved[1].id).not.toBe(existing.id);
+    expect(saved[1].name).toBe('Imported copy');
+    expect(saved[1].remap).toEqual([{ from: 'a', to: 'b' }]);
+    expect(saved[2].id).not.toBe(fresh.id);
+    expect(new Set(saved.map((profile) => profile.id)).size).toBe(3);
+
+    const after = await loadProfiles();
+    expect(after.profiles).toHaveLength(6);
+    const original = after.profiles.find((profile) => profile.id === existing.id);
+    expect(original?.name).toBe(existing.name);
+  });
+
+  it('rejects the whole insert when any profile is invalid', async () => {
+    const before = await loadProfiles();
+    await expect(
+      insertProfiles([
+        makeProfile({ id: '66666666-6666-4666-8666-666666666666', name: 'Valid import' }),
+        { ...makeProfile(), name: '' },
+      ]),
+    ).rejects.toThrow();
+    const after = await loadProfiles();
+    expect(after.profiles).toHaveLength(before.profiles.length);
   });
 
   it('skips invalid stored records and counts them', async () => {

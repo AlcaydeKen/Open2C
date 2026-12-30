@@ -1,9 +1,12 @@
 import { StockLimitNotice } from '../components/ui/StockLimitNotice';
+import { CalibrationPage } from '../features/calibration/CalibrationPage';
 import { ConnectionPage } from '../features/connection/ConnectionPage';
 import { SupportPage } from '../features/connection/SupportPage';
 import { DiagnosticsPage } from '../features/diagnostics/DiagnosticsPage';
 import { InputTesterPage } from '../features/input-tester/InputTesterPage';
 import { ProfilesPage } from '../features/profiles/ProfilesPage';
+import { RemapPage } from '../features/remap/RemapPage';
+import { ReportLogPage } from '../features/report-log/ReportLogPage';
 import { TriggerCurvesPage } from '../features/trigger-curves/TriggerCurvesPage';
 import { cx } from '../lib/utils';
 import { Providers } from './providers';
@@ -21,6 +24,12 @@ function renderPage(route: RouteId) {
       return <TriggerCurvesPage />;
     case 'profiles':
       return <ProfilesPage />;
+    case 'remap':
+      return <RemapPage />;
+    case 'calibration':
+      return <CalibrationPage />;
+    case 'report-log':
+      return <ReportLogPage />;
     case 'support':
       return <SupportPage />;
   }
