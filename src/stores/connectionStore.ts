@@ -9,6 +9,7 @@ import {
 } from '../device/hid/permissions';
 import { runReadOnlyProbes, type DeviceProbeResults } from '../device/hid/probes';
 import type { ProbeDevice } from '../device/hid/transport';
+import { useLogStore } from './logStore';
 
 export type ConnectionStatus =
   | 'unsupported'
@@ -80,7 +81,12 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
     set({ device: readDeviceInfo(device), status: 'connecting', probes: null, error: null });
 
     try {
-      const probes = await runReadOnlyProbes(device as unknown as ProbeDevice);
+      const probes = await runReadOnlyProbes(device as unknown as ProbeDevice, {
+        onReport: (event) =>
+          useLogStore
+            .getState()
+            .recordHidReport(event.direction, event.reportId, event.bytes),
+      });
       if (token !== sessionToken) {
         return;
       }

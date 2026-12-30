@@ -6,6 +6,9 @@ export const ROUTES = [
   { id: 'diagnostics', hash: '#/diagnostics', label: 'Diagnostics' },
   { id: 'curves', hash: '#/curves', label: 'Trigger curves' },
   { id: 'profiles', hash: '#/profiles', label: 'Profiles' },
+  { id: 'remap', hash: '#/remap', label: 'Button remap' },
+  { id: 'calibration', hash: '#/calibration', label: 'Calibration' },
+  { id: 'report-log', hash: '#/report-log', label: 'Report log' },
   { id: 'support', hash: '#/support', label: 'Support' },
 ] as const;
 

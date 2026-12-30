@@ -32,6 +32,7 @@ npx playwright install chromium
 - [Phase 0 protocol spike and decision](docs/specs/01-protocol.md)
 - [Phase 2 connection and input tester](docs/specs/02-phase2-connection-and-input.md)
 - [Phase 3 diagnostics and curves](docs/specs/03-phase3-diagnostics-and-curves.md)
+- [Phase 4 driver tools](docs/specs/04-phase4-driver-tools.md)
 - [System overview](docs/architecture/system-overview.html)
 
 ## Limits
@@ -39,4 +40,7 @@ npx playwright install chromium
 - WebHID works only in desktop Chromium browsers on HTTPS or localhost.
 - v1 has no device writes, firmware updates, or cloud sync.
 - Profiles stay in the browser's IndexedDB and are never sent to the controller.
+- Profile export and import use local JSON files only. Import checks the whole file first, accepts at most 256 KB and 100 profiles, and never overwrites existing profiles.
 - Trigger curves apply only inside the app. They do not change the controller.
+- Button remap preview and guided calibration are app-only. They do not change the controller.
+- The report log is opt-in, stays in memory only, is capped at 5000 entries, and is off after every reload. Export writes a local file only.

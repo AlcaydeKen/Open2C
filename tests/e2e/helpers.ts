@@ -1,4 +1,5 @@
-import type { Page } from '@playwright/test';
+import type { Download, Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 export interface MockHidOptions {
   /** Picker result: grant returns the mock device, deny rejects, empty returns []. */
@@ -137,7 +138,7 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
   }, options);
 }
 
-interface MockGamepadState {
+export interface MockGamepadState {
   connected: boolean;
   buttons: number[];
   axes: number[];
@@ -219,4 +220,23 @@ export async function installMockGamepad(page: Page): Promise<void> {
       },
     };
   });
+}
+
+export async function setMockGamepad(
+  page: Page,
+  state: Partial<MockGamepadState>,
+): Promise<void> {
+  await page.evaluate((next) => {
+    const handle = (window as unknown as { __open2cMockGamepad?: MockGamepadHandle })
+      .__open2cMockGamepad;
+    handle?.set(next);
+  }, state);
+}
+
+export async function readDownloadText(download: Download): Promise<string> {
+  const path = await download.path();
+  if (!path) {
+    throw new Error('Download has no local path.');
+  }
+  return readFile(path, 'utf8');
 }

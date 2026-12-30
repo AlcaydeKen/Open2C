@@ -12,6 +12,7 @@ import {
 import { bytesToHex } from '../protocol/codecs';
 import { VENDOR_OUT_REPORT_ID } from '../protocol/reports';
 import { runReadOnlyProbes } from './probes';
+import type { ProbeReportEvent } from './transport';
 
 describe('runReadOnlyProbes', () => {
   it('runs identify then c1 and reports firmware v1.09', async () => {
@@ -77,6 +78,21 @@ describe('runReadOnlyProbes', () => {
     expect(result.identify.replyHex).toBe('22');
     expect(result.identify.firmwareByte).toBeNull();
     expect(result.c1.matched).toBe(false);
+  });
+
+  it('passes probe traffic to the optional report observer without extra sends', async () => {
+    const device = new MockHidDevice({ replies: [...V109_REPLIES] });
+    const events: ProbeReportEvent[] = [];
+
+    await runReadOnlyProbes(device, { timeoutMs: 50, onReport: (event) => events.push(event) });
+
+    expect(events.map((event) => `${event.direction}:${event.reportId}`)).toEqual([
+      'out:129',
+      'in:2',
+      'out:129',
+      'in:2',
+    ]);
+    expect(device.sentReports).toHaveLength(2);
   });
 
   it('closes nothing and rejects when the device cannot open', async () => {

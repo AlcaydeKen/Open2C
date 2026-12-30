@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
 import {
@@ -8,6 +8,11 @@ import {
   LINEAR_CURVE,
   type CurveKind,
 } from '../../domain/curves';
+import {
+  buildProfileExportJson,
+  MAX_IMPORT_BYTES,
+} from '../../domain/profileTransfer';
+import { downloadTextFile } from '../../lib/download';
 import { useProfileStore } from '../../stores/profileStore';
 
 const primaryButtonClass =
@@ -35,12 +40,56 @@ export function ProfilesPage() {
   const apply = useProfileStore((state) => state.apply);
   const remove = useProfileStore((state) => state.remove);
   const resetDefaults = useProfileStore((state) => state.resetDefaults);
+  const importProfiles = useProfileStore((state) => state.importProfiles);
 
   const [name, setName] = useState('');
   const [baseKind, setBaseKind] = useState<CurveKind>('linear');
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [transferMessage, setTransferMessage] = useState<string | null>(null);
+  const [transferError, setTransferError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function handleExport() {
+    setTransferError(null);
+    setTransferMessage(null);
+    downloadTextFile('open2c-profiles.json', buildProfileExportJson(profiles));
+    setTransferMessage(
+      `Exported ${profiles.length} ${profiles.length === 1 ? 'profile' : 'profiles'}.`,
+    );
+  }
+
+  async function handleImportFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+    setTransferMessage(null);
+    setTransferError(null);
+    if (file.size > MAX_IMPORT_BYTES) {
+      setTransferError('File is too large. The maximum size is 256 KB.');
+      return;
+    }
+    setImporting(true);
+    try {
+      const text = await file.text();
+      const outcome = await importProfiles(text);
+      if (outcome.ok) {
+        setTransferMessage(
+          `Imported ${outcome.imported} ${outcome.imported === 1 ? 'profile' : 'profiles'}.`,
+        );
+      } else {
+        setTransferError(outcome.error);
+      }
+    } catch {
+      setTransferError('Could not read the selected file.');
+    } finally {
+      setImporting(false);
+    }
+  }
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -268,6 +317,58 @@ export function ProfilesPage() {
           </div>
         </Panel>
       </div>
+
+      <Panel title="Export and import" className="mt-4">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={secondaryButtonClass}
+            disabled={profiles.length === 0}
+            onClick={handleExport}
+          >
+            Export profiles
+          </button>
+          <button
+            type="button"
+            className={secondaryButtonClass}
+            disabled={importing || !loaded}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {importing ? 'Importing...' : 'Import profiles'}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            tabIndex={-1}
+            aria-label="Import profiles file"
+            onChange={(event) => void handleImportFile(event)}
+          />
+        </div>
+        <p className="mt-3 text-xs text-slate-500">
+          Export downloads a local JSON file with all profiles. Import checks the whole file first
+          and never overwrites existing profiles: an imported profile with an existing ID gets a
+          new ID. No network call is made. Maximum file size is 256 KB and the limit is 100
+          profiles per file.
+        </p>
+        {transferError ? (
+          <p
+            role="alert"
+            className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200"
+          >
+            {transferError}
+          </p>
+        ) : null}
+        {transferMessage ? (
+          <p
+            role="status"
+            className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200"
+          >
+            {transferMessage}
+          </p>
+        ) : null}
+      </Panel>
     </div>
   );
 }

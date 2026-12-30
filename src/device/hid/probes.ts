@@ -5,7 +5,7 @@ import {
   parseIdentifyFirmware,
 } from '../protocol/codecs';
 import { C1_COMMAND, IDENTIFY_COMMAND, VENDOR_OUT_REPORT_ID } from '../protocol/reports';
-import { ProbeTransport, type ProbeDevice } from './transport';
+import { ProbeTransport, type ProbeDevice, type ProbeReportObserver } from './transport';
 
 export const PROBE_TIMEOUT_MS = 500;
 
@@ -41,11 +41,11 @@ export interface DeviceProbeResults {
  */
 export async function runReadOnlyProbes(
   device: ProbeDevice,
-  options: { timeoutMs?: number } = {},
+  options: { timeoutMs?: number; onReport?: ProbeReportObserver } = {},
 ): Promise<DeviceProbeResults> {
   const timeoutMs = options.timeoutMs ?? PROBE_TIMEOUT_MS;
   const labels = requestLabels();
-  const transport = new ProbeTransport(device);
+  const transport = new ProbeTransport(device, options.onReport);
 
   await transport.open();
   try {
