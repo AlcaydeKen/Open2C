@@ -1,0 +1,53 @@
+{
+  "format": "open2c-device-manifest",
+  "version": 1,
+  "id": "8bitdo-u2c",
+  "name": "8BitDo Ultimate 2C",
+  "evidence": "hardware-verified",
+  "origin": "builtin",
+  "match": {
+    "vendorId": 11720,
+    "productIds": [12554],
+    "usagePages": [65402],
+    "filterUsagePages": [65402]
+  },
+  "capabilities": {
+    "readVerified": true,
+    "writeVerified": false,
+    "readOnlyProbes": true,
+    "telemetry": true
+  },
+  "probes": [
+    {
+      "id": "identify",
+      "outputReportId": 129,
+      "commandHex": "05 00 21 01",
+      "inputReportId": 2,
+      "parser": "u2c-identify",
+      "readOnly": true
+    },
+    {
+      "id": "c1",
+      "outputReportId": 129,
+      "commandHex": "05 c1 00",
+      "inputReportId": 2,
+      "parser": "u2c-c1",
+      "readOnly": true
+    }
+  ],
+  "display": {
+    "connectionModes": ["Wired USB"],
+    "protocolSummary": "Vendor usage page 0xFF7A with output report 0x81 and input report 0x02. Stock v1.09 answers only the identify and c1 read-only probes.",
+    "telemetry": ["Firmware label (identify reply)", "c1 echo check"],
+    "preview": [],
+    "onboardWrites": ["Unavailable on stock v1.09", "Opt-in unlock workflow requires a verified stock bootloader backup"],
+    "limitations": [
+      "No host config channel on stock v1.09.",
+      "2.4 GHz dongle and Bluetooth are untested for probes."
+    ],
+    "safety": [
+      "Read-only on stock firmware.",
+      "Custom firmware unlock is opt-in, separate, and blocked without a verified stock backup."
+    ]
+  }
+}

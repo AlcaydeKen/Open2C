@@ -37,13 +37,15 @@ export function isWebHidSupported(): boolean {
   return typeof navigator !== 'undefined' && 'hid' in navigator;
 }
 
-export async function requestSupportedDevices(): Promise<HIDDevice[]> {
+export async function requestSupportedDevices(
+  filters: ReturnType<typeof getWebHidRequestFilters> = getWebHidRequestFilters(),
+): Promise<HIDDevice[]> {
   if (!navigator.hid) {
     throw new HidAccessError('unsupported', UNSUPPORTED_MESSAGE);
   }
   try {
     return await navigator.hid.requestDevice({
-      filters: getWebHidRequestFilters(),
+      filters,
     });
   } catch (error) {
     throw classifyHidError(error);

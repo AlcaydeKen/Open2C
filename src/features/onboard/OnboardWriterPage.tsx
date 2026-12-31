@@ -8,7 +8,10 @@ import { useConnectionStore } from '../../stores/connectionStore';
 import { useOnboardStore } from '../../stores/onboardStore';
 import { BackupPanel } from './BackupPanel';
 import { ConfirmWriteModal } from './ConfirmWriteModal';
+import { DeviceSwitcher } from './DeviceSwitcher';
 import { DiffPreview } from './DiffPreview';
+import { ProbeWizard } from './ProbeWizard';
+import { ReadinessChecklist } from './ReadinessChecklist';
 import { RecoveryGuide } from './RecoveryGuide';
 import { UnlockWorkflow } from './UnlockWorkflow';
 
@@ -27,6 +30,7 @@ function parseRangeValue(raw: string): number {
 export function OnboardWriterPage() {
   const connectionStatus = useConnectionStore((state) => state.status);
   const connectionDevice = useConnectionStore((state) => state.device);
+  const activeDeviceKey = useConnectionStore((state) => state.activeDeviceKey);
   const syncConnection = useOnboardStore((state) => state.syncConnection);
   const endSession = useOnboardStore((state) => state.endSession);
 
@@ -91,6 +95,11 @@ export function OnboardWriterPage() {
           {status}
         </p>
       ) : null}
+
+      <div className="mb-4 grid gap-4 lg:grid-cols-2">
+        <DeviceSwitcher />
+        <ReadinessChecklist />
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-4">
@@ -343,6 +352,10 @@ export function OnboardWriterPage() {
             </p>
           </Panel>
         </div>
+      </div>
+
+      <div className="mt-4">
+        <ProbeWizard key={activeDeviceKey ?? 'no-device'} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">

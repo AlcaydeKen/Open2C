@@ -2,9 +2,12 @@ import { create } from 'zustand';
 import {
   detectControllerCapabilities,
   getDriverById,
+  getRegisteredDrivers,
+  getWebHidRequestFilters,
   isKnownOrGenericHidDevice,
 } from '../device/drivers/registry';
 import type { CapabilityTier, HidIdentity } from '../device/drivers/types';
+import { useManifestsStore } from './manifestsStore';
 import { dualsenseTelemetrySupported } from '../device/drivers/sony-dualsense';
 import { startDualSenseSession, type DualSenseSession } from '../device/hid/dualsense';
 import type { DualSenseInputTelemetry, DualSensePreview } from '../device/protocol/dualsense';
@@ -41,9 +44,15 @@ export interface DeviceInfo {
   writeReason?: string;
 }
 
+export interface ConnectedDeviceSummary extends DeviceInfo {
+  key: string;
+}
+
 export interface ConnectionState {
   status: ConnectionStatus;
   device: DeviceInfo | null;
+  connectedDevices: ConnectedDeviceSummary[];
+  activeDeviceKey: string | null;
   probes: DeviceProbeResults | null;
   error: string | null;
   dualsenseTelemetry: DualSenseInputTelemetry | null;
@@ -52,6 +61,7 @@ export interface ConnectionState {
   init: () => Promise<void>;
   requestAndConnect: () => Promise<void>;
   connectKnown: () => Promise<void>;
+  selectDevice: (key: string) => Promise<void>;
   disconnect: () => Promise<void>;
   release: () => void;
   handleDisconnectEvent: (device: HIDDevice) => void;
@@ -62,8 +72,36 @@ export interface ConnectionState {
 
 /** The device we have permission for and can reconnect to. Kept out of React state. */
 let activeDevice: HIDDevice | null = null;
+/** All tracked WebHID devices for the session, keyed by a stable per-session key. */
+const trackedDevices = new Map<string, HIDDevice>();
+const deviceKeyCache = new WeakMap<HIDDevice, string>();
+let deviceKeyCounter = 0;
 /** Active DualSense telemetry/preview session. Kept out of React state. */
 let dualsenseSession: DualSenseSession | null = null;
+
+function deviceKeyFor(device: HIDDevice): string {
+  const cached = deviceKeyCache.get(device);
+  if (cached) {
+    return cached;
+  }
+  deviceKeyCounter += 1;
+  const key = `${(device.vendorId ?? 0).toString(16)}:${(device.productId ?? 0).toString(16)}:${deviceKeyCounter}`;
+  deviceKeyCache.set(device, key);
+  return key;
+}
+
+function trackDevice(device: HIDDevice): string {
+  const key = deviceKeyFor(device);
+  trackedDevices.set(key, device);
+  return key;
+}
+
+function summarizeTrackedDevices(): ConnectedDeviceSummary[] {
+  return [...trackedDevices.entries()].map(([key, device]) => ({
+    key,
+    ...readDeviceInfo(device),
+  }));
+}
 
 /** Returns the active HID device for transports that are gated by the write engine. */
 export function getActiveHidDevice(): HIDDevice | null {
@@ -113,7 +151,11 @@ export function readDeviceInfo(device: HIDDevice): DeviceInfo {
   const identity = hidIdentityFromDevice(
     device as HIDDevice & { reportMap?: ArrayBuffer | ArrayBufferView | null },
   );
-  const capabilities = detectControllerCapabilities({ hid: identity });
+  const customManifests = useManifestsStore.getState().custom;
+  const capabilities = detectControllerCapabilities(
+    { hid: identity },
+    getRegisteredDrivers(customManifests),
+  );
   return {
     vendorId: device.vendorId,
     productId: device.productId,
@@ -130,11 +172,21 @@ export function readDeviceInfo(device: HIDDevice): DeviceInfo {
 
 export function createInitialConnectionState(): Pick<
   ConnectionState,
-  'status' | 'device' | 'probes' | 'error' | 'dualsenseTelemetry' | 'dualsenseFirmware' | 'dualsensePreviewActive'
+  | 'status'
+  | 'device'
+  | 'connectedDevices'
+  | 'activeDeviceKey'
+  | 'probes'
+  | 'error'
+  | 'dualsenseTelemetry'
+  | 'dualsenseFirmware'
+  | 'dualsensePreviewActive'
 > {
   return {
     status: 'idle',
     device: null,
+    connectedDevices: [],
+    activeDeviceKey: null,
     probes: null,
     error: null,
     dualsenseTelemetry: null,
@@ -156,21 +208,27 @@ async function closeActiveDevice(): Promise<void> {
 }
 
 function isAcceptedHidDevice(device: HIDDevice): boolean {
-  return isKnownOrGenericHidDevice({
-    hid: hidIdentityFromDevice(
-      device as HIDDevice & { reportMap?: ArrayBuffer | ArrayBufferView | null },
-    ),
-  });
+  return isKnownOrGenericHidDevice(
+    {
+      hid: hidIdentityFromDevice(
+        device as HIDDevice & { reportMap?: ArrayBuffer | ArrayBufferView | null },
+      ),
+    },
+    useManifestsStore.getState().custom,
+  );
 }
 
 export const useConnectionStore = create<ConnectionState>((set, get) => {
   const connectTo = async (device: HIDDevice): Promise<void> => {
     await stopDualSenseSession();
     activeDevice = device;
+    const activeKey = trackDevice(device);
     const token = ++sessionToken;
     const info = readDeviceInfo(device);
     set({
       device: info,
+      activeDeviceKey: activeKey,
+      connectedDevices: summarizeTrackedDevices(),
       status: 'connecting',
       probes: null,
       error: null,
@@ -260,10 +318,22 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
       if (current !== 'idle' && current !== 'unsupported') {
         return;
       }
+      for (const device of devices) {
+        if (isAcceptedHidDevice(device)) {
+          trackDevice(device);
+        }
+      }
       const known = devices.find(isAcceptedHidDevice);
       if (known) {
         activeDevice = known;
-        set({ device: readDeviceInfo(known), status: 'disconnected', error: null });
+        const key = trackDevice(known);
+        set({
+          device: readDeviceInfo(known),
+          activeDeviceKey: key,
+          connectedDevices: summarizeTrackedDevices(),
+          status: 'disconnected',
+          error: null,
+        });
       } else {
         set({ status: 'idle' });
       }
@@ -272,7 +342,9 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
     requestAndConnect: async () => {
       set({ status: 'requesting', error: null });
       try {
-        const devices = await requestSupportedDevices();
+        const devices = await requestSupportedDevices(
+          getWebHidRequestFilters(useManifestsStore.getState().custom),
+        );
         if (devices.length === 0) {
           set({
             status: activeDevice ? 'disconnected' : 'idle',
@@ -298,6 +370,17 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
       await connectTo(activeDevice);
     },
 
+    selectDevice: async (key) => {
+      const device = trackedDevices.get(key);
+      if (!device) {
+        return;
+      }
+      if (activeDevice === device && get().status === 'connected') {
+        return;
+      }
+      await connectTo(device);
+    },
+
     disconnect: async () => {
       sessionToken += 1;
       await stopDualSenseSession();
@@ -317,6 +400,7 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
       void stopDualSenseSession();
       void closeActiveDevice();
       activeDevice = null;
+      trackedDevices.clear();
       set({
         ...createInitialConnectionState(),
         status: isWebHidSupported() ? 'idle' : 'unsupported',
@@ -324,14 +408,35 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
     },
 
     handleDisconnectEvent: (device) => {
+      const key = deviceKeyCache.get(device);
+      if (!key) {
+        return;
+      }
+      trackedDevices.delete(key);
       if (!activeDevice || device !== activeDevice) {
+        set({ connectedDevices: summarizeTrackedDevices() });
         return;
       }
       sessionToken += 1;
       void stopDualSenseSession();
       void closeActiveDevice();
+      const remaining = [...trackedDevices.entries()];
+      if (remaining.length > 0) {
+        const [nextKey, nextDevice] = remaining[0]!;
+        activeDevice = nextDevice;
+        const token = ++sessionToken;
+        void (async () => {
+          if (token === sessionToken) {
+            await connectTo(nextDevice);
+          }
+        })();
+        set({ activeDeviceKey: nextKey });
+        return;
+      }
       set({
         status: 'disconnected',
+        activeDeviceKey: null,
+        connectedDevices: summarizeTrackedDevices(),
         probes: null,
         error: null,
         dualsenseTelemetry: null,
@@ -366,13 +471,22 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
       if (!isAcceptedHidDevice(device)) {
         return;
       }
+      const key = trackDevice(device);
+      const list = summarizeTrackedDevices();
       if (activeDevice && activeDevice !== device) {
+        set({ connectedDevices: list });
+        return;
+      }
+      if (activeDevice === device) {
+        set({ connectedDevices: list });
         return;
       }
       activeDevice = device;
       sessionToken += 1;
       set({
         device: readDeviceInfo(device),
+        activeDeviceKey: key,
+        connectedDevices: list,
         status: 'disconnected',
         probes: null,
         error: null,

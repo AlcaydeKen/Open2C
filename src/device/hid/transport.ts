@@ -31,6 +31,7 @@ export interface ProbeDevice {
 export interface ProbeOptions {
   timeoutMs?: number;
   replyReportId?: number;
+  outputReportId?: number;
 }
 
 export interface ProbeResult {
@@ -68,6 +69,7 @@ export class ProbeTransport {
   async sendProbe(command: Uint8Array, options: ProbeOptions = {}): Promise<ProbeResult> {
     const timeoutMs = options.timeoutMs ?? 500;
     const replyReportId = options.replyReportId ?? VENDOR_IN_REPORT_ID;
+    const outputReportId = options.outputReportId ?? VENDOR_OUT_REPORT_ID;
 
     const replyPromise = new Promise<Uint8Array | null>((resolve) => {
       let settled = false;
@@ -99,8 +101,8 @@ export class ProbeTransport {
     });
 
     const payload = buildOutReportPayload(command);
-    this.notify({ direction: 'out', reportId: VENDOR_OUT_REPORT_ID, bytes: payload.slice() });
-    await this.device.sendReport(VENDOR_OUT_REPORT_ID, payload);
+    this.notify({ direction: 'out', reportId: outputReportId, bytes: payload.slice() });
+    await this.device.sendReport(outputReportId, payload);
     return { reply: await replyPromise };
   }
 }

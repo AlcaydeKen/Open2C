@@ -1,12 +1,18 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { cloneCurve, type TriggerCurve } from '../domain/curves';
 import { MacroProfileSchema, type MacroProfile } from '../domain/macros';
+import {
+  DeviceManifestSchema,
+  MAX_CUSTOM_MANIFESTS,
+  type DeviceManifest,
+} from '../domain/manifests';
 import { ProfileSchema, type Profile } from '../domain/schemas';
 
 export const PROFILE_DB_NAME = 'open2c';
-const PROFILE_DB_VERSION = 2;
+const PROFILE_DB_VERSION = 3;
 const PROFILE_STORE = 'profiles';
 const MACRO_STORE = 'macros';
+const MANIFEST_STORE = 'manifests';
 
 interface Open2cDatabase extends DBSchema {
   profiles: {
@@ -17,6 +23,14 @@ interface Open2cDatabase extends DBSchema {
     key: string;
     value: MacroProfile;
   };
+  manifests: {
+    key: string;
+    value: DeviceManifest;
+  };
+}
+export interface LoadedManifests {
+  manifests: DeviceManifest[];
+  skipped: number;
 }
 export interface LoadedProfiles {
   profiles: Profile[];
@@ -68,6 +82,9 @@ async function openProfileDb(): Promise<IDBPDatabase<Open2cDatabase>> {
       }
       if (oldVersion < 2) {
         database.createObjectStore(MACRO_STORE, { keyPath: 'id' });
+      }
+      if (oldVersion < 3) {
+        database.createObjectStore(MANIFEST_STORE, { keyPath: 'id' });
       }
     },
   });
@@ -211,6 +228,56 @@ export async function deleteMacro(id: string): Promise<void> {
   const db = await openProfileDb();
   try {
     await db.delete(MACRO_STORE, id);
+  } finally {
+    db.close();
+  }
+}
+
+/** Reads all custom device manifests and validates each record. Invalid rows are skipped. */
+export async function loadManifests(): Promise<LoadedManifests> {
+  const db = await openProfileDb();
+  try {
+    const rows: unknown[] = await db.getAll(MANIFEST_STORE);
+    const manifests: DeviceManifest[] = [];
+    let skipped = 0;
+    for (const row of rows) {
+      const parsed = DeviceManifestSchema.safeParse(row);
+      if (parsed.success && parsed.data.origin === 'custom') {
+        manifests.push(parsed.data);
+      } else {
+        skipped += 1;
+      }
+    }
+    manifests.sort((left, right) => left.name.localeCompare(right.name));
+    return { manifests, skipped };
+  } finally {
+    db.close();
+  }
+}
+
+/** Validates and saves one custom manifest. Throws when invalid or over the cap. */
+export async function saveManifest(input: unknown): Promise<DeviceManifest> {
+  const manifest = DeviceManifestSchema.parse(input);
+  if (manifest.origin !== 'custom') {
+    throw new Error('Only custom manifests can be stored locally.');
+  }
+  const db = await openProfileDb();
+  try {
+    const existing = await db.getAllKeys(MANIFEST_STORE);
+    if (!existing.includes(manifest.id) && existing.length >= MAX_CUSTOM_MANIFESTS) {
+      throw new Error(`At most ${MAX_CUSTOM_MANIFESTS} custom manifests can be stored.`);
+    }
+    await db.put(MANIFEST_STORE, manifest);
+    return manifest;
+  } finally {
+    db.close();
+  }
+}
+
+export async function deleteManifest(id: string): Promise<void> {
+  const db = await openProfileDb();
+  try {
+    await db.delete(MANIFEST_STORE, id);
   } finally {
     db.close();
   }

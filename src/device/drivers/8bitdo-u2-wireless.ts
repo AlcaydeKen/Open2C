@@ -3,6 +3,7 @@ import { hasHidUsagePage, type DriverDefinition, type HidIdentity } from './type
 
 export const U2_WIRELESS_DRIVER_ID = '8bitdo-u2-wireless';
 export const U2_WIRELESS_VENDOR_ID = EIGHTBITDO_VENDOR_ID;
+export const U2_WIRELESS_PRODUCT_ID_6012 = 0x6012;
 export const U2_WIRELESS_PRODUCT_IDS = [0x6012, 0x310b, 0x6013] as const;
 export const U2_WIRED_PRODUCT_ID = 0x310b;
 export const U2_DONGLE_PRODUCT_ID = 0x6013;

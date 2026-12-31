@@ -1,0 +1,36 @@
+{
+  "format": "open2c-device-manifest",
+  "version": 1,
+  "id": "sony-dualsense",
+  "name": "Sony DualSense",
+  "evidence": "protocol-reference",
+  "origin": "builtin",
+  "match": {
+    "vendorId": 1356,
+    "productIds": [3302],
+    "requireGamepadCollection": true
+  },
+  "capabilities": {
+    "readVerified": true,
+    "writeVerified": false,
+    "readOnlyProbes": false,
+    "telemetry": true
+  },
+  "writeReason": "DualSense has no persistent config writes. Preview output is volatile and resets on stop.",
+  "display": {
+    "connectionModes": ["Wired USB", "Bluetooth (Gamepad API fallback)"],
+    "protocolSummary": "USB input report 0x01 (64 bytes) and firmware feature report 0x20. Volatile preview uses output report 0x02 with a neutral report on stop.",
+    "telemetry": ["Battery percent and charging state", "Two touchpad points on 1920x1080", "Hardware trigger status"],
+    "preview": ["Lightbar RGB", "Player LEDs", "Weak/strong rumble 0-100%", "Trigger effect presets: off, feedback, weapon"],
+    "onboardWrites": [],
+    "limitations": [
+      "No persistent DualSense configuration.",
+      "Bluetooth DualSense stays on the Gamepad API fallback in v2.0.0.",
+      "Preview resets on stop, disconnect, tab close, or unmount."
+    ],
+    "safety": [
+      "Feature 0x20 is read-only. Pairing info, serials, and MAC addresses are not read.",
+      "Preview is volatile and never stored or classified as Onboard Read/Write."
+    ]
+  }
+}
