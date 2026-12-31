@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { PrepareOnboardLink } from '../onboard/PrepareOnboardLink';
 import { Panel } from '../../components/ui/Panel';
 import { BUTTON_IDS, BUTTON_LABELS, type ButtonId } from '../../domain/input';
 import {
@@ -626,8 +627,11 @@ export function MacrosPage() {
       />
 
       <p className="mb-4 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn">
-        App-only macro timeline. Open2C does not write macros to your controller in v1.2.
+        App-only macro timeline. Open2C does not write macros to your controller by default.
       </p>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <PrepareOnboardLink label="Prepare onboard write" />
+      </div>
 
       {error ? (
         <p

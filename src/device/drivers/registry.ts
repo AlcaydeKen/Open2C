@@ -1,10 +1,16 @@
 import { EIGHTBITDO_VENDOR_ID, VENDOR_USAGE_PAGE } from '../protocol/reports';
 import { eightBitDoU2CDriver } from './8bitdo-u2c';
 import {
+  U2_DONGLE_CONFIG_PAGE,
+  eightBitDoU2WirelessDriver,
+} from './8bitdo-u2-wireless';
+import { DUALSENSE_PRODUCT_ID, SONY_VENDOR_ID, sonyDualSenseDriver } from './sony-dualsense';
+import {
   TIER_LABELS,
   tierForCapabilities,
   type ControllerCapabilities,
   type DetectionInput,
+  type DriverCapabilities,
   type DriverDefinition,
   type GamepadIdentity,
 } from './types';
@@ -12,6 +18,8 @@ import { universalGamepadDriver } from './universal-gamepad';
 
 export const DRIVER_REGISTRY: readonly DriverDefinition[] = [
   eightBitDoU2CDriver,
+  sonyDualSenseDriver,
+  eightBitDoU2WirelessDriver,
   universalGamepadDriver,
 ];
 
@@ -37,9 +45,25 @@ export interface WebHidRequestFilter {
 export function getWebHidRequestFilters(): WebHidRequestFilter[] {
   return [
     { vendorId: EIGHTBITDO_VENDOR_ID, usagePage: VENDOR_USAGE_PAGE },
+    { vendorId: EIGHTBITDO_VENDOR_ID, usagePage: U2_DONGLE_CONFIG_PAGE },
+    { vendorId: SONY_VENDOR_ID },
     { usagePage: 0x01, usage: 0x04 },
     { usagePage: 0x01, usage: 0x05 },
   ];
+}
+
+/** WebHID cannot filter by product ID with zero wildcard pages in every browser version; keep Sony on vendor only. */
+export const WEBHID_DUALSENSE_PRODUCT_HINT = DUALSENSE_PRODUCT_ID;
+
+function driverCapabilities(driver: DriverDefinition, input: DetectionInput): DriverCapabilities {
+  if (driver.capabilitiesFor) {
+    try {
+      return driver.capabilitiesFor(input);
+    } catch {
+      // Fall back to the static capabilities if per-device resolution fails.
+    }
+  }
+  return driver.capabilities;
 }
 
 function resolveDriver(
@@ -64,8 +88,19 @@ function resolveDriver(
 
 function inputHintFor(
   driver: DriverDefinition,
+  input: DetectionInput,
   gamepad: GamepadIdentity | null | undefined,
 ): string | undefined {
+  if (driver.inputHintFor) {
+    try {
+      const hint = driver.inputHintFor(input);
+      if (hint) {
+        return hint;
+      }
+    } catch {
+      // Ignore a broken hint resolver.
+    }
+  }
   if (driver.inputHint) {
     return driver.inputHint;
   }
@@ -89,18 +124,22 @@ export function detectControllerCapabilities(
       gamepad: input?.gamepad ?? null,
     };
     const driver = resolveDriver(safeInput, drivers);
-    const tier = tierForCapabilities(driver.capabilities);
+    const capabilities = driverCapabilities(driver, safeInput);
+    const tier = tierForCapabilities(capabilities);
     const result: ControllerCapabilities = {
       driverId: driver.id,
       label: driver.label,
       tier,
       tierLabel: TIER_LABELS[tier],
-      readOnlyProbes: Boolean(driver.capabilities.readOnlyProbes),
+      readOnlyProbes: Boolean(capabilities.readOnlyProbes),
       onboardingReady: tier === 'onboard-read-write',
     };
-    const hint = inputHintFor(driver, safeInput.gamepad);
+    const hint = inputHintFor(driver, safeInput, safeInput.gamepad);
     if (hint) {
       result.inputHint = hint;
+    }
+    if (driver.writeReason && !capabilities.writeVerified) {
+      result.writeReason = driver.writeReason;
     }
     return result;
   } catch {

@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "ok": true,
+  "ok": false,
   "command": "finalize",
-  "status": "pass",
+  "status": "fail",
   "type": "architecture",
   "quality": "showcase",
-  "startedAt": "2026-12-30T07:54:10.610Z",
+  "startedAt": "2026-12-31T17:50:09.111Z",
   "specification": {
-    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
-    "sha256": "36ea11a02e4bef0f11a09f399ad418a24afb034765ae8ca7c00be4cd349d4696",
-    "bytes": 4807
+    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-20270101-120000\\candidate.json",
+    "sha256": "807efe943d2ecb01e915bf2f6e7c06c11ad9c2d991581c5b1d2dc41af4cb67dd",
+    "bytes": 7135
   },
   "artifact": {
     "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-    "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
-    "bytes": 883168
+    "sha256": "4c27dd017a90de0f758ba9379594bb297a153f98facb334e8705de2dbe515010",
+    "bytes": 897666
   },
   "stages": {
     "validate": {
@@ -27,7 +27,7 @@
         "C:\\Users\\Administrator\\.agents\\skills\\archify\\bin\\archify.mjs",
         "deliver",
         "architecture",
-        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
+        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-20270101-120000\\candidate.json",
         "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "--quality",
         "showcase",
@@ -38,8 +38,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "36ea11a02e4bef0f11a09f399ad418a24afb034765ae8ca7c00be4cd349d4696",
-          "bytes": 4807
+          "sha256": "807efe943d2ecb01e915bf2f6e7c06c11ad9c2d991581c5b1d2dc41af4cb67dd",
+          "bytes": 7135
         },
         "validation": {
           "checksPassed": 9,
@@ -54,13 +54,13 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 723,
+      "durationMs": 1071,
       "command": [
         "C:\\Softwares\\nodejs\\node.exe",
         "C:\\Users\\Administrator\\.agents\\skills\\archify\\bin\\archify.mjs",
         "deliver",
         "architecture",
-        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
+        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-20270101-120000\\candidate.json",
         "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "--quality",
         "showcase",
@@ -68,19 +68,19 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "93e4ac76-7617-4c23-9c07-180d40c98c45",
+        "receiptId": "c6db336b-a0e1-4d9f-ac79-212295fe6a4a",
         "ok": true,
         "command": "deliver",
         "type": "architecture",
-        "input": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
+        "input": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-20270101-120000\\candidate.json",
         "output": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "specification": {
-          "sha256": "36ea11a02e4bef0f11a09f399ad418a24afb034765ae8ca7c00be4cd349d4696",
-          "bytes": 4807
+          "sha256": "807efe943d2ecb01e915bf2f6e7c06c11ad9c2d991581c5b1d2dc41af4cb67dd",
+          "bytes": 7135
         },
         "artifact": {
-          "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
-          "bytes": 883168
+          "sha256": "4c27dd017a90de0f758ba9379594bb297a153f98facb334e8705de2dbe515010",
+          "bytes": 897666
         },
         "validation": {
           "checksPassed": 9,
@@ -90,6 +90,265 @@
           "errors": 0,
           "warnings": 0
         },
+        "diagnostics": [
+          {
+            "code": "architecture/outline-run",
+            "severity": "warning",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 2,
+              "id": "open-onboard",
+              "from": "ui",
+              "to": "onboardui",
+              "path": "/connections/2"
+            },
+            "message": "The \"Open writer\" line runs 3 px from the right edge of \"Controller explorer\" for 53 px.",
+            "evidence": {
+              "runs": [
+                {
+                  "componentId": "explorer",
+                  "side": "right",
+                  "segmentIndex": 2,
+                  "distancePx": 3,
+                  "overlapLengthPx": 53
+                }
+              ],
+              "thresholdPx": 24,
+              "minimumOverlapPx": 12
+            },
+            "supportedFixes": [
+              "If the line is hard to follow, leave more space between the cards you can move."
+            ]
+          },
+          {
+            "code": "architecture/outline-run",
+            "severity": "warning",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 3,
+              "id": "save-local",
+              "from": "ui",
+              "to": "profiles",
+              "path": "/connections/3"
+            },
+            "message": "The \"Save local\" line runs 8 px from the top edge of \"Browser sandbox\" for 377 px (closest of 3 runs).",
+            "evidence": {
+              "runs": [
+                {
+                  "frameLabel": "Browser sandbox",
+                  "frameKind": "region",
+                  "frameIndex": 0,
+                  "side": "top",
+                  "segmentIndex": 2,
+                  "distancePx": 8,
+                  "overlapLengthPx": 377
+                },
+                {
+                  "frameLabel": "Local data",
+                  "frameKind": "security-group",
+                  "frameIndex": 1,
+                  "side": "left",
+                  "segmentIndex": 3,
+                  "distancePx": 24,
+                  "overlapLengthPx": 41
+                },
+                {
+                  "componentId": "ui",
+                  "side": "right",
+                  "segmentIndex": 1,
+                  "distancePx": 24,
+                  "overlapLengthPx": 26.480000000000004
+                }
+              ],
+              "thresholdPx": 24,
+              "minimumOverlapPx": 12
+            },
+            "supportedFixes": [
+              "If the line is hard to follow, leave more space between the cards you can move."
+            ]
+          },
+          {
+            "code": "architecture/outline-run",
+            "severity": "warning",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 6,
+              "id": "probes",
+              "from": "connection",
+              "to": "controller",
+              "path": "/connections/6"
+            },
+            "message": "The \"Read-only probes\" line runs 8 px from the top edge of \"Browser sandbox\" for 256.5 px (closest of 4 runs).",
+            "evidence": {
+              "runs": [
+                {
+                  "frameLabel": "Browser sandbox",
+                  "frameKind": "region",
+                  "frameIndex": 0,
+                  "side": "top",
+                  "segmentIndex": 2,
+                  "distancePx": 8,
+                  "overlapLengthPx": 256.5
+                },
+                {
+                  "frameLabel": "Local data",
+                  "frameKind": "security-group",
+                  "frameIndex": 1,
+                  "side": "top",
+                  "segmentIndex": 2,
+                  "distancePx": 8,
+                  "overlapLengthPx": 248
+                },
+                {
+                  "frameLabel": "Local data",
+                  "frameKind": "security-group",
+                  "frameIndex": 1,
+                  "side": "left",
+                  "segmentIndex": 1,
+                  "distancePx": 16.5,
+                  "overlapLengthPx": 18
+                },
+                {
+                  "componentId": "profiles",
+                  "side": "top",
+                  "segmentIndex": 2,
+                  "distancePx": 18,
+                  "overlapLengthPx": 212
+                }
+              ],
+              "thresholdPx": 24,
+              "minimumOverlapPx": 12
+            },
+            "supportedFixes": [
+              "If the line is hard to follow, leave more space between the cards you can move."
+            ]
+          },
+          {
+            "code": "architecture/outline-run",
+            "severity": "warning",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 7,
+              "id": "ds-session",
+              "from": "connection",
+              "to": "dualsense",
+              "path": "/connections/7"
+            },
+            "message": "The \"Open session\" line runs 3 px from the top edge of \"Driver registry\" for 83 px (closest of 5 runs).",
+            "evidence": {
+              "runs": [
+                {
+                  "componentId": "drivers",
+                  "side": "top",
+                  "segmentIndex": 1,
+                  "distancePx": 3,
+                  "overlapLengthPx": 83
+                },
+                {
+                  "frameLabel": "Local data",
+                  "frameKind": "security-group",
+                  "frameIndex": 1,
+                  "side": "left",
+                  "segmentIndex": 2,
+                  "distancePx": 8,
+                  "overlapLengthPx": 211
+                },
+                {
+                  "componentId": "backupfile",
+                  "side": "left",
+                  "segmentIndex": 2,
+                  "distancePx": 10,
+                  "overlapLengthPx": 54
+                },
+                {
+                  "componentId": "logstore",
+                  "side": "left",
+                  "segmentIndex": 2,
+                  "distancePx": 10,
+                  "overlapLengthPx": 53
+                },
+                {
+                  "componentId": "dualsense",
+                  "side": "top",
+                  "segmentIndex": 3,
+                  "distancePx": 24,
+                  "overlapLengthPx": 89
+                }
+              ],
+              "thresholdPx": 24,
+              "minimumOverlapPx": 12
+            },
+            "supportedFixes": [
+              "If the line is hard to follow, leave more space between the cards you can move."
+            ]
+          },
+          {
+            "code": "architecture/outline-run",
+            "severity": "warning",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 12,
+              "id": "guarded-write",
+              "from": "onboardstore",
+              "to": "controller",
+              "path": "/connections/12"
+            },
+            "message": "The \"Guarded write\" line runs 20.5 px from the top edge of \"logStore\" for 212 px.",
+            "evidence": {
+              "runs": [
+                {
+                  "componentId": "logstore",
+                  "side": "top",
+                  "segmentIndex": 2,
+                  "distancePx": 20.5,
+                  "overlapLengthPx": 212
+                }
+              ],
+              "thresholdPx": 24,
+              "minimumOverlapPx": 12
+            },
+            "supportedFixes": [
+              "If the line is hard to follow, leave more space between the cards you can move."
+            ]
+          },
+          {
+            "code": "architecture/outline-run",
+            "severity": "warning",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 16,
+              "id": "input-log",
+              "from": "gamepad",
+              "to": "logstore",
+              "path": "/connections/16"
+            },
+            "message": "The \"Input log\" line runs 12 px from the left edge of \"Local data\" for 164 px.",
+            "evidence": {
+              "runs": [
+                {
+                  "frameLabel": "Local data",
+                  "frameKind": "security-group",
+                  "frameIndex": 1,
+                  "side": "left",
+                  "segmentIndex": 1,
+                  "distancePx": 12,
+                  "overlapLengthPx": 164
+                }
+              ],
+              "thresholdPx": 24,
+              "minimumOverlapPx": 12
+            },
+            "supportedFixes": [
+              "If the line is hard to follow, leave more space between the cards you can move."
+            ]
+          }
+        ],
         "update": {
           "status": "unavailable",
           "installedVersion": null,
@@ -101,12 +360,13 @@
           "noticeText": null,
           "reason": "disabled"
         }
-      }
+      },
+      "stderr": "archify: The \"Open writer\" line runs 3 px from the right edge of \"Controller explorer\" for 53 px.\narchify: The \"Save local\" line runs 8 px from the top edge of \"Browser sandbox\" for 377 px (closest of 3 runs).\narchify: The \"Read-only probes\" line runs 8 px from the top edge of \"Browser sandbox\" for 256.5 px (closest of 4 runs).\narchify: The \"Open session\" line runs 3 px from the top edge of \"Driver registry\" for 83 px (closest of 5 runs).\narchify: The \"Guarded write\" line runs 20.5 px from the top edge of \"logStore\" for 212 px.\narchify: The \"Input log\" line runs 12 px from the left edge of \"Local data\" for 164 px."
     },
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 194,
+      "durationMs": 191,
       "command": [
         "C:\\Softwares\\nodejs\\node.exe",
         "C:\\Users\\Administrator\\.agents\\skills\\archify\\bin\\archify.mjs",
@@ -118,8 +378,8 @@
         "ok": true,
         "file": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "artifact": {
-          "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
-          "bytes": 883168
+          "sha256": "4c27dd017a90de0f758ba9379594bb297a153f98facb334e8705de2dbe515010",
+          "bytes": 897666
         },
         "checks": [
           {
@@ -180,22 +440,22 @@
           },
           "metrics": {
             "properCrossings": 0,
-            "resolvedCrossovers": 0,
+            "resolvedCrossovers": 10,
             "ambiguousCorridors": 0,
             "arrowheadCollisions": 0,
             "containerBorderRuns": 0,
             "labelRouteClearanceIssues": 0,
             "labelCanvasOverflowIssues": 0,
-            "minLabelRouteClearance": 17,
+            "minLabelRouteClearance": 4.5,
             "desktopReadabilityIssues": 0,
             "viewportHeightIssues": 0,
             "minProjectedNodeTextPx": 10,
-            "maxBends": 2,
-            "routesOverSuggestedBends": 0,
-            "maxStretch": 1,
+            "maxBends": 4,
+            "routesOverSuggestedBends": 5,
+            "maxStretch": 1.289,
             "routesOverSuggestedStretch": 0,
-            "minSegmentPx": 26,
-            "minInteriorSegmentPx": 152,
+            "minSegmentPx": 24,
+            "minInteriorSegmentPx": 28,
             "shortSegmentCount": 0,
             "shortEndpointSegmentCount": 0,
             "shortInteriorSegmentCount": 0,
@@ -208,26 +468,346 @@
             "microSegmentPx": 8
           },
           "routeReview": {
-            "crossings": [],
-            "detours": []
+            "crossings": [
+              {
+                "left": {
+                  "id": "connect",
+                  "from": "ui",
+                  "to": "connection",
+                  "label": "Connect",
+                  "collectionIndex": 0,
+                  "artifactIndex": 1
+                },
+                "right": {
+                  "id": "save-local",
+                  "from": "ui",
+                  "to": "profiles",
+                  "label": "Save local",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "point": [
+                  292,
+                  88
+                ],
+                "sharedNode": "ui"
+              },
+              {
+                "left": {
+                  "id": "open-onboard",
+                  "from": "ui",
+                  "to": "onboardui",
+                  "label": "Open writer",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "right": {
+                  "id": "show-tier",
+                  "from": "explorer",
+                  "to": "drivers",
+                  "label": "Show tier",
+                  "collectionIndex": 4,
+                  "artifactIndex": 5
+                },
+                "point": [
+                  271,
+                  239
+                ]
+              },
+              {
+                "left": {
+                  "id": "save-local",
+                  "from": "ui",
+                  "to": "profiles",
+                  "label": "Save local",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "right": {
+                  "id": "probes",
+                  "from": "connection",
+                  "to": "controller",
+                  "label": "Read-only probes",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "point": [
+                  693.0047432027783,
+                  87.47240848521731
+                ]
+              },
+              {
+                "left": {
+                  "id": "ds-session",
+                  "from": "connection",
+                  "to": "dualsense",
+                  "label": "Open session",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "right": {
+                  "id": "backup-file",
+                  "from": "onboardstore",
+                  "to": "backupfile",
+                  "label": "Verify backup",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "point": [
+                  725,
+                  390
+                ]
+              },
+              {
+                "left": {
+                  "id": "ds-session",
+                  "from": "connection",
+                  "to": "dualsense",
+                  "label": "Open session",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "right": {
+                  "id": "guarded-write",
+                  "from": "onboardstore",
+                  "to": "controller",
+                  "label": "Guarded write",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "point": [
+                  692.5,
+                  201
+                ]
+              },
+              {
+                "left": {
+                  "id": "ds-session",
+                  "from": "connection",
+                  "to": "dualsense",
+                  "label": "Open session",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "right": {
+                  "id": "poll",
+                  "from": "gamepad",
+                  "to": "controller",
+                  "label": "Poll input",
+                  "collectionIndex": 14,
+                  "artifactIndex": 15
+                },
+                "point": [
+                  725,
+                  468.125
+                ]
+              },
+              {
+                "left": {
+                  "id": "ds-session",
+                  "from": "connection",
+                  "to": "dualsense",
+                  "label": "Open session",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "right": {
+                  "id": "input-log",
+                  "from": "gamepad",
+                  "to": "logstore",
+                  "label": "Input log",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "point": [
+                  725,
+                  250
+                ]
+              },
+              {
+                "left": {
+                  "id": "backup-file",
+                  "from": "onboardstore",
+                  "to": "backupfile",
+                  "label": "Verify backup",
+                  "collectionIndex": 11,
+                  "artifactIndex": 12
+                },
+                "right": {
+                  "id": "input-log",
+                  "from": "gamepad",
+                  "to": "logstore",
+                  "label": "Input log",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "point": [
+                  705,
+                  390
+                ]
+              },
+              {
+                "left": {
+                  "id": "guarded-write",
+                  "from": "onboardstore",
+                  "to": "controller",
+                  "label": "Guarded write",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "right": {
+                  "id": "probe-log",
+                  "from": "connection",
+                  "to": "logstore",
+                  "label": "Probe log",
+                  "collectionIndex": 13,
+                  "artifactIndex": 14
+                },
+                "point": [
+                  849,
+                  183.5
+                ]
+              },
+              {
+                "left": {
+                  "id": "poll",
+                  "from": "gamepad",
+                  "to": "controller",
+                  "label": "Poll input",
+                  "collectionIndex": 14,
+                  "artifactIndex": 15
+                },
+                "right": {
+                  "id": "input-log",
+                  "from": "gamepad",
+                  "to": "logstore",
+                  "label": "Input log",
+                  "collectionIndex": 16,
+                  "artifactIndex": 17
+                },
+                "point": [
+                  705,
+                  468.125
+                ],
+                "sharedNode": "gamepad"
+              }
+            ],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "open-onboard",
+                  "from": "ui",
+                  "to": "onboardui",
+                  "label": "Open writer",
+                  "collectionIndex": 2,
+                  "artifactIndex": 3
+                },
+                "bends": 4,
+                "stretch": 1.267,
+                "directCorridorBlockers": [
+                  {
+                    "id": "explorer",
+                    "label": "Controller explorer",
+                    "box": [
+                      40,
+                      204,
+                      228,
+                      70
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "save-local",
+                  "from": "ui",
+                  "to": "profiles",
+                  "label": "Save local",
+                  "collectionIndex": 3,
+                  "artifactIndex": 4
+                },
+                "bends": 4,
+                "stretch": 1.289,
+                "directCorridorBlockers": [
+                  {
+                    "id": "connection",
+                    "label": "connectionStore",
+                    "box": [
+                      383,
+                      64,
+                      228,
+                      70
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "probes",
+                  "from": "connection",
+                  "to": "controller",
+                  "label": "Read-only probes",
+                  "collectionIndex": 6,
+                  "artifactIndex": 7
+                },
+                "bends": 4,
+                "stretch": 1.189,
+                "directCorridorBlockers": [
+                  {
+                    "id": "profiles",
+                    "label": "IndexedDB open2c v2",
+                    "box": [
+                      735,
+                      64,
+                      228,
+                      70
+                    ]
+                  }
+                ]
+              },
+              {
+                "relationship": {
+                  "id": "ds-session",
+                  "from": "connection",
+                  "to": "dualsense",
+                  "label": "Open session",
+                  "collectionIndex": 7,
+                  "artifactIndex": 8
+                },
+                "bends": 4,
+                "stretch": 1
+              },
+              {
+                "relationship": {
+                  "id": "guarded-write",
+                  "from": "onboardstore",
+                  "to": "controller",
+                  "label": "Guarded write",
+                  "collectionIndex": 12,
+                  "artifactIndex": 13
+                },
+                "bends": 4,
+                "stretch": 1
+              }
+            ]
           },
           "leadingSpace": {
             "measured": true,
-            "emptyTopPx": 26,
-            "emptyTopRatio": 0.041,
-            "occupiedTop": 26,
+            "emptyTopPx": 5.8,
+            "emptyTopRatio": 0.009,
+            "occupiedTop": 5.8,
             "viewBoxTop": 0,
-            "canvasHeight": 632,
-            "typicalNodeHeight": 76,
+            "canvasHeight": 658,
+            "typicalNodeHeight": 70,
             "reviewSuggested": false
           },
           "desktopReadability": {
             "budgetBasis": "recognized-declared-wide",
             "readerContract": "declared-wide-v1",
-            "availableDiagramWidth": 1207.2727272727273,
-            "actualBudgetPx": 1207.2727272727273,
-            "actualReaderWidth": 1237.2727272727273,
-            "desiredReaderWidth": 1237.2727272727273,
+            "availableDiagramWidth": 1305,
+            "actualBudgetPx": 1305,
+            "actualReaderWidth": 1335,
+            "desiredReaderWidth": 1335,
             "viewportCap": 1376,
             "limit": "source-size",
             "requestedTargetPx": 10,
@@ -235,794 +815,151 @@
             "hardFloorPx": 6,
             "hardFloorMet": true,
             "minimumOwner": {
-              "kind": "edge",
-              "id": null,
-              "from": "connection",
-              "to": "controller"
+              "kind": "node",
+              "id": "ui"
             },
-            "minimumSourceTextPx": 11,
+            "minimumSourceTextPx": 10,
             "minimumProjectedTextPx": 10,
-            "semanticTextCount": 33
+            "semanticTextCount": 45
           },
-          "issues": []
+          "issues": [
+            {
+              "severity": "info",
+              "code": "composition/label-route-ownership",
+              "label": "Connect",
+              "labelRelationship": {
+                "id": "connect",
+                "from": "ui",
+                "to": "connection",
+                "label": "Connect",
+                "collectionIndex": 0,
+                "artifactIndex": 1
+              },
+              "otherRelationship": {
+                "id": "save-local",
+                "from": "ui",
+                "to": "profiles",
+                "label": "Save local",
+                "collectionIndex": 3,
+                "artifactIndex": 4
+              },
+              "ownClearance": 6,
+              "otherClearance": 4.5,
+              "labelRect": {
+                "x": 296.5,
+                "y": 94,
+                "width": 58,
+                "height": 22
+              },
+              "detail": "Label \"Connect\" is closer to relationship id \"save-local\" (\"ui\" -> \"profiles\") than to its own route."
+            },
+            {
+              "severity": "info",
+              "code": "composition/label-route-ownership",
+              "label": "Verify backup",
+              "labelRelationship": {
+                "id": "backup-file",
+                "from": "onboardstore",
+                "to": "backupfile",
+                "label": "Verify backup",
+                "collectionIndex": 11,
+                "artifactIndex": 12
+              },
+              "otherRelationship": {
+                "id": "poll",
+                "from": "gamepad",
+                "to": "controller",
+                "label": "Poll input",
+                "collectionIndex": 14,
+                "artifactIndex": 15
+              },
+              "ownClearance": 38.2,
+              "otherClearance": 18.1,
+              "labelRect": {
+                "x": 516.5,
+                "y": 428,
+                "width": 91,
+                "height": 22
+              },
+              "detail": "Label \"Verify backup\" is closer to relationship id \"poll\" (\"gamepad\" -> \"controller\") than to its own route."
+            }
+          ]
         },
         "provenance": "current",
-        "deliveryReceiptId": "93e4ac76-7617-4c23-9c07-180d40c98c45"
+        "deliveryReceiptId": "c6db336b-a0e1-4d9f-ac79-212295fe6a4a"
       }
     },
     "browser-check": {
-      "status": "pass",
-      "exitCode": 0,
-      "durationMs": 1663,
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 84,
       "command": [
         "C:\\Softwares\\nodejs\\node.exe",
         "C:\\Users\\Administrator\\.agents\\skills\\archify\\bin\\archify.mjs",
         "browser-check",
         "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
         "--json",
-        "--require-provenance",
-        "--out-dir",
-        "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1"
+        "--require-provenance"
       ],
       "execution": "in-process",
       "receipt": {
         "schemaVersion": 1,
-        "ok": true,
+        "ok": false,
         "command": "browser-check",
         "evidenceKind": "automated-browser",
-        "status": "pass",
+        "status": "fail",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "93e4ac76-7617-4c23-9c07-180d40c98c45",
+        "deliveryReceiptId": "c6db336b-a0e1-4d9f-ac79-212295fe6a4a",
         "artifact": {
           "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-          "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
-          "bytes": 883168
+          "sha256": "4c27dd017a90de0f758ba9379594bb297a153f98facb334e8705de2dbe515010",
+          "bytes": 897666
         },
         "state": {
           "detail": "read",
           "motion": "still"
         },
         "chrome": {
-          "status": "available",
-          "executable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+          "status": "not-checked",
+          "executable": null
         },
-        "diagnostics": [],
+        "diagnostics": [
+          {
+            "code": "viewer/evidence-path-conflict",
+            "severity": "error",
+            "message": "browser-check will not replace the existing unowned evidence path \"C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json\".",
+            "subject": {
+              "artifact": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
+              "evidencePath": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
+            },
+            "evidence": {
+              "reason": {
+                "code": "ownership-sidecar-path-mismatch"
+              }
+            },
+            "supportedFixes": [
+              "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+            ]
+          }
+        ],
         "containment": {
-          "status": "pass",
+          "status": "fail",
           "policy": "fit-or-reader-declared-readable-vertical-scroll",
-          "viewports": [
-            {
-              "width": 1440,
-              "height": 900,
-              "theme": "light",
-              "innerWidth": 1440,
-              "innerHeight": 900,
-              "scrollWidth": 1440,
-              "scrollHeight": 900,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1318,
-              "diagramWidth": 1292,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 42,
-                "diagramChromePx": 82,
-                "svgPx": 615,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 10.701807228915662,
-              "minimumProjectedNonEdgeTextPx": 10.701807228915662,
-              "minimumProjectedEdgeTextPx": 10.701807228915662,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 1600,
-              "height": 1000,
-              "theme": "light",
-              "innerWidth": 1600,
-              "innerHeight": 1000,
-              "scrollWidth": 1600,
-              "scrollHeight": 1000,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1536,
-              "diagramWidth": 1510,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 82,
-                "svgPx": 719,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10.109375,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 1920,
-              "height": 1080,
-              "theme": "light",
-              "innerWidth": 1920,
-              "innerHeight": 1080,
-              "scrollWidth": 1920,
-              "scrollHeight": 1080,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1705,
-              "diagramWidth": 1679,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 82,
-                "svgPx": 799,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 2048,
-              "height": 1320,
-              "theme": "light",
-              "innerWidth": 2048,
-              "innerHeight": 1320,
-              "scrollWidth": 2048,
-              "scrollHeight": 1320,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1920,
-              "diagramWidth": 1894,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 219,
-                "svgPx": 901,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 50.734375,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 0,
-              "viewerChromeActive": false,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            }
-          ]
+          "viewports": []
         },
         "themeStates": {
-          "status": "pass",
-          "viewports": [
-            {
-              "width": 1440,
-              "height": 900,
-              "requestedTheme": "light",
-              "resolvedTheme": "light",
-              "ok": true
-            },
-            {
-              "width": 1600,
-              "height": 1000,
-              "requestedTheme": "light",
-              "resolvedTheme": "light",
-              "ok": true
-            },
-            {
-              "width": 1920,
-              "height": 1080,
-              "requestedTheme": "light",
-              "resolvedTheme": "light",
-              "ok": true
-            },
-            {
-              "width": 2048,
-              "height": 1320,
-              "requestedTheme": "light",
-              "resolvedTheme": "light",
-              "ok": true
-            },
-            {
-              "width": 1440,
-              "height": 900,
-              "requestedTheme": "dark",
-              "resolvedTheme": "dark",
-              "ok": true
-            },
-            {
-              "width": 2048,
-              "height": 1320,
-              "requestedTheme": "dark",
-              "resolvedTheme": "dark",
-              "ok": true
-            }
-          ]
+          "status": "fail",
+          "viewports": []
         },
         "readability": {
-          "status": "pass",
+          "status": "fail",
           "minimumProjectedNodeTextPx": 6,
-          "viewports": [
-            {
-              "width": 1440,
-              "height": 900,
-              "theme": "light",
-              "innerWidth": 1440,
-              "innerHeight": 900,
-              "scrollWidth": 1440,
-              "scrollHeight": 900,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1318,
-              "diagramWidth": 1292,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 42,
-                "diagramChromePx": 82,
-                "svgPx": 615,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 10.701807228915662,
-              "minimumProjectedNonEdgeTextPx": 10.701807228915662,
-              "minimumProjectedEdgeTextPx": 10.701807228915662,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 1600,
-              "height": 1000,
-              "theme": "light",
-              "innerWidth": 1600,
-              "innerHeight": 1000,
-              "scrollWidth": 1600,
-              "scrollHeight": 1000,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1536,
-              "diagramWidth": 1510,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 82,
-                "svgPx": 719,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10.109375,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 1920,
-              "height": 1080,
-              "theme": "light",
-              "innerWidth": 1920,
-              "innerHeight": 1080,
-              "scrollWidth": 1920,
-              "scrollHeight": 1080,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1705,
-              "diagramWidth": 1679,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 82,
-                "svgPx": 799,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 2048,
-              "height": 1320,
-              "theme": "light",
-              "innerWidth": 2048,
-              "innerHeight": 1320,
-              "scrollWidth": 2048,
-              "scrollHeight": 1320,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1920,
-              "diagramWidth": 1894,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 219,
-                "svgPx": 901,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 50.734375,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 0,
-              "viewerChromeActive": false,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            }
-          ]
+          "viewports": []
         },
         "viewerChrome": {
-          "status": "pass",
-          "viewports": [
-            {
-              "width": 1440,
-              "height": 900,
-              "theme": "light",
-              "innerWidth": 1440,
-              "innerHeight": 900,
-              "scrollWidth": 1440,
-              "scrollHeight": 900,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1318,
-              "diagramWidth": 1292,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 42,
-                "diagramChromePx": 82,
-                "svgPx": 615,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 10.701807228915662,
-              "minimumProjectedNonEdgeTextPx": 10.701807228915662,
-              "minimumProjectedEdgeTextPx": 10.701807228915662,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 1600,
-              "height": 1000,
-              "theme": "light",
-              "innerWidth": 1600,
-              "innerHeight": 1000,
-              "scrollWidth": 1600,
-              "scrollHeight": 1000,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1536,
-              "diagramWidth": 1510,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 82,
-                "svgPx": 719,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10.109375,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 1920,
-              "height": 1080,
-              "theme": "light",
-              "innerWidth": 1920,
-              "innerHeight": 1080,
-              "scrollWidth": 1920,
-              "scrollHeight": 1080,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1705,
-              "diagramWidth": 1679,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 82,
-                "svgPx": 799,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 10,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 56,
-              "viewerChromeActive": true,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            },
-            {
-              "width": 2048,
-              "height": 1320,
-              "theme": "light",
-              "innerWidth": 2048,
-              "innerHeight": 1320,
-              "scrollWidth": 2048,
-              "scrollHeight": 1320,
-              "overflowX": false,
-              "overflowY": false,
-              "verticalScrollAccepted": false,
-              "overflowDisposition": "contained",
-              "readerLayout": "adaptive",
-              "readerOverflow": null,
-              "readerFit": "intrinsic-height",
-              "diagramType": "architecture",
-              "qualityProfile": "showcase",
-              "primaryLabelCollisions": [],
-              "primaryLabelCheckStatus": "checked",
-              "ok": true,
-              "readerWidth": 1920,
-              "diagramWidth": 1894,
-              "pageComposition": {
-                "bodyPaddingPx": 20,
-                "headerPx": 38,
-                "diagramChromePx": 219,
-                "svgPx": 901,
-                "cardsPx": 81,
-                "viewBoxHeight": 632
-              },
-              "viewBoxWidth": 1328,
-              "minimumProjectedNodeTextPx": 11,
-              "minimumProjectedNonEdgeTextPx": 11,
-              "minimumProjectedEdgeTextPx": 11,
-              "minimumProjectedNodeText": "Two probes",
-              "minimumProjectedNodeTextDetail": "edge",
-              "minimumProjectedNodeTextOwner": {
-                "kind": "edge",
-                "id": null,
-                "from": "connection",
-                "to": "controller"
-              },
-              "minimumRequiredNodeTextPx": 6,
-              "readabilityOk": true,
-              "hasLegend": true,
-              "hasNavigationDock": true,
-              "legendDockIntersectionArea": 0,
-              "dockStageIntersectionArea": 0,
-              "dockStageGap": 50.734375,
-              "requiredDockStageGap": 10,
-              "viewerChromeStageOk": true,
-              "viewerChromeReserve": 0,
-              "viewerChromeActive": false,
-              "viewerChromeOk": true,
-              "resolvedTheme": "light"
-            }
-          ]
+          "status": "fail",
+          "viewports": []
         },
         "captures": {
           "status": "not-requested",
@@ -1030,32 +967,51 @@
           "contactSheet": null
         },
         "sidecars": {
-          "directory": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1",
           "receipt": "system-overview.browser-check.json",
           "files": []
-        }
+        },
+        "error": "browser-check will not replace the existing unowned evidence path \"C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json\"."
       }
     }
   },
   "browserCheck": {
     "requested": true,
-    "ran": true
+    "ran": false
   },
-  "diagnostics": [],
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json\".",
+      "subject": {
+        "artifact": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
+        "evidencePath": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-sidecar-path-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
   "evidence": {
-    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.finalize.json",
-    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.finalize-summary.json",
-    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.browser-check.json"
+    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize.json",
+    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-30T07:54:13.967Z",
-  "durationMs": 3357,
+  "failedStage": "browser-check",
+  "finishedAt": "2026-12-31T17:50:11.813Z",
+  "durationMs": 2701,
   "update": {
     "status": "current",
     "installedVersion": "3.5.0",
     "availableVersion": "3.5.0",
     "releaseNotes": null,
-    "checkedAt": "2026-12-29T08:26:23.380Z",
+    "checkedAt": "2026-12-31T17:45:38.253Z",
     "source": "cache",
     "noticeRequired": false,
     "noticeText": null

@@ -13,11 +13,16 @@ export const CHASSIS_FINISH_LABELS: Record<ChassisFinish, string> = {
 
 interface StageState {
   finish: ChassisFinish;
+  /** Catalog driver preview. Never fakes a connection. */
+  previewDriverId: string | null;
   setFinish: (finish: ChassisFinish) => void;
+  setPreviewDriverId: (driverId: string | null) => void;
 }
 
-/** Shared chassis finish for the hardware stage. Kept in memory only. */
+/** Shared chassis finish and catalog preview for the hardware stage. Kept in memory only. */
 export const useStageStore = create<StageState>((set) => ({
   finish: 'mint',
+  previewDriverId: null,
   setFinish: (finish) => set({ finish }),
+  setPreviewDriverId: (previewDriverId) => set({ previewDriverId }),
 }));

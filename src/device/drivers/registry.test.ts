@@ -167,21 +167,93 @@ describe('driver registry detection', () => {
     );
   });
 
-  it('ships only 8bitdo-u2c with read-only probes and the fallback without probes', () => {
+  it('ships the four registered drivers in the documented order', () => {
     expect(DRIVER_REGISTRY.map((driver) => driver.id)).toEqual([
       '8bitdo-u2c',
+      'sony-dualsense',
+      '8bitdo-u2-wireless',
       'universal-gamepad',
     ]);
     expect(getDriverById('8bitdo-u2c')?.capabilities.readOnlyProbes).toBe(true);
     expect(getDriverById('universal-gamepad')?.capabilities.readOnlyProbes).toBe(false);
     expect(getDriverById('missing')).toBeNull();
   });
+
+  it('detects USB Sony DualSense and turns telemetry on only with reports 0x01 and 0x20', () => {
+    const base = {
+      vendorId: 0x054c,
+      productId: 0x0ce6,
+      productName: 'Sony DualSense',
+      collections: [{ usagePage: 0x01, usage: 0x05 }],
+    };
+    const withReports = detectControllerCapabilities({
+      hid: {
+        ...base,
+        collections: [
+          {
+            usagePage: 0x01,
+            usage: 0x05,
+            inputReports: [{ reportId: 0x01 }],
+            featureReports: [{ reportId: 0x20 }],
+          },
+        ] as unknown as HidIdentity['collections'],
+      },
+    });
+    expect(withReports.driverId).toBe('sony-dualsense');
+    expect(withReports.tier).toBe('vendor-read-only');
+    expect(withReports.writeReason).toContain('volatile');
+
+    const withoutReports = detectControllerCapabilities({ hid: base });
+    expect(withoutReports.driverId).toBe('sony-dualsense');
+    expect(withoutReports.tier).toBe('universal-gamepad');
+
+    const reportMapDetected = detectControllerCapabilities({
+      hid: {
+        ...base,
+        reportMap: Uint8Array.from([0x85, 0x01, 0x85, 0x20]),
+      },
+    });
+    expect(reportMapDetected.tier).toBe('vendor-read-only');
+  });
+
+  it('matches Ultimate 2 Wireless identities and keeps writes gated by evidence', () => {
+    const wired = detectControllerCapabilities({
+      hid: {
+        vendorId: 0x2dc8,
+        productId: 0x310b,
+        collections: [{ usagePage: 0xff7a, usage: 0x01 }],
+      },
+    });
+    expect(wired.driverId).toBe('8bitdo-u2-wireless');
+    expect(wired.tier).toBe('vendor-read-only');
+    expect(wired.onboardingReady).toBe(false);
+    expect(wired.writeReason).toContain('G1 and G2');
+
+    const dongle = detectControllerCapabilities({
+      hid: {
+        vendorId: 0x2dc8,
+        productId: 0x6013,
+        collections: [{ usagePage: 0xffa0, usage: 0x01 }],
+      },
+    });
+    expect(dongle.driverId).toBe('8bitdo-u2-wireless');
+    expect(dongle.tier).toBe('vendor-read-only');
+
+    const bare6012 = detectControllerCapabilities({
+      hid: { vendorId: 0x2dc8, productId: 0x6012, collections: [] },
+    });
+    expect(bare6012.driverId).toBe('8bitdo-u2-wireless');
+    expect(bare6012.tier).toBe('universal-gamepad');
+    expect(bare6012.inputHint).toContain('2dc8:6012');
+  });
 });
 
 describe('WebHID filters and evidence helpers', () => {
-  it('returns the registered driver filter followed by generic gamepad filters', () => {
+  it('returns registered driver filters followed by generic gamepad filters', () => {
     expect(getWebHidRequestFilters()).toEqual([
       { vendorId: 0x2dc8, usagePage: 0xff7a },
+      { vendorId: 0x2dc8, usagePage: 0xffa0 },
+      { vendorId: 0x054c },
       { usagePage: 0x01, usage: 0x04 },
       { usagePage: 0x01, usage: 0x05 },
     ]);

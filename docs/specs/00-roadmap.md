@@ -1,23 +1,23 @@
 # Open2C — Project Roadmap
 
-- Status: Approved (2026-12-29); v1 scope revised after Phase 0 NO-GO (2026-12-29); v1.1.0 shipped (2026-12-31); v1.2.0 spec approved and implemented on branch, awaiting owner browser review (2026-12-31)
-- Date: 2026-12-31
+- Status: Approved (2026-12-29); v1 scope revised after Phase 0 NO-GO (2026-12-29); v1.1.0 shipped (2026-12-31); v1.2.0 shipped and live (2026-12-31); v2.0.0 shipped (2027-01-01)
+- Date: 2027-01-01
 - Owner: Ken
-- Branch: `feat/v1-2-universal-capabilities` (v1.2 implemented, uncommitted; v1.1.0 is on `main`)
+- Branch: `feat/v2-0-multi-controller-and-writes` merged to `main` at v2.0.0
 
 ## 1. Goal
 
 Open2C is a browser-based driver and diagnostics tool for the 8BitDo Ultimate 2C controller. Users can open a web app, connect the controller, and inspect or tune input without installing vendor software.
 
-The v1.2 release expands Open2C into a multi-controller platform. It adds a plug-in driver registry with capability detection, a visual macro timeline and combo timing trainer, and a universal controller health scorecard. v1.2 stays read-only. The universal multi-controller rebrand and onboard macro/firmware writing arrive in v2.0.0.
+The v1.2 release expanded Open2C into a multi-controller platform. It added a plug-in driver registry with capability detection, a visual macro timeline and combo timing trainer, and a universal controller health scorecard. v1.2 stays read-only. v2.0.0 ships the universal multi-controller rebrand, a controller explorer, DualSense telemetry and volatile preview, a guarded onboard write engine, and the opt-in Ultimate 2C unlock and recovery workflow. Persistent writes stay disabled until hardware verification gates G1 and G2 pass.
 
 Phase 0 proved a hardware limit: stock v1.09 firmware has no host-side config channel for stick or trigger settings. See [Phase 0 protocol spike](01-protocol.md).
 
 Revised scope:
 
 - **v1 (read-only diagnostics):** WebHID device inspection, live Gamepad API input tester, stick circularity analyzer, polling-rate analyzer, trigger-curve visualizer (raw stock trigger input compared with custom response curves in the app only), local IndexedDB profiles, and JSON export/import. v1 sends no config writes to the controller and says so clearly in the app.
-- **v1.2 (planned):** Universal capability engine, app-only visual macro timeline and Combo Timing Trainer, and universal controller health scorecard. Still read-only.
-- **v2.0.0 (planned):** Universal multi-controller brand identity and opt-in onboard macro/firmware writer with mandatory flash backups, SHA-256 verification, and bootloader recovery.
+- **v1.2 (shipped):** Universal capability engine, app-only visual macro timeline and Combo Timing Trainer, and universal controller health scorecard. Still read-only.
+- **v2.0.0 (shipped 2027-01-01):** Universal multi-controller brand identity, controller explorer, DualSense telemetry and preview, and guarded onboard writes for verified drivers with mandatory backups, SHA-256 verification, diff previews, and bootloader recovery. Spec: [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md).
 
 ## 2. Product principles
 
@@ -272,9 +272,11 @@ Goal: Give Open2C a public landing page and a dense, controller-focused studio.
 
 Outcome: Shipped on `main`, pushed to `origin`, tagged `v1.1.0`, and live at `https://open2c.vercel.app`. Includes the public landing page (`#/`), self-hosted Space Grotesk and JetBrains Mono fonts, Open2C emblem, light/dark themes, layered Ultimate 2C diagram with chassis finishes, Hardware Stage sidebar, and dense workspace controls. v1.1.0 stays read-only.
 
-### v1.2.0 — Universal Capability Engine, Visual Macro Timeline & Controller Health Scorecard (implemented on branch — awaiting owner browser review)
+### v1.2.0 — Universal Capability Engine, Visual Macro Timeline & Controller Health Scorecard (shipped 2026-12-31)
 
 Goal: Make any WebHID or Gamepad API controller work in Open2C and add two app-only workflow tools. Spec: [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md).
+
+Outcome: Shipped on `main` (commit `0d5ef2a`, merge `a1c39b6`), tagged `v1.2.0`, pushed to `origin`, and live in production at `https://open2c.vercel.app`. All five checks passed, and the owner browser-reviewed the new pages before release.
 
 Deliverables:
 
@@ -290,16 +292,19 @@ Exit criteria:
 - v1.2 stays read-only: no new HID reports or writes, no onboard macro sends, and the stock v1.09 limit notice stays on every page.
 - Owner approves the spec and browser-reviews the release before tagging `v1.2.0`.
 
-### v2.0.0 — Universal Multi-Controller Brand & Onboard Macro/Firmware Writer (planned)
+### v2.0.0 — Multi-Controller Expansion, Guarded Onboard Writes & Universal Brand (shipped 2027-01-01)
 
-Goal: Rebrand Open2C as a universal multi-controller platform and add opt-in onboard macro and firmware writing for controllers and firmware versions with verified write channels. Needs a separate technical spec and owner approval before any source work.
+Goal: Expand Open2C with Sony DualSense telemetry and preview, 8BitDo Ultimate 2 Wireless onboard profiles and macros, a controller explorer, an opt-in Ultimate 2C unlock workflow, and universal branding. Spec: [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md).
 
-Planned scope:
+Outcome: Shipped on `main` and tagged `v2.0.0`. All five checks passed, and the owner browser-reviewed the new pages before release. Persistent writes remain disabled by default until hardware gates G1 and G2 pass; mocks and tests do not count as hardware verification. Docs updated: README, architecture overview, recovery notes, and this roadmap.
 
-- **Universal brand:** multi-controller identity, controller catalog and capability matrix, refreshed landing page and studio surfaces, and per-driver support docs.
-- **Onboard macro writer:** compile and write macro timelines to supported controllers. Enable the `Onboard Read/Write` tier only after a driver proves a write channel on hardware.
-- **Firmware writer:** opt-in custom firmware tweak workflow. Needs mandatory flash backup, SHA-256 verification, and bootloader recovery.
-- **Guardrails:** explicit user action for every write; verified `VID:PID`, firmware, and descriptor checks; backup before write; restore path; clear warnings; local-first privacy; no silent updates. Any controller without a verified write channel stays read-only or on the universal fallback tier.
+Scope:
+
+- **Drivers and explorer:** `sony-dualsense` (`054c:0ce6`) with battery/charging, touchpad, and trigger status readouts plus volatile LED/rumble preview; `8bitdo-u2-wireless` (`2dc8:6012` family) with `Onboard Read/Write` for profiles, trigger ranges, and compiled macros; existing `8bitdo-u2c` and `universal-gamepad`; `#/controllers` explorer and Device Switcher.
+- **Guarded write engine:** full backup download and re-verification, byte-level diff, SHA-256 checks, explicit confirmation modal, read-back verification, commit, and restore path. Persistent writes stay disabled until hardware verification gates G1 and G2 pass.
+- **Ultimate 2C unlock:** opt-in custom firmware workflow with warranty and safety warnings, stock firmware backup export, post-unlock verification, and bootloader recovery instructions.
+- **Universal brand:** device-agnostic copy and identity while keeping existing routes, storage keys, and tests backward-compatible.
+- **Evidence gate:** public protocol notes place the Ultimate 2 config channel on `2dc8:310b` (wired) and `2dc8:6013` (2.4 GHz dongle), not on the `2dc8:6012` DInput identity. The tier is evidence-based; the owner must confirm this rule in the spec.
 
 ## 8. Decisions (approved 2026-12-29)
 
@@ -312,9 +317,9 @@ Planned scope:
 7. Phase 0 checklist completed: Windows XInput vs D-Input/vendor checks and open-source review are in `docs/specs/01-protocol.md`.
 8. v1 scope (options 1 and 2): WebHID + Gamepad API diagnostics, live input tester, stick circularity and polling-rate analyzers, trigger-curve visualizer (app-only curves), IndexedDB profiles, JSON export/import. The app states the stock v1.09 hardware limit.
 9. v2 scope (option 4): opt-in firmware tweak workflow with flash backups, SHA-256 verification, and bootloader recovery. Deferred.
-10. v1.2.0 scope (approved 2026-12-31): universal capability engine, visual macro timeline and Combo Timing Trainer, and universal health scorecard. App-only and read-only. Spec: [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md). Implemented on branch, awaiting owner browser review before commit or tag.
-11. v2.0.0 scope (proposed 2026-12-31): universal multi-controller rebrand and onboard macro/firmware writer with backups, SHA-256 verification, and recovery. Needs a separate spec and approval.
+10. v1.2.0 scope (approved and shipped 2026-12-31): universal capability engine, visual macro timeline and Combo Timing Trainer, and universal health scorecard. App-only and read-only. Spec: [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md). Shipped as `v1.2.0`.
+11. v2.0.0 scope (approved and shipped 2027-01-01): multi-controller drivers and explorer, guarded onboard write engine, Ultimate 2C custom firmware unlock workflow, and universal brand. Spec: [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md). Shipped as `v2.0.0`; persistent writes stay disabled until G1 and G2 pass.
 
 ## 9. Approval gate
 
-The roadmap and the architecture diagram were approved on 2026-12-29. The v1/v2 scope revision was approved on 2026-12-29. The v1.1.0 release was approved and shipped on 2026-12-31. The v1.2.0 spec [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md) was approved and implemented on `feat/v1-2-universal-capabilities` on 2026-12-31. It is awaiting owner browser review before any commit, tag, or release. v2.0.0 needs its own spec and approval.
+The roadmap and the architecture diagram were approved on 2026-12-29. The v1/v2 scope revision was approved on 2026-12-29. The v1.1.0 release was approved and shipped on 2026-12-31. The v1.2.0 spec [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md) was approved, implemented, and shipped as `v1.2.0` on 2026-12-31. The v2.0.0 spec [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md) was approved, implemented, browser-reviewed, and shipped as `v2.0.0` on 2027-01-01. Persistent writes stay disabled until the hardware verification gates G1 and G2 in the spec pass.

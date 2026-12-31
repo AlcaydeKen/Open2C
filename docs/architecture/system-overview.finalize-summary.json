@@ -1,51 +1,70 @@
 {
   "schemaVersion": 1,
-  "ok": true,
+  "ok": false,
   "command": "finalize",
-  "status": "pass",
+  "status": "fail",
   "type": "architecture",
   "quality": "showcase",
   "specification": {
-    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v1-20261230-160000\\candidate.json",
-    "sha256": "36ea11a02e4bef0f11a09f399ad418a24afb034765ae8ca7c00be4cd349d4696",
-    "bytes": 4807
+    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-20270101-120000\\candidate.json",
+    "sha256": "807efe943d2ecb01e915bf2f6e7c06c11ad9c2d991581c5b1d2dc41af4cb67dd",
+    "bytes": 7135
   },
   "artifact": {
     "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-    "sha256": "17ec26a3977775460c15cf5e4f96b1e21759a603dbfe0f6d27d136191143a6fc",
-    "bytes": 883168
+    "sha256": "4c27dd017a90de0f758ba9379594bb297a153f98facb334e8705de2dbe515010",
+    "bytes": 897666
   },
   "gates": {
     "validate": "pass",
     "deliver": "pass",
     "check": "pass",
-    "browser-check": "pass"
+    "browser-check": "fail"
   },
-  "diagnostics": [],
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/evidence-path-conflict",
+      "severity": "error",
+      "message": "browser-check will not replace the existing unowned evidence path \"C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json\".",
+      "subject": {
+        "artifact": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
+        "evidencePath": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
+      },
+      "evidence": {
+        "reason": {
+          "code": "ownership-sidecar-path-mismatch"
+        }
+      },
+      "supportedFixes": [
+        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+      ]
+    }
+  ],
   "diagnosticSummary": {
-    "total": 0,
-    "shown": 0,
+    "total": 1,
+    "shown": 1,
     "truncated": false
   },
   "evidence": {
-    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.finalize.json",
-    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.finalize-summary.json",
-    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\local\\archify-review-1\\system-overview.browser-check.json"
+    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize.json",
+    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
   },
   "update": {
     "status": "current",
     "installedVersion": "3.5.0",
     "availableVersion": "3.5.0",
     "releaseNotes": null,
-    "checkedAt": "2026-12-29T08:26:23.380Z",
+    "checkedAt": "2026-12-31T17:45:38.253Z",
     "source": "cache",
     "noticeRequired": false,
     "noticeText": null
   },
   "visualReview": "not-requested",
-  "durationMs": 3357,
+  "durationMs": 2701,
   "browserCheck": {
     "requested": true,
-    "ran": true
+    "ran": false
   }
 }

@@ -1,26 +1,32 @@
 # Open2C
 
-Open2C is a local-first, read-only browser diagnostics studio for the 8BitDo Ultimate 2C and other controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. Stock v1.09 firmware has no host settings channel for stick or trigger changes. Open2C v1.x sends no config writes to the controller. The opt-in firmware tweak workflow is planned for a future v2 milestone.
+Open2C is a local-first, browser-based diagnostics studio for modern controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. The v2.0.0 release adds a multi-controller driver registry, a controller explorer, Sony DualSense telemetry with volatile LED/rumble preview, and a guarded onboard write engine with a backup, diff, read-back, commit, and restore flow. Persistent writes stay disabled until hardware verification gates G1 and G2 pass for a driver, firmware, and descriptor.
 
-## v1 features
+## v2.0.0 features
+
+- **Controller explorer (`#/controllers`)**: searchable, filterable catalog of every supported driver with Overview, Capabilities, Protocol, and Safety tabs, plus a Connect action. Works with no hardware connected.
+- **Device Switcher**: the Hardware Stage device menu uses the driver catalog. Selecting an entry previews it only and never fakes a connection.
+- **Driver registry**: four drivers in match order: `8bitdo-u2c`, `sony-dualsense`, `8bitdo-u2-wireless`, `universal-gamepad`. Capability tiers are evidence-based.
+- **Sony DualSense telemetry (`054c:0ce6`)**: battery and charging state, touchpad points, hardware trigger status, firmware from feature report `0x20`, and an opt-in volatile LED/rumble/trigger preview on output report `0x02`. The preview sends a neutral report on stop, disconnect, or close. No persistent config writes.
+- **8BitDo Ultimate 2 Wireless (`2dc8:6012`, `2dc8:310b`, `2dc8:6013`)**: config record read and guarded write engine for profile names and trigger ranges. `2dc8:6012` is the DInput identity with no proven config channel, so it stays read-only or on the Gamepad API fallback with a clear reason. Persistent writes need usage page `0xFF7A` on wired `2dc8:310b` or `0xFFA0` on dongle `2dc8:6013` and stay disabled until G1 and G2 pass.
+- **Onboard writer (`#/onboard`)**: full backup download as `open2c-backup` v1 JSON with SHA-256 checks, re-verification of the downloaded file, byte-level diff with a protected-byte allowlist, strict typed confirmation (`WRITE`), read-back before commit, full-record verify, and restore. Stock and read-only devices show why writes are disabled.
+- **Ultimate 2C unlock and recovery**: opt-in, advanced workflow with warranty and brick warnings, preflight, stock backup gate, plain-text guide, and bootloader recovery guidance (`2dc8:3208`, page `0x008C`). Open2C never bundles, downloads, or flashes firmware images. Bootloader read/write paths stay disabled until verified.
+- **Universal brand**: device-agnostic copy across the Landing, App shell, Connection, Support, and logo. All v1.x routes, storage keys, labels, and data attributes stay unchanged.
+
+## v1.x features
 
 - **Connection**: WebHID session, device info, and the two approved read-only probes (`identify` and `c1`) with firmware label.
 - **Input tester**: live buttons, D-pad, stick positions, and trigger bars from the Gamepad API.
-- **Diagnostics**: stick circularity analyzer and Gamepad API polling rate analyzer.
+- **Diagnostics**: stick circularity analyzer, Gamepad API polling rate analyzer, and the universal 15-second health scorecard with A–D grades and a local JSON report.
 - **Trigger curves**: app-only trigger response curves with a live chart, presets, and custom points.
 - **Profiles**: local profile CRUD in IndexedDB, apply to curves and remap, and local JSON export/import.
 - **Button remap**: app-only one-to-one remap preview saved in profiles.
 - **Calibration**: guided app-only stick and trigger checks.
-- **Report log**: opt-in, in-memory log of probe traffic and input changes (capped at 5000 entries, off after reload), with clear and local export.
-- **Support**: live browser checks and firmware limit notes.
+- **Macros (`#/macros`)**: 60 fps / ms visual macro timeline with button, stick, and trigger steps; 3 loop modes; Zod-validated IndexedDB `macros` store; live Combo Timing Trainer. Macros are app-only unless written through the guarded onboard flow on a verified device.
+- **Report log**: opt-in, in-memory log of probe traffic and input changes (capped at 5000 entries, off after reload), with clear and local export. Onboard write actions log metadata and hashes only, never full backup contents.
+- **Support**: live browser checks, firmware limits, and bootloader recovery notes.
 - **Light and dark theme**: warm alabaster light theme and neutral obsidian dark theme, saved in `localStorage`.
-
-## v1.2 features
-
-- **Driver registry and capability detection**: `src/device/drivers/` classifies any WebHID or Gamepad API controller into `Onboard Read/Write`, `Vendor Read-Only Telemetry`, or `Universal Gamepad Fallback`. The `8bitdo-u2c` driver uses read-only probes. The `universal-gamepad` fallback maps standard gamepad input and never opens or sends to generic HID devices. The `Onboard Read/Write` tier is reserved for v2.0.0.
-- **Macros (`#/macros`)**: 60 fps / ms visual macro timeline with button, stick, and trigger steps; 3 loop modes; Zod-validated local IndexedDB `macros` store; live Combo Timing Trainer; and a read-only v2 payload preview. Macros are app-only and are not written to the controller.
-- **Health scorecard (`#/diagnostics`)**: a guided 15-second check for resting stick drift, axial deadzone asymmetry, outer-ring circularity, and trigger noise floor. Shows weighted A–D grades and a local JSON report for any Gamepad API controller. Reports stay in memory except for the local download.
-- **Connection and Hardware Stage**: show the resolved driver and capability tier for the active controller.
+- **Driver registry and capability detection**: `src/device/drivers/` classifies any WebHID or Gamepad API controller into `Onboard Read/Write`, `Vendor Read-Only Telemetry`, or `Universal Gamepad Fallback`.
 
 ## Browser and hardware support
 
@@ -28,19 +34,29 @@ Open2C is a local-first, read-only browser diagnostics studio for the 8BitDo Ult
 | --- | --- |
 | WebHID device inspection | Desktop Chromium browsers: Chrome, Edge, Brave, Opera. Needs HTTPS or `localhost`. No Firefox, Safari, or mobile WebHID support. |
 | Gamepad API input | Other modern browsers where the Gamepad API is available. Covers the input tester, diagnostics, macros, health scorecard, and trigger curves for any controller. WebHID is still required for probes. |
-| 8BitDo Ultimate 2C | 8BitDo Ultimate 2C, VID:PID `2DC8:310A`, usage page `0xFF7A`. Vendor Read-Only Telemetry. |
+| 8BitDo Ultimate 2C | 8BitDo Ultimate 2C, VID:PID `2DC8:310A`, usage page `0xFF7A`. Stock v1.09: Vendor Read-Only Telemetry. Bootloader `2DC8:3208` on `0x008C` is detected for recovery guidance only. |
+| 8BitDo Ultimate 2 Wireless | `2DC8:6012`, `2DC8:310B`, `2DC8:6013`. Read-only telemetry on wired `310b` / dongle `6013`; guarded onboard writes disabled until G1 and G2 pass. Bare `6012` falls back with a reason. |
+| Sony DualSense | `054C:0CE6` USB with input report `0x01` and feature report `0x20`. Vendor Read-Only Telemetry plus volatile preview. Bluetooth DualSense uses the Gamepad API fallback. |
 | Generic controller | Any Gamepad API controller works through the Universal Gamepad Fallback. WebHID vendor probes stay limited to registered drivers. |
-| Firmware | Stock v1.09 (`0x6d`). |
+| Firmware | 8BitDo Ultimate 2C stock v1.09 (`0x6d`). |
 
 Connection modes:
 
-| Mode | Status in v1 |
+| Mode | Status |
 | --- | --- |
-| Wired USB (`2dc8:310a`, firmware v1.09) | Tested on 2026-12-29. Identify and c1 probes answer. No host settings channel was found. |
-| 2.4 GHz dongle | Untested. Spec notes say some `0x81` commands stop at the receiver. |
+| Wired USB Ultimate 2C (`2dc8:310a`, firmware v1.09) | Tested on 2026-12-29. Identify and c1 probes answer. No host settings channel was found. |
+| 2.4 GHz dongle | Untested on hardware. Spec notes say some `0x81` commands stop at the receiver. |
 | Bluetooth | Untested. Read-only v1 does not test Bluetooth writes. |
+| DualSense USB (`054c:0ce6`) | Protocol reference; hardware capture is pending (G1). Preview output length and offsets need hardware confirmation. |
+| Ultimate 2 Wireless `310b` / `6013` | Protocol reference; hardware capture is pending (G1). Writes need G1 and G2. |
 
-**Planned v2 milestone:** an opt-in firmware tweak workflow for controller settings. It needs flash backups, SHA-256 verification, and bootloader recovery. It is not part of v1.0.0.
+## Release gates for onboard writes
+
+- **G0 — Safe scaffolding (done):** drivers, catalog, explorer, branding, read-only telemetry, backup/diff planners, and disabled write UI.
+- **G1 — Hardware capture (pending):** owner-approved captures, descriptors, firmware labels, and fixture tests. Until G1 passes, every persistent-write `writeVerified` flag stays `false`.
+- **G2 — Write enablement (pending):** backup → diff → confirm → write → read-back → restore is proven on real hardware for one driver. Mocks and unit tests do not satisfy G2.
+
+Until G2 passes, the write engine and the Ultimate 2C unlock workflow show blocked states with the reason. A dev-only mock HID hook lets E2E tests exercise the write flow; production builds cannot enable writes.
 
 ## Local development
 
@@ -75,13 +91,15 @@ No deployment is run by this repository on its own.
 
 ## Limits, privacy, and app-only labels
 
-- v1.2 is read-only: no controller config writes, no onboard macro writes, no firmware updates, and no cloud sync.
-- The stock v1.09 limit notice stays visible on every page.
+- Persistent onboard writes are disabled by default until G1 and G2 pass. No firmware is downloaded, bundled, or flashed in the app.
+- The stock v1.09 limit notice stays visible on every page. Guarded writes require a verified driver, a saved and re-verified backup, and explicit opt-in.
 - Open2C makes no network requests and uses no accounts, analytics, external fonts, or external images.
-- Profiles and macro timelines stay in the browser's IndexedDB (`open2c` version 2 adds the `macros` store) and are never sent to the controller.
+- Profiles and macro timelines stay in the browser's IndexedDB (`open2c` version 2 adds the `macros` store) and are never sent to the controller without the guarded write flow.
+- Backups are downloaded local JSON files. They can contain unique device identifiers, so keep them local. The app never uploads them.
 - The light/dark theme choice is the only `localStorage` value (`open2c-theme`). Calibration, macros, the health scorecard, and the report log never touch `localStorage`, `sessionStorage`, or cookies. Health reports stay in memory except for the local JSON download.
 - Profile export and import use local JSON files only. Import checks the whole file first, accepts at most 256 KB and 100 profiles, rejects unknown keys at every nested level, and never overwrites existing profiles.
-- Trigger curves, button remap preview, and guided calibration are app-only. They do not change the controller.
+- Trigger curves, button remap preview, and guided calibration are app-only. They do not change the controller unless a verified driver passes the guarded onboard flow.
+- The DualSense preview is volatile. It sends a neutral report on stop, disconnect, or close and is never stored.
 - The report log is opt-in, stays in memory only, is capped at 5000 entries, and is off after every reload. Export writes a local file only.
 - Production builds serve a strict Content Security Policy as an HTTP header. See [Security review](docs/security-review.md).
 
@@ -93,6 +111,9 @@ No deployment is run by this repository on its own.
 - [Phase 3 diagnostics and curves](docs/specs/03-phase3-diagnostics-and-curves.md)
 - [Phase 4 driver tools](docs/specs/04-phase4-driver-tools.md)
 - [Phase 5 hardening and release](docs/specs/05-phase5-hardening-and-release.md)
+- [v1.2 universal capabilities](docs/specs/06-v1-2-universal-capabilities.md)
+- [v2.0.0 multi-controller and writes](docs/specs/07-v2-0-multi-controller-and-writes.md)
+- [Ultimate 2C unlock and recovery](docs/recovery/8bitdo-u2c-unlock.md)
 - [System overview](docs/architecture/system-overview.html)
 - [Security review](docs/security-review.md)
 - [Deployment](docs/deployment.md)

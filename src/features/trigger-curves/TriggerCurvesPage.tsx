@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, RotateCcw, Spline, Trash2 } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { PrepareOnboardLink } from '../onboard/PrepareOnboardLink';
 import { Panel } from '../../components/ui/Panel';
 import { SegmentedPills, type SegmentedOption } from '../../components/ui/SegmentedPills';
 import { SettingRow } from '../../components/ui/SettingRow';
@@ -140,8 +141,12 @@ export function TriggerCurvesPage() {
       <PageHeader
         eyebrow="App-only / Response curves"
         title="Trigger curves"
-        description="Compare live raw L2/R2 input with app-only response curves. Curves change the app preview only."
+        description="Compare live raw L2/R2 input with app-only response curves. Curves change the app preview only unless a guarded onboard plan is verified."
       />
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <PrepareOnboardLink label="Prepare onboard write" />
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Curve preview">

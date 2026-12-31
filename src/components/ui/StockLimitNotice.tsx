@@ -9,8 +9,8 @@ export function StockLimitNotice() {
       <ShieldAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
       <p>
         <span className="font-semibold">Read-only diagnostics.</span> Stock v1.09 firmware has no
-        host settings channel. Open2C v1 never writes to the controller, and custom curves apply
-        only inside the app.
+        host settings channel and stays read-only. Guarded onboard writes require a verified driver,
+        a saved and re-verified backup, and explicit opt-in. Custom curves apply only inside the app.
       </p>
     </div>
   );

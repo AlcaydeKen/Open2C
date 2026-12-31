@@ -5,6 +5,9 @@ import {
   isKnownOrGenericHidDevice,
 } from '../device/drivers/registry';
 import type { CapabilityTier, HidIdentity } from '../device/drivers/types';
+import { dualsenseTelemetrySupported } from '../device/drivers/sony-dualsense';
+import { startDualSenseSession, type DualSenseSession } from '../device/hid/dualsense';
+import type { DualSenseInputTelemetry, DualSensePreview } from '../device/protocol/dualsense';
 import {
   classifyHidError,
   getKnownDevices,
@@ -35,6 +38,7 @@ export interface DeviceInfo {
   driverLabel?: string;
   capabilityLabel?: string;
   inputHint?: string;
+  writeReason?: string;
 }
 
 export interface ConnectionState {
@@ -42,6 +46,9 @@ export interface ConnectionState {
   device: DeviceInfo | null;
   probes: DeviceProbeResults | null;
   error: string | null;
+  dualsenseTelemetry: DualSenseInputTelemetry | null;
+  dualsenseFirmware: string | null;
+  dualsensePreviewActive: boolean;
   init: () => Promise<void>;
   requestAndConnect: () => Promise<void>;
   connectKnown: () => Promise<void>;
@@ -49,10 +56,41 @@ export interface ConnectionState {
   release: () => void;
   handleDisconnectEvent: (device: HIDDevice) => void;
   handleConnectEvent: (device: HIDDevice) => void;
+  sendDualSensePreview: (preview: DualSensePreview) => Promise<void>;
+  resetDualSensePreview: () => Promise<void>;
 }
 
 /** The device we have permission for and can reconnect to. Kept out of React state. */
 let activeDevice: HIDDevice | null = null;
+/** Active DualSense telemetry/preview session. Kept out of React state. */
+let dualsenseSession: DualSenseSession | null = null;
+
+/** Returns the active HID device for transports that are gated by the write engine. */
+export function getActiveHidDevice(): HIDDevice | null {
+  return activeDevice;
+}
+
+async function stopDualSenseSession(): Promise<void> {
+  const session = dualsenseSession;
+  dualsenseSession = null;
+  if (session) {
+    try {
+      await session.close();
+    } catch {
+      // The device may already be gone.
+    }
+  }
+}
+
+function hasDualSenseTelemetry(device: HIDDevice): boolean {
+  return dualsenseTelemetrySupported(
+    hidIdentityFromDevice(
+      device as HIDDevice & { reportMap?: ArrayBuffer | ArrayBufferView | null },
+    ),
+  );
+}
+
+
 /** Guards against stale probe results after a disconnect or a new connect. */
 let sessionToken = 0;
 
@@ -86,14 +124,23 @@ export function readDeviceInfo(device: HIDDevice): DeviceInfo {
     driverLabel: capabilities.label,
     capabilityLabel: capabilities.tierLabel,
     ...(capabilities.inputHint ? { inputHint: capabilities.inputHint } : {}),
+    ...(capabilities.writeReason ? { writeReason: capabilities.writeReason } : {}),
   };
 }
 
 export function createInitialConnectionState(): Pick<
   ConnectionState,
-  'status' | 'device' | 'probes' | 'error'
+  'status' | 'device' | 'probes' | 'error' | 'dualsenseTelemetry' | 'dualsenseFirmware' | 'dualsensePreviewActive'
 > {
-  return { status: 'idle', device: null, probes: null, error: null };
+  return {
+    status: 'idle',
+    device: null,
+    probes: null,
+    error: null,
+    dualsenseTelemetry: null,
+    dualsenseFirmware: null,
+    dualsensePreviewActive: false,
+  };
 }
 
 /** Closes the active device if it is open. Safe to call at any time. */
@@ -118,14 +165,59 @@ function isAcceptedHidDevice(device: HIDDevice): boolean {
 
 export const useConnectionStore = create<ConnectionState>((set, get) => {
   const connectTo = async (device: HIDDevice): Promise<void> => {
+    await stopDualSenseSession();
     activeDevice = device;
     const token = ++sessionToken;
     const info = readDeviceInfo(device);
-    set({ device: info, status: 'connecting', probes: null, error: null });
+    set({
+      device: info,
+      status: 'connecting',
+      probes: null,
+      error: null,
+      dualsenseTelemetry: null,
+      dualsenseFirmware: null,
+      dualsensePreviewActive: false,
+    });
 
     // Only drivers that declare approved read-only probes open the device.
     const driver = info.driverId ? getDriverById(info.driverId) : null;
     if (!driver?.capabilities.readOnlyProbes) {
+      if (info.driverId === 'sony-dualsense' && hasDualSenseTelemetry(device)) {
+        try {
+          await stopDualSenseSession();
+          const session = await startDualSenseSession(
+            device as unknown as Parameters<typeof startDualSenseSession>[0],
+            {
+              onTelemetry: (telemetry) => {
+                if (token === sessionToken) {
+                  set({ dualsenseTelemetry: telemetry });
+                }
+              },
+              onFirmware: (firmware) => {
+                if (token === sessionToken) {
+                  set({ dualsenseFirmware: firmware });
+                }
+              },
+            },
+          );
+          if (token !== sessionToken) {
+            await session.close();
+            return;
+          }
+          dualsenseSession = session;
+          set({ status: 'connected', probes: null });
+        } catch (error) {
+          if (token !== sessionToken) {
+            return;
+          }
+          const hidError = classifyHidError(error);
+          set({
+            status: hidError.kind === 'unsupported' ? 'unsupported' : 'error',
+            error: hidError.message,
+          });
+        }
+        return;
+      }
       if (token === sessionToken) {
         set({ status: 'connected', probes: null });
       }
@@ -208,16 +300,21 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
 
     disconnect: async () => {
       sessionToken += 1;
+      await stopDualSenseSession();
       await closeActiveDevice();
       set({
         status: activeDevice ? 'disconnected' : 'idle',
         probes: null,
         error: null,
+        dualsenseTelemetry: null,
+        dualsenseFirmware: null,
+        dualsensePreviewActive: false,
       });
     },
 
     release: () => {
       sessionToken += 1;
+      void stopDualSenseSession();
       void closeActiveDevice();
       activeDevice = null;
       set({
@@ -231,8 +328,38 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
         return;
       }
       sessionToken += 1;
+      void stopDualSenseSession();
       void closeActiveDevice();
-      set({ status: 'disconnected', probes: null, error: null });
+      set({
+        status: 'disconnected',
+        probes: null,
+        error: null,
+        dualsenseTelemetry: null,
+        dualsenseFirmware: null,
+        dualsensePreviewActive: false,
+      });
+    },
+
+    sendDualSensePreview: async (preview) => {
+      if (!dualsenseSession) {
+        set({ error: 'Connect a DualSense over USB to send a preview.' });
+        return;
+      }
+      try {
+        await dualsenseSession.sendPreview(preview);
+        set({ dualsensePreviewActive: true });
+      } catch (error) {
+        set({ error: error instanceof Error ? error.message : 'DualSense preview failed.' });
+      }
+    },
+
+    resetDualSensePreview: async () => {
+      if (!dualsenseSession) {
+        set({ dualsensePreviewActive: false });
+        return;
+      }
+      await dualsenseSession.resetPreview();
+      set({ dualsensePreviewActive: false });
     },
 
     handleConnectEvent: (device) => {

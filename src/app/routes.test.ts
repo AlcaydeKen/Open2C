@@ -11,6 +11,8 @@ describe('getRouteFromHash', () => {
     expect(getRouteFromHash('#/remap')).toBe('remap');
     expect(getRouteFromHash('#/calibration')).toBe('calibration');
     expect(getRouteFromHash('#/macros')).toBe('macros');
+    expect(getRouteFromHash('#/controllers')).toBe('controllers');
+    expect(getRouteFromHash('#/onboard')).toBe('onboard');
     expect(getRouteFromHash('#/report-log')).toBe('report-log');
   });
 

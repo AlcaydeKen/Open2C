@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Check, ChevronDown, Cpu, Gamepad2 } from 'lucide-react';
 import type { ButtonState, StickPosition } from '../../domain/input';
 import { cx } from '../../lib/utils';
+import { CONTROLLER_CATALOG } from '../../device/drivers/catalog';
+import { useStageStore } from '../../stores/stageStore';
 import { ControllerDiagram } from './ControllerDiagram';
 
 interface HardwareStageProps {
@@ -20,8 +23,9 @@ interface HardwareStageProps {
 }
 
 /**
- * Pinned hardware stage: device switcher badge, layered Ultimate 2C illustration, and finish switcher.
- * Future controller models plug in as additional device options.
+ * Pinned hardware stage: catalog-driven device switcher, layered controller
+ * illustration, and finish switcher. A catalog selection only previews; it
+ * never fakes a connection.
  */
 export function HardwareStage({
   buttons,
@@ -38,6 +42,23 @@ export function HardwareStage({
   deviceCode = 'VID:PID 2DC8:310A',
   interfaceLabel = 'USB · 0xFF7A',
 }: HardwareStageProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const previewDriverId = useStageStore((state) => state.previewDriverId);
+  const setPreviewDriverId = useStageStore((state) => state.setPreviewDriverId);
+  const previewEntry = previewDriverId
+    ? (CONTROLLER_CATALOG.find((entry) => entry.driverId === previewDriverId) ?? null)
+    : null;
+  const activeDriverId = connected ? driverId : previewDriverId;
+  const displayName = connected ? deviceName : (previewEntry?.name ?? deviceName);
+  const displayCode = connected
+    ? deviceCode
+    : (previewEntry?.vidPids.join(' · ') ?? deviceCode);
+  const displayInterface = connected
+    ? interfaceLabel
+    : previewEntry
+      ? previewEntry.connectionModes.join(' · ')
+      : interfaceLabel;
+
   return (
     <div className={cx('min-w-0', className)}>
       <div className="flex items-center justify-between gap-2">
@@ -59,50 +80,76 @@ export function HardwareStage({
         </span>
       </div>
 
-      <details className="group relative mt-2">
+      <details
+        className="group relative mt-2"
+        open={menuOpen}
+        onToggle={(event) => setMenuOpen(event.currentTarget.open)}
+      >
         <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-line bg-canvas/70 px-3 text-[13px] font-semibold text-ink transition-colors duration-150 hover:border-line-strong [&::-webkit-details-marker]:hidden">
           <Gamepad2 aria-hidden="true" className="h-4 w-4 shrink-0 text-brand" />
-          <span className="truncate">{deviceName}</span>
-          <span className="ml-auto shrink-0 rounded-full border border-brand/25 bg-brand/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wide text-brand uppercase">
-            v1
+          <span className="truncate">{displayName}</span>
+          {!connected && previewEntry ? (
+            <span className="ml-auto shrink-0 rounded-full border border-line bg-canvas/70 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wide text-muted uppercase">
+              Preview
+            </span>
+          ) : null}
+          <span
+            className={cx(
+              'ml-auto shrink-0 rounded-full border border-brand/25 bg-brand/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wide text-brand uppercase',
+              !connected && previewEntry ? 'ml-0' : '',
+            )}
+          >
+            v2
           </span>
           <ChevronDown
             aria-hidden="true"
             className="h-4 w-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-180"
           />
         </summary>
-        <div className="absolute inset-x-0 z-30 mt-1 rounded-xl border border-line bg-surface p-1 shadow-panel">
+        {menuOpen ? (
+        <div className="absolute inset-x-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-panel">
           <p className="px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">
-            Device slot
+            Device slots · catalog
           </p>
-          <button
-            type="button"
-            aria-current="true"
-            className="flex w-full items-center justify-between gap-2 rounded-lg bg-brand/10 px-2.5 py-1.5 text-left text-xs font-semibold text-brand"
+          {CONTROLLER_CATALOG.map((entry) => {
+            const isActive = entry.driverId === activeDriverId;
+            return (
+              <button
+                key={entry.driverId}
+                type="button"
+                aria-current={isActive ? 'true' : undefined}
+                data-catalog-driver={entry.driverId}
+                onClick={() => {
+                  setPreviewDriverId(entry.driverId);
+                  setMenuOpen(false);
+                }}
+                className={cx(
+                  'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors duration-150',
+                  isActive
+                    ? 'bg-brand/10 font-semibold text-brand'
+                    : 'font-medium text-muted hover:bg-elevated/60 hover:text-ink',
+                )}
+              >
+                <span className="min-w-0">
+                  <span className="block truncate">{entry.name}</span>
+                  <span className="block truncate font-mono text-[10px] font-normal text-muted tabular-nums">
+                    {entry.vidPids.join(' · ')}
+                  </span>
+                </span>
+                {isActive ? (
+                  <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                ) : null}
+              </button>
+            );
+          })}
+          <a
+            href="#/controllers"
+            className="mt-1 block rounded-lg border-t border-line px-2.5 py-1.5 text-[11px] font-semibold text-brand hover:bg-elevated/60"
           >
-            <span>
-              Ultimate 2C{' '}
-              <span className="font-mono font-normal text-muted tabular-nums">2DC8:310A</span>
-            </span>
-            <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-          </button>
-          <button
-            type="button"
-            disabled
-            className="flex w-full cursor-not-allowed items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-muted opacity-60"
-          >
-            <span>Ultimate 2 Wireless</span>
-            <span className="font-mono text-[10px] tracking-wide uppercase">Planned</span>
-          </button>
-          <button
-            type="button"
-            disabled
-            className="flex w-full cursor-not-allowed items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-muted opacity-60"
-          >
-            <span>Future controllers</span>
-            <span className="font-mono text-[10px] tracking-wide uppercase">Planned</span>
-          </button>
+            Open Controllers explorer
+          </a>
         </div>
+        ) : null}
       </details>
 
       {capabilityLabel ? (
@@ -141,8 +188,8 @@ export function HardwareStage({
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-muted tabular-nums">
-        <span>{deviceCode}</span>
-        <span>{interfaceLabel}</span>
+        <span>{displayCode}</span>
+        <span>{displayInterface}</span>
       </div>
     </div>
   );
