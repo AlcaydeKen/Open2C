@@ -1,6 +1,6 @@
 # Open2C
 
-Open2C is a local-first, read-only browser diagnostics studio for the 8BitDo Ultimate 2C controller. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, and guided calibration. Stock v1.09 firmware has no host settings channel for stick or trigger changes. Open2C v1 sends no config writes to the controller. The opt-in firmware tweak workflow is planned for a future v2 milestone.
+Open2C is a local-first, read-only browser diagnostics studio for the 8BitDo Ultimate 2C and other controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. Stock v1.09 firmware has no host settings channel for stick or trigger changes. Open2C v1.x sends no config writes to the controller. The opt-in firmware tweak workflow is planned for a future v2 milestone.
 
 ## v1 features
 
@@ -15,13 +15,21 @@ Open2C is a local-first, read-only browser diagnostics studio for the 8BitDo Ult
 - **Support**: live browser checks and firmware limit notes.
 - **Light and dark theme**: warm alabaster light theme and neutral obsidian dark theme, saved in `localStorage`.
 
+## v1.2 features
+
+- **Driver registry and capability detection**: `src/device/drivers/` classifies any WebHID or Gamepad API controller into `Onboard Read/Write`, `Vendor Read-Only Telemetry`, or `Universal Gamepad Fallback`. The `8bitdo-u2c` driver uses read-only probes. The `universal-gamepad` fallback maps standard gamepad input and never opens or sends to generic HID devices. The `Onboard Read/Write` tier is reserved for v2.0.0.
+- **Macros (`#/macros`)**: 60 fps / ms visual macro timeline with button, stick, and trigger steps; 3 loop modes; Zod-validated local IndexedDB `macros` store; live Combo Timing Trainer; and a read-only v2 payload preview. Macros are app-only and are not written to the controller.
+- **Health scorecard (`#/diagnostics`)**: a guided 15-second check for resting stick drift, axial deadzone asymmetry, outer-ring circularity, and trigger noise floor. Shows weighted A–D grades and a local JSON report for any Gamepad API controller. Reports stay in memory except for the local download.
+- **Connection and Hardware Stage**: show the resolved driver and capability tier for the active controller.
+
 ## Browser and hardware support
 
 | Area | Support |
 | --- | --- |
 | WebHID device inspection | Desktop Chromium browsers: Chrome, Edge, Brave, Opera. Needs HTTPS or `localhost`. No Firefox, Safari, or mobile WebHID support. |
-| Gamepad API input | Other modern browsers where the Gamepad API is available. Covers the input tester, diagnostics, and trigger curves. WebHID is still required for probes. |
-| Controller | 8BitDo Ultimate 2C, VID:PID `2DC8:310A`, usage page `0xFF7A`. |
+| Gamepad API input | Other modern browsers where the Gamepad API is available. Covers the input tester, diagnostics, macros, health scorecard, and trigger curves for any controller. WebHID is still required for probes. |
+| 8BitDo Ultimate 2C | 8BitDo Ultimate 2C, VID:PID `2DC8:310A`, usage page `0xFF7A`. Vendor Read-Only Telemetry. |
+| Generic controller | Any Gamepad API controller works through the Universal Gamepad Fallback. WebHID vendor probes stay limited to registered drivers. |
 | Firmware | Stock v1.09 (`0x6d`). |
 
 Connection modes:
@@ -67,11 +75,11 @@ No deployment is run by this repository on its own.
 
 ## Limits, privacy, and app-only labels
 
-- v1 is read-only: no controller config writes, no firmware updates, and no cloud sync.
+- v1.2 is read-only: no controller config writes, no onboard macro writes, no firmware updates, and no cloud sync.
 - The stock v1.09 limit notice stays visible on every page.
 - Open2C makes no network requests and uses no accounts, analytics, external fonts, or external images.
-- Profiles stay in the browser's IndexedDB and are never sent to the controller.
-- The light/dark theme choice is the only `localStorage` value (`open2c-theme`). Calibration and the report log never touch `localStorage`, `sessionStorage`, cookies, or IndexedDB.
+- Profiles and macro timelines stay in the browser's IndexedDB (`open2c` version 2 adds the `macros` store) and are never sent to the controller.
+- The light/dark theme choice is the only `localStorage` value (`open2c-theme`). Calibration, macros, the health scorecard, and the report log never touch `localStorage`, `sessionStorage`, or cookies. Health reports stay in memory except for the local JSON download.
 - Profile export and import use local JSON files only. Import checks the whole file first, accepts at most 256 KB and 100 profiles, rejects unknown keys at every nested level, and never overwrites existing profiles.
 - Trigger curves, button remap preview, and guided calibration are app-only. They do not change the controller.
 - The report log is opt-in, stays in memory only, is capped at 5000 entries, and is off after every reload. Export writes a local file only.

@@ -19,4 +19,9 @@ test('shell loads, shows the limit notice, and navigates to support', async ({ p
 
   await page.getByRole('tab', { name: 'Stock v1.09 limit' }).click();
   await expect(page.getByText('No stick or trigger setting was readable.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Macros', exact: true }).click();
+  await expect(page).toHaveURL(/#\/macros$/);
+  await expect(page.getByRole('heading', { name: 'Macros', level: 1 })).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('Read-only diagnostics.');
 });

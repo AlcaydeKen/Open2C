@@ -67,6 +67,10 @@ describe('connectionStore', () => {
       productId: V109_PRODUCT_ID,
       productName: V109_PRODUCT_NAME,
       usagePages: [V109_USAGE_PAGE],
+      driverId: '8bitdo-u2c',
+      capabilityTier: 'vendor-read-only',
+      driverLabel: '8BitDo Ultimate 2C',
+      capabilityLabel: 'Vendor Read-Only Telemetry',
     });
 
     await useConnectionStore.getState().connectKnown();
@@ -109,9 +113,44 @@ describe('connectionStore', () => {
     expect(adapter.requestCalls).toBe(1);
     expect(adapter.lastFilters).toEqual([
       { vendorId: V109_VENDOR_ID, usagePage: V109_USAGE_PAGE },
+      { usagePage: 0x01, usage: 0x04 },
+      { usagePage: 0x01, usage: 0x05 },
     ]);
     expect(state.status).toBe('connected');
     expect(state.probes?.identify.firmwareLabel).toBe(V109_FIRMWARE_LABEL);
+  });
+
+  it('connects a generic HID gamepad without opening it or sending probes', async () => {
+    const generic = new MockHidDevice({
+      vendorId: 0x1234,
+      productId: 0x5678,
+      productName: 'Generic USB Gamepad',
+      collections: [
+        {
+          usagePage: 0x01,
+          usage: 0x05,
+          type: 'application',
+          children: [],
+          inputReports: [],
+          outputReports: [],
+          featureReports: [],
+        },
+      ],
+    });
+    const adapter = new MockHidAdapter([generic]);
+    stubHid(adapter);
+
+    await useConnectionStore.getState().requestAndConnect();
+
+    const state = useConnectionStore.getState();
+    expect(state.status).toBe('connected');
+    expect(state.probes).toBeNull();
+    expect(state.device?.driverId).toBe('universal-gamepad');
+    expect(state.device?.capabilityTier).toBe('universal-gamepad');
+    expect(state.device?.capabilityLabel).toBe('Universal Gamepad Fallback');
+    expect(generic.openCalls).toBe(0);
+    expect(generic.sentReports).toHaveLength(0);
+    expect(generic.opened).toBe(false);
   });
 
   it('shows a clear error when permission is denied', async () => {

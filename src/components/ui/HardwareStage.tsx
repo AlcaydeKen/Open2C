@@ -9,6 +9,14 @@ interface HardwareStageProps {
   triggers?: { left: number; right: number };
   connected?: boolean;
   className?: string;
+  deviceName?: string;
+  driverId?: string;
+  driverLabel?: string;
+  capabilityTier?: string;
+  capabilityLabel?: string;
+  inputHint?: string;
+  deviceCode?: string;
+  interfaceLabel?: string;
 }
 
 /**
@@ -21,6 +29,14 @@ export function HardwareStage({
   triggers,
   connected = false,
   className,
+  deviceName = '8BitDo Ultimate 2C',
+  driverId,
+  driverLabel,
+  capabilityTier,
+  capabilityLabel,
+  inputHint,
+  deviceCode = 'VID:PID 2DC8:310A',
+  interfaceLabel = 'USB · 0xFF7A',
 }: HardwareStageProps) {
   return (
     <div className={cx('min-w-0', className)}>
@@ -46,7 +62,7 @@ export function HardwareStage({
       <details className="group relative mt-2">
         <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-line bg-canvas/70 px-3 text-[13px] font-semibold text-ink transition-colors duration-150 hover:border-line-strong [&::-webkit-details-marker]:hidden">
           <Gamepad2 aria-hidden="true" className="h-4 w-4 shrink-0 text-brand" />
-          <span className="truncate">8BitDo Ultimate 2C</span>
+          <span className="truncate">{deviceName}</span>
           <span className="ml-auto shrink-0 rounded-full border border-brand/25 bg-brand/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wide text-brand uppercase">
             v1
           </span>
@@ -89,6 +105,30 @@ export function HardwareStage({
         </div>
       </details>
 
+      {capabilityLabel ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
+          {driverLabel && driverLabel !== deviceName ? (
+            <span
+              data-driver-id={driverId}
+              className="rounded-full border border-line bg-canvas/70 px-2 py-0.5 font-semibold text-ink"
+            >
+              {driverLabel}
+            </span>
+          ) : null}
+          <span
+            data-capability-tier={capabilityTier}
+            className="rounded-full border border-brand/25 bg-brand/10 px-2 py-0.5 font-semibold text-brand"
+          >
+            {capabilityLabel}
+          </span>
+          {inputHint ? (
+            <span className="rounded-full border border-warn/30 bg-warn/10 px-2 py-0.5 text-warn">
+              {inputHint}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="mt-2.5">
         <ControllerDiagram
           buttons={buttons}
@@ -101,8 +141,8 @@ export function HardwareStage({
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-muted tabular-nums">
-        <span>VID:PID 2DC8:310A</span>
-        <span>USB · 0xFF7A</span>
+        <span>{deviceCode}</span>
+        <span>{interfaceLabel}</span>
       </div>
     </div>
   );

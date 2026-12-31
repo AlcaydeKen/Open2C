@@ -13,10 +13,13 @@ import {
 import { ControllerDiagram } from '../../components/ui/ControllerDiagram';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
+import { detectControllerCapabilities } from '../../device/drivers/registry';
+import { getLatestGamepadIdentity } from '../../device/gamepad/poller';
 import { PROBE_TIMEOUT_MS } from '../../device/hid/probes';
 import { createEmptyButtons } from '../../domain/input';
 import { cx } from '../../lib/utils';
 import { useConnectionStore, type ConnectionStatus } from '../../stores/connectionStore';
+import { useInputStore } from '../../stores/inputStore';
 
 const primaryButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-strong px-6 py-3 text-base font-semibold text-accent-contrast shadow-cta transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:shadow-none disabled:active:scale-100';
@@ -42,6 +45,15 @@ const EMPTY_BUTTONS = createEmptyButtons();
 
 function formatHex(value: number): string {
   return `0x${value.toString(16).toUpperCase().padStart(4, '0')}`;
+}
+
+function gamepadDisplayName(id: string): string {
+  const trimmed = id.trim();
+  if (!trimmed) {
+    return 'Universal Gamepad';
+  }
+  const head = trimmed.split(' (')[0]?.trim();
+  return head || trimmed;
 }
 
 function statusLabel(status: ConnectionStatus, hasDevice: boolean): string {
@@ -179,10 +191,32 @@ export function ConnectionPage() {
   const requestAndConnect = useConnectionStore((state) => state.requestAndConnect);
   const connectKnown = useConnectionStore((state) => state.connectKnown);
   const disconnect = useConnectionStore((state) => state.disconnect);
+  const gamepadConnected = useInputStore((state) => state.snapshot.connected);
+  const gamepadId = useInputStore((state) => state.snapshot.id);
 
   const busy = status === 'requesting' || status === 'connecting';
   const connected = status === 'connected';
   const hasKnownDevice = Boolean(device) && (status === 'disconnected' || status === 'error');
+
+  const gamepadIdentity = gamepadConnected ? getLatestGamepadIdentity() : null;
+  const gamepadCapabilities =
+    gamepadConnected && !device
+      ? detectControllerCapabilities({
+          gamepad: gamepadIdentity ?? { id: gamepadId, connected: true },
+        })
+      : null;
+  const driverLabel = device?.driverLabel ?? gamepadCapabilities?.label ?? null;
+  const capabilityLabel = device?.capabilityLabel ?? gamepadCapabilities?.tierLabel ?? null;
+  const driverId = device?.driverId ?? gamepadCapabilities?.driverId;
+  const capabilityTier = device?.capabilityTier ?? gamepadCapabilities?.tier;
+  const inputHint = device?.inputHint ?? gamepadCapabilities?.inputHint;
+  const resolvedName = device
+    ? device.driverId === '8bitdo-u2c'
+      ? '8BitDo Ultimate 2C'
+      : device.productName
+    : gamepadConnected
+      ? gamepadDisplayName(gamepadId)
+      : null;
 
   return (
     <div>
@@ -219,6 +253,35 @@ export function ConnectionPage() {
 
             <p className="mt-3 max-w-md text-base leading-relaxed text-ink">
               {statusSummary(status, Boolean(device))}
+            </p>
+
+            {capabilityLabel && resolvedName ? (
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                {resolvedName !== '8BitDo Ultimate 2C' ? (
+                  <span className="font-semibold text-ink">{resolvedName}</span>
+                ) : null}
+                <span
+                  data-connection-driver={driverId}
+                  className="rounded-full border border-line bg-canvas/70 px-2.5 py-1 font-semibold text-ink"
+                >
+                  {driverLabel === '8BitDo Ultimate 2C' ? driverId : driverLabel}
+                </span>
+                <span
+                  data-connection-tier={capabilityTier}
+                  className="rounded-full border border-brand/25 bg-brand/10 px-2.5 py-1 font-semibold text-brand"
+                >
+                  {capabilityLabel}
+                </span>
+                {inputHint ? (
+                  <span className="rounded-full border border-warn/30 bg-warn/10 px-2.5 py-1 text-warn">
+                    {inputHint}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+
+            <p className="mt-3 text-xs text-muted">
+              Read-only in v1.2. Onboard writes are planned for v2.0.0.
             </p>
 
             {error ? (
@@ -297,8 +360,9 @@ export function ConnectionPage() {
             </div>
 
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              Connect requests access to 8BitDo devices on usage page 0xFF7A. Known devices
-              reconnect without a new permission prompt.
+              Connect requests access to registered controller drivers and generic gamepad HID
+              collections. Known devices reconnect without a new permission prompt. WebHID cannot
+              filter every vendor page; other controllers still work through the Gamepad API.
             </p>
           </div>
 
@@ -356,6 +420,73 @@ export function ConnectionPage() {
                     : 'None reported'}
                 </dd>
               </div>
+              <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset">
+                <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">
+                  Driver
+                </dt>
+                <dd
+                  data-device-driver={device.driverId}
+                  className="mt-1.5 text-sm font-semibold text-ink"
+                >
+                  {device.driverLabel && device.driverLabel !== '8BitDo Ultimate 2C'
+                    ? device.driverLabel
+                    : (device.driverId ?? 'Universal Gamepad')}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset sm:col-span-2">
+                <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">
+                  Capability
+                </dt>
+                <dd
+                  data-device-tier={device.capabilityTier}
+                  className="mt-1.5 text-sm font-semibold text-brand"
+                >
+                  {device.capabilityLabel ?? 'Universal Gamepad Fallback'}
+                </dd>
+              </div>
+            </dl>
+          ) : gamepadCapabilities ? (
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset">
+                <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">
+                  Controller
+                </dt>
+                <dd className="mt-1.5 truncate text-sm font-semibold text-ink" title={gamepadId}>
+                  {resolvedName}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset">
+                <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">
+                  Driver
+                </dt>
+                <dd
+                  data-device-driver={gamepadCapabilities.driverId}
+                  className="mt-1.5 text-sm font-semibold text-ink"
+                >
+                  {gamepadCapabilities.label}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-line/80 bg-canvas/50 px-3 py-2.5 shadow-inset">
+                <dt className="text-[11px] font-medium tracking-wider text-muted uppercase">
+                  Capability
+                </dt>
+                <dd
+                  data-device-tier={gamepadCapabilities.tier}
+                  className="mt-1.5 text-sm font-semibold text-brand"
+                >
+                  {gamepadCapabilities.tierLabel}
+                </dd>
+              </div>
+              {gamepadCapabilities.inputHint ? (
+                <p className="text-xs text-warn sm:col-span-3">
+                  {gamepadCapabilities.inputHint}. The controller uses the standard button and axis
+                  order as a best effort.
+                </p>
+              ) : null}
+              <p className="text-xs text-muted sm:col-span-3">
+                Live input comes from the Gamepad API. Connect over WebHID to inspect a registered
+                driver.
+              </p>
             </dl>
           ) : (
             <p className="flex items-start gap-2 text-base text-muted">
@@ -391,6 +522,15 @@ export function ConnectionPage() {
                 }
               />
             </ul>
+          ) : device?.driverId && device.driverId !== '8bitdo-u2c' ? (
+            <div className="flex items-start gap-2 px-4 py-3 text-base text-muted">
+              <ShieldCheck aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand" />
+              <p>
+                This controller uses the {device.driverLabel ?? 'Universal Gamepad'} driver. Open2C
+                opens no HID session and sends no probes to it. Live input comes from the Gamepad
+                API.
+              </p>
+            </div>
           ) : (
             <div className="flex items-start gap-2 px-4 py-3 text-base text-muted">
               <ShieldCheck aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand" />

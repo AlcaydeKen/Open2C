@@ -41,4 +41,13 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { name: 'Browser checks' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Stock v1.09 limit' })).toBeInTheDocument();
   });
+
+  it('renders the macros route from the sidebar', () => {
+    window.location.hash = '#/macros';
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Macros', level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Macros' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('note')).toHaveTextContent('Read-only diagnostics.');
+  });
 });
