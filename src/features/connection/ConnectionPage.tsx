@@ -20,6 +20,8 @@ import { createEmptyButtons } from '../../domain/input';
 import { cx } from '../../lib/utils';
 import { useConnectionStore, type ConnectionStatus } from '../../stores/connectionStore';
 import { useInputStore } from '../../stores/inputStore';
+import { DualSensePanel } from './DualSensePanel';
+import { Ultimate2StatusCard } from './Ultimate2StatusCard';
 
 const primaryButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-xl bg-brand-strong px-6 py-3 text-base font-semibold text-accent-contrast shadow-cta transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:shadow-none disabled:active:scale-100';
@@ -39,7 +41,7 @@ function StatusIcon({ status }: { status: ConnectionStatus }) {
   return <Circle aria-hidden="true" className="h-3.5 w-3.5" />;
 }
 
-const HARDWARE_SPECS = ['VID:PID 2DC8:310A', 'Interface 0xFF7A', 'Firmware v1.09'] as const;
+const DEFAULT_HARDWARE_SPECS = ['WebHID', 'Multiple drivers', 'Guarded opt-in writes'] as const;
 
 const EMPTY_BUTTONS = createEmptyButtons();
 
@@ -217,13 +219,24 @@ export function ConnectionPage() {
     : gamepadConnected
       ? gamepadDisplayName(gamepadId)
       : null;
+  const hardwareSpecs = device
+    ? [
+        `VID:PID ${formatHex(device.vendorId)}:${formatHex(device.productId)}`,
+        device.usagePages.length > 0
+          ? `Interface ${device.usagePages.map((page) => formatHex(page)).join(', ')}`
+          : 'WebHID device',
+        device.driverId ?? 'Driver',
+      ]
+    : gamepadCapabilities
+      ? ['Gamepad API', gamepadCapabilities.label, gamepadCapabilities.tierLabel]
+      : DEFAULT_HARDWARE_SPECS;
 
   return (
     <div>
       <PageHeader
         eyebrow="Device / WebHID"
         title="Connection"
-        description="Inspect the controller over WebHID: device identity, usage pages, and read-only probe replies."
+        description="Inspect any supported controller over WebHID: device identity, usage pages, read-only probe replies, and guarded onboard status."
       />
 
       <section className="overflow-hidden rounded-3xl border border-line/80 bg-gradient-to-br from-surface/90 via-surface/60 to-canvas/80 shadow-hero">
@@ -231,9 +244,9 @@ export function ConnectionPage() {
           <div className="min-w-0">
             <h2 className="text-3xl leading-[1.08] font-bold tracking-tight text-ink sm:text-4xl">
               <span className="mb-2 block font-mono text-xs font-semibold tracking-[0.2em] text-brand uppercase">
-                Flagship device · WebHID
+                Universal driver · WebHID
               </span>
-              WebHID Telemetry <span className="text-muted">&amp;</span> Curve Studio
+              Controller diagnostics <span className="text-muted">&amp;</span> guarded studio
             </h2>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -377,7 +390,7 @@ export function ConnectionPage() {
               />
             </div>
             <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {HARDWARE_SPECS.map((spec) => (
+              {hardwareSpecs.map((spec) => (
                 <li
                   key={spec}
                   className="rounded-xl border border-line/80 bg-canvas/60 px-3 py-2 text-center font-mono text-[11px] tracking-tight text-ink tabular-nums"
@@ -496,8 +509,31 @@ export function ConnectionPage() {
           )}
         </Panel>
 
-        <Panel title="Read-only probes" flush>
-          {probes ? (
+        <Panel
+          title={
+            device?.driverId === 'sony-dualsense'
+              ? 'DualSense telemetry & preview'
+              : 'Read-only probes'
+          }
+          flush
+        >
+          {device?.driverId === 'sony-dualsense' ? (
+            <div className="p-4">
+              {status === 'connected' ? (
+                <DualSensePanel />
+              ) : (
+                <p className="flex items-start gap-2 text-base text-muted">
+                  <ShieldCheck aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-brand" />
+                  Connect the DualSense over USB to start read-only battery, touchpad, and trigger
+                  telemetry, plus the opt-in volatile preview.
+                </p>
+              )}
+            </div>
+          ) : device?.driverId === '8bitdo-u2-wireless' ? (
+            <div className="p-4">
+              <Ultimate2StatusCard />
+            </div>
+          ) : probes ? (
             <ul className="divide-y divide-line">
               <ProbeRow
                 label="Identify"

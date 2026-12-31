@@ -5,6 +5,8 @@ import {
   Crosshair,
   Film,
   FolderOpen,
+  Gamepad2,
+  HardDriveDownload,
   LifeBuoy,
   type LucideIcon,
   PlugZap,
@@ -20,6 +22,8 @@ import { getLatestGamepadIdentity } from '../device/gamepad/poller';
 import { detectControllerCapabilities } from '../device/drivers/registry';
 import { CalibrationPage } from '../features/calibration/CalibrationPage';
 import { ConnectionPage } from '../features/connection/ConnectionPage';
+import { ControllersPage } from '../features/controllers/ControllersPage';
+import { OnboardWriterPage } from '../features/onboard/OnboardWriterPage';
 import { SupportPage } from '../features/connection/SupportPage';
 import { DiagnosticsPage } from '../features/diagnostics/DiagnosticsPage';
 import { InputTesterPage } from '../features/input-tester/InputTesterPage';
@@ -41,11 +45,13 @@ const EMPTY_BUTTONS = createEmptyButtons();
 
 const NAV_ICONS: Record<WorkspaceRouteId, LucideIcon> = {
   connection: PlugZap,
+  controllers: Gamepad2,
   tester: SlidersHorizontal,
   diagnostics: Activity,
   curves: Spline,
   profiles: FolderOpen,
   macros: Film,
+  onboard: HardDriveDownload,
   remap: ArrowLeftRight,
   calibration: Crosshair,
   'report-log': ScrollText,
@@ -56,6 +62,8 @@ function renderPage(route: WorkspaceRouteId) {
   switch (route) {
     case 'connection':
       return <ConnectionPage />;
+    case 'controllers':
+      return <ControllersPage />;
     case 'tester':
       return <InputTesterPage />;
     case 'diagnostics':
@@ -66,6 +74,8 @@ function renderPage(route: WorkspaceRouteId) {
       return <ProfilesPage />;
     case 'macros':
       return <MacrosPage />;
+    case 'onboard':
+      return <OnboardWriterPage />;
     case 'remap':
       return <RemapPage />;
     case 'calibration':
@@ -78,8 +88,8 @@ function renderPage(route: WorkspaceRouteId) {
 }
 
 const NAV_GROUPS: { label: string; ids: WorkspaceRouteId[] }[] = [
-  { label: 'Device', ids: ['connection', 'tester', 'diagnostics'] },
-  { label: 'Studio', ids: ['curves', 'profiles', 'macros', 'remap', 'calibration'] },
+  { label: 'Device', ids: ['connection', 'controllers', 'tester', 'diagnostics'] },
+  { label: 'Studio', ids: ['curves', 'profiles', 'macros', 'onboard', 'remap', 'calibration'] },
   { label: 'System', ids: ['report-log', 'support'] },
 ];
 
@@ -195,7 +205,7 @@ export function App() {
                 className="flex items-center rounded-xl text-ink"
                 aria-label="Open2C home"
               >
-                <Open2CLogo tagline="Controller Studio" />
+                <Open2CLogo tagline="Universal Controller Studio" />
               </a>
             </div>
 
@@ -270,7 +280,7 @@ export function App() {
                   Local session. No account, no server, no telemetry.
                 </p>
                 <p className="mt-2.5 inline-flex rounded-full border border-line bg-surface/60 px-2.5 py-1 font-mono text-[10px] tracking-tight text-muted tabular-nums">
-                  v1 read-only diagnostics
+                  v2 multi-controller studio · guarded writes
                 </p>
               </div>
               <ThemeToggle theme={theme} onToggle={toggleTheme} />
@@ -287,8 +297,9 @@ export function App() {
 
             <footer className="relative mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
               <p className="border-t border-line pt-4 text-xs text-muted">
-                Local-first. No account, no server, no telemetry. Stock v1.09 firmware cannot receive
-                settings from the browser.
+                Open2C — Universal Controller Studio. Local-first, no account, no server, no
+                telemetry. Stock v1.09 firmware stays read-only; guarded onboard writes need a
+                verified driver, a saved and re-verified backup, and explicit opt-in.
               </p>
             </footer>
           </div>

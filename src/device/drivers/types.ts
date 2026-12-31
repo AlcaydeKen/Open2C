@@ -55,8 +55,20 @@ export interface DriverDefinition {
   fallback?: boolean;
   match(input: DetectionInput): boolean;
   capabilities: DriverCapabilities;
+  /** Optional per-device capability resolution (for drivers whose telemetry depends on report maps). */
+  capabilitiesFor?: (input: DetectionInput) => DriverCapabilities;
   /** Optional input-mapping note, e.g. for best-effort non-standard mappings. */
   inputHint?: string;
+  /** Optional per-device input hint. */
+  inputHintFor?: (input: DetectionInput) => string | undefined;
+  /** Human-readable report or field names exposed by the driver. */
+  telemetryReports?: readonly string[];
+  /** Volatile preview outputs. These are never stored and never classified as onboard writes. */
+  previewOutputs?: readonly string[];
+  /** Allowlisted onboard write fields. Present only when a driver supports onboard writes. */
+  onboardWrites?: readonly string[];
+  /** Why writes are not ready for this driver. */
+  writeReason?: string;
 }
 
 export interface ControllerCapabilities {
@@ -68,6 +80,8 @@ export interface ControllerCapabilities {
   onboardingReady: boolean;
   /** Optional input mapping note ("generic mapping" for non-standard gamepads). */
   inputHint?: string;
+  /** Optional reason shown when onboard writes are not enabled. */
+  writeReason?: string;
 }
 
 /** Resolves the capability tier from verified driver capabilities. */
@@ -152,6 +166,20 @@ export function hasHidUsagePage(identity: HidIdentity | null | undefined, usageP
   const hasCollections = (identity.collections?.length ?? 0) > 0;
   if (!hasCollections && reportMapHasUsagePage(identity.reportMap, usagePage)) {
     return true;
+  }
+  return false;
+}
+
+/** Scans a HID report descriptor for a Report ID item (0x85, id). */
+export function reportMapHasReportId(reportMap: HidIdentity['reportMap'], reportId: number): boolean {
+  const bytes = reportMapBytes(reportMap);
+  if (!bytes) {
+    return false;
+  }
+  for (let index = 0; index + 1 < bytes.length; index += 1) {
+    if (bytes[index] === 0x85 && bytes[index + 1] === (reportId & 0xff)) {
+      return true;
+    }
   }
   return false;
 }

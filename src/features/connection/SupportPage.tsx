@@ -16,7 +16,7 @@ export function SupportPage() {
       <PageHeader
         eyebrow="Help / Compatibility"
         title="Support"
-        description="Check what this browser can do, and read the limits of stock Ultimate 2C firmware."
+        description="Check what this browser can do, and read controller driver limits, guarded writes, and recovery rules."
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -70,6 +70,10 @@ export function SupportPage() {
                 <FlaskConical aria-hidden="true" className="h-3.5 w-3.5" />
                 v2 plans
               </Tabs.Trigger>
+              <Tabs.Trigger value="onboard" className={tabTriggerClass}>
+                <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                Onboard &amp; recovery
+              </Tabs.Trigger>
             </Tabs.List>
 
             <Tabs.Content value="readonly" className="space-y-3 pt-4">
@@ -86,9 +90,10 @@ export function SupportPage() {
               </p>
               <p className="text-sm text-muted">
                 Any Gamepad API controller works for live input, analyzers, macros, and health
-                checks. WebHID vendor probes are limited to registered drivers. Curves, remap,
-                calibration, and macros are app-only. Read-only in v1.2; onboard writes are planned
-                for v2.0.0.
+                checks. WebHID vendor telemetry and previews are limited to registered drivers.
+                Curves, remap, calibration, and macros stay app-only. Stock v1.09 firmware stays
+                read-only; guarded onboard writes need a verified driver, a saved and re-verified
+                backup, and explicit opt-in.
               </p>
             </Tabs.Content>
             <Tabs.Content value="stock" className="space-y-3 pt-4">
@@ -104,8 +109,34 @@ export function SupportPage() {
             </Tabs.Content>
             <Tabs.Content value="v2" className="pt-4">
               <p>
-                A later v2 milestone may offer an opt-in firmware tweak workflow. It needs flash
-                backups, SHA-256 verification, and bootloader recovery. It is not part of v1.
+                Open2C v2.0.0 adds the guarded onboard write engine and an opt-in Ultimate 2C unlock
+                workflow. Persistent writes stay disabled until hardware verification gates G1 and
+                G2 pass for an exact driver, firmware, and descriptor set.
+              </p>
+              <p className="mt-3 text-sm text-muted">
+                Mocks and unit tests never count as hardware verification. No firmware image is
+                bundled, downloaded, or flashed in the app.
+              </p>
+            </Tabs.Content>
+            <Tabs.Content value="onboard" className="space-y-3 pt-4">
+              <p>
+                Guarded writes require a full backup, SHA-256 re-verification, byte diff, explicit
+                confirmation, read-back, commit, and verification. Restore uses the same engine.
+              </p>
+              <p className="text-sm text-muted">
+                Bootloader recovery is always available on the{' '}
+                <a href="#/onboard" className="font-semibold text-brand underline-offset-2 hover:underline">
+                  Onboard writer
+                </a>{' '}
+                page. Bootloader mode (2dc8:3208, usage page 0x008C) blocks normal writes. Restore
+                is offered only when the bootloader write path is verified; otherwise follow the
+                documented external recovery steps. Open2C never sends unknown bootloader commands,
+                erase, or program commands outside a verified restore path.
+              </p>
+              <p className="text-sm text-muted">
+                The 8BitDo Ultimate 2C custom firmware unlock flow is opt-in and separate from normal
+                use. It needs a verified stock backup and shows warranty, brick, and online-game
+                warnings before any step.
               </p>
             </Tabs.Content>
           </Tabs.Root>

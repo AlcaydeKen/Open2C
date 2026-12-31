@@ -113,6 +113,8 @@ describe('connectionStore', () => {
     expect(adapter.requestCalls).toBe(1);
     expect(adapter.lastFilters).toEqual([
       { vendorId: V109_VENDOR_ID, usagePage: V109_USAGE_PAGE },
+      { vendorId: V109_VENDOR_ID, usagePage: 0xffa0 },
+      { vendorId: 0x054c },
       { usagePage: 0x01, usage: 0x04 },
       { usagePage: 0x01, usage: 0x05 },
     ]);

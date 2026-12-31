@@ -15,6 +15,7 @@ import {
 import { Open2CLogo } from '../../components/ui/Open2CLogo';
 import { StockLimitNotice } from '../../components/ui/StockLimitNotice';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
+import { CONTROLLER_CATALOG } from '../../device/drivers/catalog';
 import type { Theme } from '../../lib/theme';
 import { cx } from '../../lib/utils';
 import { LiveStudioPreview } from './LiveStudioPreview';
@@ -33,38 +34,22 @@ const NAV_LINKS = [
   { id: 'privacy', label: 'Privacy' },
 ] as const;
 
-const HARDWARE_CARDS = [
-  {
-    name: '8BitDo Ultimate 2C',
-    code: '2DC8:310A',
-    badge: 'Active v1',
-    active: true,
-    icon: Gamepad2,
-    description:
-      'WebHID handshake, read-only probes, live Gamepad input, trigger curves, and local profiles.',
-    points: ['Wired USB · stock v1.09', 'Identify + c1 probes', 'Hall-effect trigger telemetry'],
-  },
-  {
-    name: 'Generic XInput / Gamepad',
-    code: 'Gamepad API · standard mapping',
-    badge: 'Universal fallback',
-    active: false,
-    icon: Usb,
-    description:
-      'Any Gamepad API controller works for live input, analyzers, macros, and health checks. WebHID vendor probes stay limited to registered drivers.',
-    points: ['No WebHID probes', 'Live input, macros, and health', 'Curves stay app-only'],
-  },
-  {
-    name: 'Modular protocol slots',
-    code: 'Ultimate 2 Wireless / future controllers',
-    badge: 'Planned',
-    active: false,
-    icon: Layers,
-    description:
-      'The protocol layer, device switcher, and hardware stage are ready for new models and connection modes.',
-    points: ['Ultimate 2 Wireless · planned', 'Future controllers · planned', 'Same local-first studio'],
-  },
-] as const;
+const CARD_ICONS: Record<string, typeof Gamepad2> = {
+  '8bitdo-u2c': Gamepad2,
+  'sony-dualsense': Gamepad2,
+  '8bitdo-u2-wireless': Layers,
+  'universal-gamepad': Usb,
+};
+
+const HARDWARE_CARDS = CONTROLLER_CATALOG.map((entry) => ({
+  name: entry.name,
+  code: entry.vidPids.join(' · '),
+  badge: entry.evidence === 'Hardware verified' ? 'Hardware verified' : entry.tierLabel,
+  active: entry.evidence === 'Hardware verified',
+  icon: CARD_ICONS[entry.driverId] ?? Gamepad2,
+  description: entry.protocolSummary,
+  points: [entry.connectionModes.join(' · '), ...entry.telemetry.slice(0, 2)],
+}));
 
 const FEATURE_CARDS = [
   {
@@ -201,15 +186,15 @@ export function LandingPage({ theme, onToggleTheme }: LandingPageProps) {
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand/10 px-3 py-1 font-mono text-[11px] font-semibold tracking-wide text-brand">
                 <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-                Open controller platform · v1.0
+                Open2C — Universal Controller Studio · v2.0
               </p>
               <h1 className="mt-5 text-4xl leading-[1.03] font-bold tracking-[-0.035em] text-balance text-ink sm:text-5xl lg:text-[3.55rem]">
-                Browser-native diagnostics <span className="text-brand">&amp;</span> curve studio for
-                modern controllers.
+                Browser-native diagnostics <span className="text-brand">&amp;</span> controller
+                studio for modern controllers.
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                Read controller identity, live input, and trigger response instantly with WebHID and
-                the Gamepad API. No installs, no accounts, and zero background bloatware.
+                Controller diagnostics, telemetry, and guarded onboard tools for modern controllers.
+                No installs, no accounts, and zero background bloatware.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -225,14 +210,12 @@ export function LandingPage({ theme, onToggleTheme }: LandingPageProps) {
 
               <dl className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-line pt-5">
                 <div>
-                  <dt className="font-mono text-sm font-semibold text-ink tabular-nums">
-                    2DC8:310A
-                  </dt>
-                  <dd className="mt-1 text-xs text-muted">Flagship hardware</dd>
+                  <dt className="font-mono text-sm font-semibold text-ink tabular-nums">4 drivers</dt>
+                  <dd className="mt-1 text-xs text-muted">Multi-controller catalog</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-sm font-semibold text-ink tabular-nums">2 probes</dt>
-                  <dd className="mt-1 text-xs text-muted">Read-only WebHID</dd>
+                  <dt className="font-mono text-sm font-semibold text-ink tabular-nums">Guarded</dt>
+                  <dd className="mt-1 text-xs text-muted">Backup, diff, read-back</dd>
                 </div>
                 <div>
                   <dt className="font-mono text-sm font-semibold text-ink tabular-nums">0 bytes</dt>
@@ -264,13 +247,13 @@ export function LandingPage({ theme, onToggleTheme }: LandingPageProps) {
                 One browser studio. A modular controller platform.
               </h2>
               <p className="mt-3 text-base leading-relaxed text-muted">
-                The Ultimate 2C is our flagship supported device. The protocol layer, device
-                switcher, and hardware stage are built to add new controllers without changing the
-                workspace.
+                Every controller works through the Gamepad API fallback. Registered drivers add
+                vendor telemetry, volatile preview, or guarded onboard tools only when the hardware
+                evidence supports it.
               </p>
             </div>
 
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
+            <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {HARDWARE_CARDS.map((card) => {
                 const Icon = card.icon;
                 return (
@@ -418,7 +401,7 @@ export function LandingPage({ theme, onToggleTheme }: LandingPageProps) {
                   ['object-src', "'none'"],
                   ['Profiles', 'IndexedDB · local'],
                   ['localStorage', 'open2c-theme only'],
-                  ['Controller writes', '0 in v1'],
+                  ['Controller writes', 'Guarded · opt-in'],
                 ].map(([key, value]) => (
                   <div key={key} className="flex items-center justify-between gap-4 py-2.5">
                     <dt className="text-muted">{key}</dt>
@@ -437,7 +420,7 @@ export function LandingPage({ theme, onToggleTheme }: LandingPageProps) {
             <Open2CLogo size={28} />
           </a>
           <p className="text-xs leading-relaxed text-muted">
-            Open2C v1.0 · Read-only diagnostics. Stock v1.09 firmware has no host settings channel.
+            Open2C v2.0 · Universal Controller Studio. Stock v1.09 firmware stays read-only; guarded writes need a verified driver, backup, and opt-in.
           </p>
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-4 text-xs font-medium">
             {NAV_LINKS.map((link) => (

@@ -1,6 +1,8 @@
 import type { Download, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
+export type MockHidProfile = 'u2c' | 'generic' | 'dualsense' | 'ultimate2';
+
 export interface MockHidOptions {
   /** Picker result: grant returns the mock device, deny rejects, empty returns []. */
   request?: 'grant' | 'deny' | 'empty';
@@ -9,7 +11,11 @@ export interface MockHidOptions {
   /** Probe reply mode. no-reply drops both replies; c1-timeout drops only c1. */
   probeMode?: 'ok' | 'no-reply' | 'c1-timeout';
   /** Device profile. Default is the 8BitDo Ultimate 2C; generic is a gamepad HID device. */
-  profile?: 'u2c' | 'generic';
+  profile?: MockHidProfile;
+  /** Dev-only mock gate for the guarded write engine E2E flow. Never used in production. */
+  onboardVerified?: boolean;
+  /** When true, commit corrupts the staged record so read-back verification fails. */
+  corruptOnCommit?: boolean;
 }
 
 export interface MockHidHandle {
@@ -21,7 +27,10 @@ export interface MockHidHandle {
     opened: boolean;
     sentReports: Array<{ reportId: number; bytes: number[] }>;
   };
+  onboardVerified: boolean;
   emitDisconnect: () => void;
+  emitInputReport: (reportId: number, bytes: number[]) => void;
+  getRecord: () => number[];
 }
 
 export async function installMockHid(page: Page, options: MockHidOptions = {}): Promise<void> {
@@ -35,10 +44,13 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
       disconnect: new Set(),
     };
 
-    const generic = opts.profile === 'generic';
-    const collections = [
-      generic
-        ? {
+    const profile = opts.profile ?? 'u2c';
+    const generic = profile === 'generic';
+    const dualsense = profile === 'dualsense';
+    const ultimate2 = profile === 'ultimate2';
+    const collections = generic
+      ? [
+          {
             usagePage: 0x01,
             usage: 0x05,
             type: 'application',
@@ -46,17 +58,31 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
             inputReports: [],
             outputReports: [],
             featureReports: [],
-          }
-        : {
-            usagePage: 0xff7a,
-            usage: 0x01,
-            type: 'application',
-            children: [],
-            inputReports: [],
-            outputReports: [],
-            featureReports: [],
           },
-    ];
+        ]
+      : dualsense
+        ? [
+            {
+              usagePage: 0x01,
+              usage: 0x05,
+              type: 'application',
+              children: [],
+              inputReports: [{ reportId: 0x01, items: [] }],
+              outputReports: [{ reportId: 0x02, items: [] }],
+              featureReports: [{ reportId: 0x20, items: [] }],
+            },
+          ]
+        : [
+            {
+              usagePage: 0xff7a,
+              usage: 0x01,
+              type: 'application',
+              children: [],
+              inputReports: [],
+              outputReports: [],
+              featureReports: [],
+            },
+          ];
 
     const identifyReply = [0x22, 0x6d, 0x00, 0x00, 0x00, 0x1b, 0x30, 0x01];
     const c1Reply = [
@@ -64,10 +90,48 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
       0x84, 0x00, 0x00, 0x10,
     ];
 
+    // Ultimate 2 mock config record: 1592 bytes with 3 slots.
+    const staging = new Uint8Array(1592);
+    const writeName = (offset: number, name: string) => {
+      for (let index = 0; index < name.length; index += 1) {
+        const code = name.charCodeAt(index);
+        staging[offset + index * 2] = (code >>> 8) & 0xff;
+        staging[offset + index * 2 + 1] = code & 0xff;
+      }
+    };
+    writeName(16, 'Profile 1');
+    writeName(48, 'Profile 2');
+    writeName(80, 'Profile 3');
+    for (const offset of [176, 184, 192]) {
+      staging[offset] = 0;
+      staging[offset + 1] = 255;
+      staging[offset + 2] = 0;
+      staging[offset + 3] = 255;
+    }
+
+    let commitCount = 0;
+
+    const crc16 = (data: number[]) => {
+      let crc = 0xffff;
+      for (const byte of data) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit += 1) {
+          crc = crc & 1 ? (crc >>> 1) ^ 0xa001 : crc >>> 1;
+        }
+      }
+      return crc & 0xffff;
+    };
+
     const device = {
-      vendorId: generic ? 0x1234 : 0x2dc8,
-      productId: generic ? 0x5678 : 0x310a,
-      productName: generic ? 'Generic USB Gamepad' : '8BitDo Ultimate 2C',
+      vendorId: generic ? 0x1234 : dualsense ? 0x054c : 0x2dc8,
+      productId: generic ? 0x5678 : dualsense ? 0x0ce6 : ultimate2 ? 0x310b : 0x310a,
+      productName: generic
+        ? 'Generic USB Gamepad'
+        : dualsense
+          ? 'Sony DualSense'
+          : ultimate2
+            ? '8BitDo Ultimate 2 Wireless'
+            : '8BitDo Ultimate 2C',
       opened: false,
       collections,
       sentReports: [] as Array<{ reportId: number; bytes: number[] }>,
@@ -76,6 +140,14 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
       },
       async close() {
         this.opened = false;
+      },
+      async getFeatureReport(reportId: number) {
+        if (dualsense && reportId === 0x20) {
+          const text = 'DS-FW-1.0';
+          const bytes = Uint8Array.from(Array.from(text, (char) => char.charCodeAt(0)));
+          return new DataView(bytes.buffer);
+        }
+        throw new DOMException('Feature report is not available', 'NotSupportedError');
       },
       addEventListener(type: string, listener: ReportListener) {
         if (type === 'inputreport') {
@@ -101,6 +173,53 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
             : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
         const bytes = Array.from(view);
         this.sentReports.push({ reportId, bytes });
+
+        if (dualsense) {
+          return;
+        }
+        if (ultimate2) {
+          const command = bytes[1] | (bytes[2] << 8);
+          const length = bytes[5] | (bytes[6] << 8);
+          const total = (bytes[9] | (bytes[10] << 8) | (bytes[11] << 16) | (bytes[12] << 24)) >>> 0;
+          const offset = (bytes[13] | (bytes[14] << 8) | (bytes[15] << 16) | (bytes[16] << 24)) >>> 0;
+          const payloadData = bytes.slice(17, 17 + length);
+          let replyData: number[] = [];
+          if (command === 0x0002) {
+            const limit = total > 0 ? total : 1592;
+            replyData = Array.from(staging.slice(offset, Math.min(limit, offset + 45)));
+          } else if (command === 0x0003) {
+            staging.set(Uint8Array.from(payloadData), offset);
+          } else if (command === 0x0004) {
+            commitCount += 1;
+            if (opts.corruptOnCommit && commitCount === 1) {
+              staging[16] ^= 0xff;
+            }
+          }
+          const crc = crc16(replyData);
+          const reply = new Array(17 + replyData.length).fill(0);
+          reply[0] = 0x04;
+          reply[1] = 0x04;
+          reply[2] = 0x00;
+          reply[3] = command & 0xff;
+          reply[4] = (command >>> 8) & 0xff;
+          reply[5] = replyData.length & 0xff;
+          reply[6] = (replyData.length >>> 8) & 0xff;
+          reply[7] = crc & 0xff;
+          reply[8] = (crc >>> 8) & 0xff;
+          reply[9] = total & 0xff;
+          reply[10] = (total >>> 8) & 0xff;
+          reply[11] = 0;
+          reply[12] = 0;
+          reply[13] = offset & 0xff;
+          reply[14] = (offset >>> 8) & 0xff;
+          reply[15] = 0;
+          reply[16] = 0;
+          for (let index = 0; index < replyData.length; index += 1) {
+            reply[17 + index] = replyData[index];
+          }
+          setTimeout(() => device.emitReport(0x02, reply), 0);
+          return;
+        }
         if (opts.probeMode === 'no-reply') {
           return;
         }
@@ -142,10 +261,17 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
     (window as unknown as { __open2cMockHid?: MockHidHandle }).__open2cMockHid = {
       adapter,
       device,
+      onboardVerified: opts.onboardVerified === true,
       emitDisconnect() {
         for (const listener of [...adapterListeners.disconnect]) {
           listener({ device });
         }
+      },
+      emitInputReport(reportId: number, bytes: number[]) {
+        device.emitReport(reportId, bytes);
+      },
+      getRecord() {
+        return Array.from(staging);
       },
     };
   }, options);
