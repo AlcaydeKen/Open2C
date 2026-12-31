@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Check, ChevronDown, Cpu, Gamepad2 } from 'lucide-react';
 import type { ButtonState, StickPosition } from '../../domain/input';
 import { cx } from '../../lib/utils';
-import { CONTROLLER_CATALOG } from '../../device/drivers/catalog';
+import { getCatalogEntries } from '../../device/drivers/catalog';
+import { useManifestsStore } from '../../stores/manifestsStore';
 import { useStageStore } from '../../stores/stageStore';
 import { ControllerDiagram } from './ControllerDiagram';
 
@@ -45,8 +46,10 @@ export function HardwareStage({
   const [menuOpen, setMenuOpen] = useState(false);
   const previewDriverId = useStageStore((state) => state.previewDriverId);
   const setPreviewDriverId = useStageStore((state) => state.setPreviewDriverId);
+  const customManifests = useManifestsStore((state) => state.custom);
+  const catalog = getCatalogEntries(customManifests);
   const previewEntry = previewDriverId
-    ? (CONTROLLER_CATALOG.find((entry) => entry.driverId === previewDriverId) ?? null)
+    ? (catalog.find((entry) => entry.driverId === previewDriverId) ?? null)
     : null;
   const activeDriverId = connected ? driverId : previewDriverId;
   const displayName = connected ? deviceName : (previewEntry?.name ?? deviceName);
@@ -111,7 +114,7 @@ export function HardwareStage({
           <p className="px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">
             Device slots · catalog
           </p>
-          {CONTROLLER_CATALOG.map((entry) => {
+          {catalog.map((entry) => {
             const isActive = entry.driverId === activeDriverId;
             return (
               <button

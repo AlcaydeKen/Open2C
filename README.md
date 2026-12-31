@@ -1,6 +1,15 @@
 # Open2C
 
-Open2C is a local-first, browser-based diagnostics studio for modern controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. The v2.0.0 release adds a multi-controller driver registry, a controller explorer, Sony DualSense telemetry with volatile LED/rumble preview, and a guarded onboard write engine with a backup, diff, read-back, commit, and restore flow. Persistent writes stay disabled until hardware verification gates G1 and G2 pass for a driver, firmware, and descriptor.
+Open2C is a local-first, browser-based diagnostics studio for modern controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. The v2.0.0 release adds a multi-controller driver registry, a controller explorer, Sony DualSense telemetry with volatile LED/rumble preview, and a guarded onboard write engine with a backup, diff, read-back, commit, and restore flow. The v2.1.0 release moves device facts into declarative JSON manifests, adds a connected-device switcher and 4-step readiness pipeline on `#/onboard`, and adds a read-only Probe & Ready New Device wizard. Persistent writes stay disabled until hardware verification gates G1 and G2 pass for a driver, firmware, and descriptor.
+
+## v2.1.0 features
+
+- **Declarative device manifests**: VID/PID filters, HID usage pages, read-only probe commands, capability flags, and onboard slot schemas come from strict Zod-validated JSON manifests (`open2c-device-manifest` v1). Four built-in manifests ship with the app and drive the driver registry in the same order: `8bitdo-u2c`, `sony-dualsense`, `8bitdo-u2-wireless`, `universal-gamepad`.
+- **Custom manifests (`#/controllers`)**: the **Device manifests** panel lists built-in and custom manifests, imports a `device-manifest.json` file (64 KiB cap, strict schema, max 32 stored, built-in ids rejected), exports, and deletes custom entries. Custom manifests appear in the catalog and Device Switcher with a **Custom (unverified)** badge. They never enable persistent writes and never run probes on connect.
+- **Connected device switcher (`#/onboard`)**: tracks multiple WebHID controllers in one session, shows each device with its driver label and VID:PID, lets you switch the active device, and adds **Connect another controller**. Each device keeps its own backup state; disconnect removes only that device and selects the next one.
+- **4-step readiness pipeline (`#/onboard`)**: **Manifest Matched** -> **Channel Verified** -> **Backup & SHA-256 Verified** -> **Ready to Write**, with text plus icon for each step and a clear blocked reason. Custom or unverified manifests stop at Channel Verified and stay at Ready to Write = false.
+- **Probe & Ready New Device wizard (`#/onboard`)**: **Inspect device** reads only WebHID metadata and descriptors (collections, usage pages, report IDs/lengths from `reportMap`). **Run read-only probes** is opt-in and sends only allowlisted `readOnly: true` manifest commands (custom manifests need explicit confirmation). **Export device-manifest.json** downloads a validated custom draft (`generated-draft`, `writeVerified: false`) that never invents onboard offsets.
+- **IndexedDB `open2c` v3**: adds a `manifests` store. Existing profiles and macros survive the v2 -> v3 upgrade unchanged.
 
 ## v2.0.0 features
 
@@ -94,7 +103,7 @@ No deployment is run by this repository on its own.
 - Persistent onboard writes are disabled by default until G1 and G2 pass. No firmware is downloaded, bundled, or flashed in the app.
 - The stock v1.09 limit notice stays visible on every page. Guarded writes require a verified driver, a saved and re-verified backup, and explicit opt-in.
 - Open2C makes no network requests and uses no accounts, analytics, external fonts, or external images.
-- Profiles and macro timelines stay in the browser's IndexedDB (`open2c` version 2 adds the `macros` store) and are never sent to the controller without the guarded write flow.
+- Profiles, macro timelines, and custom manifests stay in the browser's IndexedDB (`open2c` version 3 adds the `manifests` store; version 2 added `macros`) and are never sent to the controller without the guarded write flow. Manifest import and wizard exports use local JSON files only.
 - Backups are downloaded local JSON files. They can contain unique device identifiers, so keep them local. The app never uploads them.
 - The light/dark theme choice is the only `localStorage` value (`open2c-theme`). Calibration, macros, the health scorecard, and the report log never touch `localStorage`, `sessionStorage`, or cookies. Health reports stay in memory except for the local JSON download.
 - Profile export and import use local JSON files only. Import checks the whole file first, accepts at most 256 KB and 100 profiles, rejects unknown keys at every nested level, and never overwrites existing profiles.
@@ -113,6 +122,7 @@ No deployment is run by this repository on its own.
 - [Phase 5 hardening and release](docs/specs/05-phase5-hardening-and-release.md)
 - [v1.2 universal capabilities](docs/specs/06-v1-2-universal-capabilities.md)
 - [v2.0.0 multi-controller and writes](docs/specs/07-v2-0-multi-controller-and-writes.md)
+- [v2.1.0 multi-device readiness](docs/specs/08-v2-1-multi-device-readiness.md)
 - [Ultimate 2C unlock and recovery](docs/recovery/8bitdo-u2c-unlock.md)
 - [System overview](docs/architecture/system-overview.html)
 - [Security review](docs/security-review.md)

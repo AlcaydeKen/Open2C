@@ -3,17 +3,21 @@ import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MacroProfile } from '../domain/macros';
 import type { Profile } from '../domain/schemas';
+import type { DeviceManifest } from '../domain/manifests';
 import {
   createDefaultProfiles,
   deleteMacro,
+  deleteManifest,
   deleteProfile,
   insertProfiles,
   isIndexedDbAvailable,
   loadMacros,
+  loadManifests,
   loadProfiles,
   PROFILE_DB_NAME,
   replaceProfiles,
   saveMacro,
+  saveManifest,
   saveProfile,
 } from './storage';
 
@@ -54,7 +58,7 @@ async function deleteTestDatabase(): Promise<void> {
 }
 
 async function putRawProfile(value: unknown): Promise<void> {
-  const db = await openDB(PROFILE_DB_NAME, 2);
+  const db = await openDB(PROFILE_DB_NAME, 3);
   try {
     await db.put('profiles', value);
   } finally {
@@ -63,9 +67,52 @@ async function putRawProfile(value: unknown): Promise<void> {
 }
 
 async function putRawMacro(value: unknown): Promise<void> {
-  const db = await openDB(PROFILE_DB_NAME, 2);
+  const db = await openDB(PROFILE_DB_NAME, 3);
   try {
     await db.put('macros', value);
+  } finally {
+    db.close();
+  }
+}
+
+async function putRawManifest(value: unknown): Promise<void> {
+  const db = await openDB(PROFILE_DB_NAME, 3);
+  try {
+    await db.put('manifests', value);
+  } finally {
+    db.close();
+  }
+}
+
+function makeManifest(overrides: Partial<DeviceManifest> = {}): DeviceManifest {
+  return {
+    format: 'open2c-device-manifest',
+    version: 1,
+    id: 'custom-test-pad',
+    name: 'Custom Test Pad',
+    evidence: 'generated-draft',
+    origin: 'custom',
+    match: { vendorId: 0x1234, productIds: [0x5678], usagePages: [0x01] },
+    capabilities: {
+      readVerified: false,
+      writeVerified: false,
+      readOnlyProbes: false,
+      telemetry: false,
+    },
+    ...overrides,
+  };
+}
+
+async function createVersionTwoDatabase(profile: Profile, macro: MacroProfile): Promise<void> {
+  const db = await openDB(PROFILE_DB_NAME, 2, {
+    upgrade(database) {
+      database.createObjectStore('profiles', { keyPath: 'id' });
+      database.createObjectStore('macros', { keyPath: 'id' });
+    },
+  });
+  try {
+    await db.put('profiles', profile);
+    await db.put('macros', macro);
   } finally {
     db.close();
   }
@@ -288,5 +335,84 @@ describe('macro storage and v2 migration', () => {
     vi.stubGlobal('indexedDB', undefined);
     await expect(loadMacros()).rejects.toThrow('IndexedDB is not available');
     await expect(saveMacro(makeMacro())).rejects.toThrow('IndexedDB is not available');
+  });
+});
+
+describe('manifest storage and v2 -> v3 migration', () => {
+  it('keeps v2 profiles and macros when upgrading to version 3 and adds the manifests store', async () => {
+    const legacyProfile = makeProfile({
+      id: '22222222-2222-4222-8222-222222222222',
+      name: 'Legacy v2 curve',
+    });
+    const legacyMacro = makeMacro({ id: '33333333-3333-4333-8333-333333333333' });
+    await createVersionTwoDatabase(legacyProfile, legacyMacro);
+
+    const profiles = await loadProfiles();
+    expect(profiles.skipped).toBe(0);
+    expect(profiles.profiles).toEqual([legacyProfile]);
+
+    const macros = await loadMacros();
+    expect(macros).toEqual({ macros: [legacyMacro], skipped: 0 });
+
+    const manifests = await loadManifests();
+    expect(manifests).toEqual({ manifests: [], skipped: 0 });
+
+    const custom = makeManifest();
+    await expect(saveManifest(custom)).resolves.toEqual(custom);
+    expect((await loadManifests()).manifests).toEqual([custom]);
+    expect((await loadProfiles()).profiles).toEqual([legacyProfile]);
+    expect((await loadMacros()).macros).toEqual([legacyMacro]);
+  });
+
+  it('saves, reads, and deletes custom manifests', async () => {
+    const custom = makeManifest();
+    await expect(saveManifest(custom)).resolves.toEqual(custom);
+    expect((await loadManifests()).manifests).toEqual([custom]);
+
+    const second = makeManifest({ id: 'custom-second', name: 'Second Pad' });
+    await saveManifest(second);
+    expect((await loadManifests()).manifests.map((item) => item.id).sort()).toEqual([
+      'custom-second',
+      'custom-test-pad',
+    ]);
+
+    await deleteManifest(custom.id);
+    expect((await loadManifests()).manifests).toEqual([second]);
+  });
+
+  it('rejects built-in origin and writeVerified custom manifests before writing', async () => {
+    await expect(saveManifest(makeManifest({ origin: 'builtin' }))).rejects.toThrow(
+      'Only custom manifests',
+    );
+    await expect(
+      saveManifest(
+        makeManifest({
+          capabilities: {
+            readVerified: true,
+            writeVerified: true,
+            readOnlyProbes: false,
+            telemetry: false,
+          },
+        }),
+      ),
+    ).rejects.toThrow();
+    await expect(saveManifest({ ...makeManifest(), name: '' })).rejects.toThrow();
+    expect(await loadManifests()).toEqual({ manifests: [], skipped: 0 });
+  });
+
+  it('skips invalid stored manifest rows and counts them', async () => {
+    await loadManifests();
+    await putRawManifest({ id: 'broken', name: '', origin: 'custom' });
+    await putRawManifest({ ...makeManifest({ origin: 'builtin' }) });
+
+    const loaded = await loadManifests();
+    expect(loaded.skipped).toBe(2);
+    expect(loaded.manifests).toEqual([]);
+  });
+
+  it('throws a clear error when IndexedDB is not available for manifests', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    await expect(loadManifests()).rejects.toThrow('IndexedDB is not available');
+    await expect(saveManifest(makeManifest())).rejects.toThrow('IndexedDB is not available');
   });
 });

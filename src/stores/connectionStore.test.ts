@@ -252,4 +252,41 @@ describe('connectionStore', () => {
     expect(useConnectionStore.getState().device).toBeNull();
     expect(useConnectionStore.getState().error).toBeNull();
   });
+
+  it('tracks multiple known controllers and switches the active device', async () => {
+    const u2c = makeConnectedDevice();
+    const generic = new MockHidDevice({
+      vendorId: 0x1234,
+      productId: 0x5678,
+      productName: 'Generic USB Gamepad',
+      collections: [
+        {
+          usagePage: 0x01,
+          usage: 0x05,
+          type: 'application',
+          children: [],
+          inputReports: [],
+          outputReports: [],
+          featureReports: [],
+        },
+      ],
+    });
+    stubHid(new MockHidAdapter([u2c, generic]));
+
+    await useConnectionStore.getState().init();
+    const tracked = useConnectionStore.getState().connectedDevices;
+    expect(tracked).toHaveLength(2);
+    expect(tracked.map((item) => item.driverId)).toEqual(['8bitdo-u2c', 'universal-gamepad']);
+    expect(useConnectionStore.getState().activeDeviceKey).toBe(tracked[0]?.key);
+
+    await useConnectionStore.getState().selectDevice(tracked[1]!.key);
+
+    const state = useConnectionStore.getState();
+    expect(state.status).toBe('connected');
+    expect(state.device?.driverId).toBe('universal-gamepad');
+    expect(state.device?.productName).toBe('Generic USB Gamepad');
+    expect(state.activeDeviceKey).toBe(tracked[1]?.key);
+    expect(generic.sentReports).toHaveLength(0);
+    expect(state.connectedDevices).toHaveLength(2);
+  });
 });

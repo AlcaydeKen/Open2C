@@ -1,0 +1,27 @@
+{
+  "format": "open2c-device-manifest",
+  "version": 1,
+  "id": "universal-gamepad",
+  "name": "Universal Gamepad",
+  "evidence": "fallback",
+  "origin": "builtin",
+  "match": {
+    "vendorId": 0,
+    "fallback": true
+  },
+  "capabilities": {
+    "readVerified": false,
+    "writeVerified": false,
+    "readOnlyProbes": false,
+    "telemetry": false
+  },
+  "display": {
+    "connectionModes": ["Gamepad API", "Generic HID collection"],
+    "protocolSummary": "Standard Gamepad API mapping with no HID open and no vendor report sends. Live input drives the tester, analyzers, macros, and health scorecard.",
+    "telemetry": ["Live axes, triggers, and buttons"],
+    "preview": [],
+    "onboardWrites": [],
+    "limitations": ["No vendor telemetry or onboard writes.", "Non-standard mappings use a best-effort input hint."],
+    "safety": ["No HID session is opened and no probe is sent."]
+  }
+}

@@ -1,9 +1,9 @@
 # Open2C — Project Roadmap
 
-- Status: Approved (2026-12-29); v1 scope revised after Phase 0 NO-GO (2026-12-29); v1.1.0 shipped (2026-12-31); v1.2.0 shipped and live (2026-12-31); v2.0.0 shipped (2027-01-01)
+- Status: Approved (2026-12-29); v1 scope revised after Phase 0 NO-GO (2026-12-29); v1.1.0 shipped (2026-12-31); v1.2.0 shipped and live (2026-12-31); v2.0.0 shipped (2027-01-01); v2.1.0 shipped (2027-01-01); v2.2.0, v2.3.0, and v2.4.0 queued for future releases
 - Date: 2027-01-01
 - Owner: Ken
-- Branch: `feat/v2-0-multi-controller-and-writes` merged to `main` at v2.0.0
+- Branch: `main` (v2.1.0 released)
 
 ## 1. Goal
 
@@ -18,6 +18,10 @@ Revised scope:
 - **v1 (read-only diagnostics):** WebHID device inspection, live Gamepad API input tester, stick circularity analyzer, polling-rate analyzer, trigger-curve visualizer (raw stock trigger input compared with custom response curves in the app only), local IndexedDB profiles, and JSON export/import. v1 sends no config writes to the controller and says so clearly in the app.
 - **v1.2 (shipped):** Universal capability engine, app-only visual macro timeline and Combo Timing Trainer, and universal controller health scorecard. Still read-only.
 - **v2.0.0 (shipped 2027-01-01):** Universal multi-controller brand identity, controller explorer, DualSense telemetry and preview, and guarded onboard writes for verified drivers with mandatory backups, SHA-256 verification, diff previews, and bootloader recovery. Spec: [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md).
+- **v2.1.0 (shipped 2027-01-01):** Seamless multi-device readiness engine for the onboard writer: declarative JSON device manifests with custom manifest import, a multi-device switcher and 4-step readiness checklist on `#/onboard`, and a read-only Probe & Ready New Device wizard. Spec: [08-v2-1-multi-device-readiness.md](08-v2-1-multi-device-readiness.md).
+- **v2.2.0 (queued, not started):** Outer-Range & Max-Reach Recalibration 75% -> 100%. Expand calibration targets and outer-ring reach guidance.
+- **v2.3.0 (queued, not started):** Universal Macro Bytecode Compiler. Compile app macro timelines into allowlisted on-device macro payloads for verified drivers.
+- **v2.4.0 (queued, not started):** Live WebHID Reverse-Engineering & Packet Diff Workbench. Inspect live reports and compare packet captures on device.
 
 ## 2. Product principles
 
@@ -306,6 +310,19 @@ Scope:
 - **Universal brand:** device-agnostic copy and identity while keeping existing routes, storage keys, and tests backward-compatible.
 - **Evidence gate:** public protocol notes place the Ultimate 2 config channel on `2dc8:310b` (wired) and `2dc8:6013` (2.4 GHz dongle), not on the `2dc8:6012` DInput identity. The tier is evidence-based; the owner must confirm this rule in the spec.
 
+### v2.1.0 — Seamless Multi-Device Readiness Engine for the Onboard Writer (shipped 2027-01-01)
+
+Goal: Make the onboard writer ready for more controllers without weakening its safety gates. Spec: [08-v2-1-multi-device-readiness.md](08-v2-1-multi-device-readiness.md).
+
+Outcome: Shipped on `main` and tagged `v2.1.0`. All five checks passed, and the owner browser-reviewed `#/onboard` and `#/controllers` before release. Persistent writes remain disabled until hardware gates G1 and G2 pass; mocks and tests do not count as hardware verification. Docs updated: README, architecture overview, this roadmap, and the v2.1.0 spec.
+
+Scope:
+
+- **Declarative device manifests:** move VID/PID filters, HID usage pages, read-probe commands, capability flags, and onboard memory slot schemas into validated JSON manifests. Built-in manifests ship with the app; custom manifests import into IndexedDB `open2c` v3 (`manifests` store).
+- **Multi-device readiness:** connected controller switcher and a 4-step pipeline on `#/onboard`: Manifest Matched -> Channel Verified -> Backup & SHA-256 Verified -> Ready to Write.
+- **Probe & Ready New Device wizard:** read-only discovery of collections and reports, opt-in non-destructive probes, and export of a `device-manifest.json` draft.
+- **Safety:** custom manifests never enable persistent writes. Writes stay gated on hardware-verified built-in manifests, matching firmware and descriptors, backups, and read-back verification.
+
 ## 8. Decisions (approved 2026-12-29)
 
 1. Desktop Chromium-only WebHID in v1: approved.
@@ -319,7 +336,9 @@ Scope:
 9. v2 scope (option 4): opt-in firmware tweak workflow with flash backups, SHA-256 verification, and bootloader recovery. Deferred.
 10. v1.2.0 scope (approved and shipped 2026-12-31): universal capability engine, visual macro timeline and Combo Timing Trainer, and universal health scorecard. App-only and read-only. Spec: [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md). Shipped as `v1.2.0`.
 11. v2.0.0 scope (approved and shipped 2027-01-01): multi-controller drivers and explorer, guarded onboard write engine, Ultimate 2C custom firmware unlock workflow, and universal brand. Spec: [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md). Shipped as `v2.0.0`; persistent writes stay disabled until G1 and G2 pass.
+12. v2.1.0 scope (approved 2027-01-01): declarative device manifests and custom manifest import, multi-device readiness checklist and switcher on `#/onboard`, and a read-only Probe & Ready New Device wizard. Spec: [08-v2-1-multi-device-readiness.md](08-v2-1-multi-device-readiness.md). Custom manifests never enable persistent writes; the IndexedDB `open2c` database moves to version 3 with a `manifests` store.
+13. Queued future milestones (logged 2027-01-01, not started): **v2.2.0** Outer-Range & Max-Reach Recalibration 75% -> 100%; **v2.3.0** Universal Macro Bytecode Compiler; **v2.4.0** Live WebHID Reverse-Engineering & Packet Diff Workbench. Each needs its own spec and approval before implementation.
 
 ## 9. Approval gate
 
-The roadmap and the architecture diagram were approved on 2026-12-29. The v1/v2 scope revision was approved on 2026-12-29. The v1.1.0 release was approved and shipped on 2026-12-31. The v1.2.0 spec [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md) was approved, implemented, and shipped as `v1.2.0` on 2026-12-31. The v2.0.0 spec [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md) was approved, implemented, browser-reviewed, and shipped as `v2.0.0` on 2027-01-01. Persistent writes stay disabled until the hardware verification gates G1 and G2 in the spec pass.
+The roadmap and the architecture diagram were approved on 2026-12-29. The v1/v2 scope revision was approved on 2026-12-29. The v1.1.0 release was approved and shipped on 2026-12-31. The v1.2.0 spec [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md) was approved, implemented, and shipped as `v1.2.0` on 2026-12-31. The v2.0.0 spec [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md) was approved, implemented, browser-reviewed, and shipped as `v2.0.0` on 2027-01-01. Persistent writes stay disabled until the hardware verification gates G1 and G2 in the spec pass. The v2.1.0 spec [08-v2-1-multi-device-readiness.md](08-v2-1-multi-device-readiness.md) was approved as written on 2027-01-01, implemented on `feat/v2-1-multi-device-readiness`, browser-reviewed by the owner, and shipped as `v2.1.0` on 2027-01-01. Implementation stayed strictly scoped to v2.1.0; v2.2.0, v2.3.0, and v2.4.0 are queued only.

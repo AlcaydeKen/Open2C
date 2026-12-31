@@ -1,10 +1,6 @@
-import { EIGHTBITDO_VENDOR_ID, VENDOR_USAGE_PAGE } from '../protocol/reports';
-import { eightBitDoU2CDriver } from './8bitdo-u2c';
-import {
-  U2_DONGLE_CONFIG_PAGE,
-  eightBitDoU2WirelessDriver,
-} from './8bitdo-u2-wireless';
-import { DUALSENSE_PRODUCT_ID, SONY_VENDOR_ID, sonyDualSenseDriver } from './sony-dualsense';
+import type { DeviceManifest } from '../../domain/manifests';
+import { BUILTIN_MANIFESTS, isBuiltinManifestId } from '../manifests/builtin';
+import { createDriverFromManifest } from '../manifests/driverFactory';
 import {
   TIER_LABELS,
   tierForCapabilities,
@@ -14,14 +10,30 @@ import {
   type DriverDefinition,
   type GamepadIdentity,
 } from './types';
-import { universalGamepadDriver } from './universal-gamepad';
 
-export const DRIVER_REGISTRY: readonly DriverDefinition[] = [
-  eightBitDoU2CDriver,
-  sonyDualSenseDriver,
-  eightBitDoU2WirelessDriver,
-  universalGamepadDriver,
-];
+const BUILTIN_DRIVERS: readonly DriverDefinition[] = BUILTIN_MANIFESTS.map(createDriverFromManifest);
+
+/** Built-in drivers in manifest order: u2c, dualsense, u2-wireless, universal fallback. */
+export const DRIVER_REGISTRY: readonly DriverDefinition[] = BUILTIN_DRIVERS;
+
+function fallbackDriver(drivers: readonly DriverDefinition[] = DRIVER_REGISTRY): DriverDefinition {
+  return drivers.find((driver) => driver.fallback) ?? BUILTIN_DRIVERS[BUILTIN_DRIVERS.length - 1]!;
+}
+
+function customManifestDrivers(customManifests: readonly DeviceManifest[]): DriverDefinition[] {
+  return customManifests
+    .filter((manifest) => !isBuiltinManifestId(manifest.id))
+    .map(createDriverFromManifest);
+}
+
+/** Builds the full driver list: built-in vendor drivers, custom vendor drivers, then fallback. */
+export function getRegisteredDrivers(
+  customManifests: readonly DeviceManifest[] = [],
+): readonly DriverDefinition[] {
+  const vendors = BUILTIN_DRIVERS.filter((driver) => !driver.fallback);
+  const fallbacks = BUILTIN_DRIVERS.filter((driver) => driver.fallback);
+  return [...vendors, ...customManifestDrivers(customManifests), ...fallbacks];
+}
 
 export function getDriverById(
   id: string,
@@ -38,22 +50,50 @@ export interface WebHidRequestFilter {
 }
 
 /**
- * WebHID picker filters: the registered driver filter plus generic top-level
- * gamepad and joystick collections. WebHID has no wildcard for vendor pages, so
- * other controllers still work through the Gamepad API fallback.
+ * WebHID picker filters from built-in and custom manifest match rules, grouped
+ * by vendor, plus generic top-level gamepad and joystick collections.
  */
-export function getWebHidRequestFilters(): WebHidRequestFilter[] {
-  return [
-    { vendorId: EIGHTBITDO_VENDOR_ID, usagePage: VENDOR_USAGE_PAGE },
-    { vendorId: EIGHTBITDO_VENDOR_ID, usagePage: U2_DONGLE_CONFIG_PAGE },
-    { vendorId: SONY_VENDOR_ID },
-    { usagePage: 0x01, usage: 0x04 },
-    { usagePage: 0x01, usage: 0x05 },
-  ];
+export function getWebHidRequestFilters(
+  customManifests: readonly DeviceManifest[] = [],
+): WebHidRequestFilter[] {
+  const manifests = [...BUILTIN_MANIFESTS, ...customManifests];
+  const vendors = new Map<number, number[] | null>();
+  for (const manifest of manifests) {
+    if (manifest.match.fallback) {
+      continue;
+    }
+    const vendorId = manifest.match.vendorId;
+    const pages = manifest.match.filterUsagePages ?? manifest.match.usagePages;
+    if (pages && pages.length > 0) {
+      const existing = vendors.get(vendorId);
+      const merged = Array.isArray(existing) ? existing : [];
+      for (const page of pages) {
+        if (!merged.includes(page)) {
+          merged.push(page);
+        }
+      }
+      vendors.set(vendorId, merged);
+    } else if (!vendors.has(vendorId)) {
+      vendors.set(vendorId, null);
+    }
+  }
+  const filters: WebHidRequestFilter[] = [];
+  for (const [vendorId, pages] of vendors) {
+    if (pages && pages.length > 0) {
+      for (const usagePage of pages) {
+        filters.push({ vendorId, usagePage });
+      }
+    } else {
+      filters.push({ vendorId });
+    }
+  }
+  filters.push({ usagePage: 0x01, usage: 0x04 });
+  filters.push({ usagePage: 0x01, usage: 0x05 });
+  return filters;
 }
 
 /** WebHID cannot filter by product ID with zero wildcard pages in every browser version; keep Sony on vendor only. */
-export const WEBHID_DUALSENSE_PRODUCT_HINT = DUALSENSE_PRODUCT_ID;
+export const WEBHID_DUALSENSE_PRODUCT_HINT = 0x0ce6;
 
 function driverCapabilities(driver: DriverDefinition, input: DetectionInput): DriverCapabilities {
   if (driver.capabilitiesFor) {
@@ -80,10 +120,7 @@ function resolveDriver(
       // A broken matcher must not stop detection.
     }
   }
-  return (
-    drivers.find((driver) => driver.fallback || driver.id === universalGamepadDriver.id) ??
-    universalGamepadDriver
-  );
+  return fallbackDriver(drivers);
 }
 
 function inputHintFor(
@@ -143,10 +180,11 @@ export function detectControllerCapabilities(
     }
     return result;
   } catch {
-    const tier = tierForCapabilities(universalGamepadDriver.capabilities);
+    const fallback = fallbackDriver(DRIVER_REGISTRY);
+    const tier = tierForCapabilities(fallback.capabilities);
     return {
-      driverId: universalGamepadDriver.id,
-      label: universalGamepadDriver.label,
+      driverId: fallback.id,
+      label: fallback.label,
       tier,
       tierLabel: TIER_LABELS[tier],
       readOnlyProbes: false,
@@ -156,9 +194,14 @@ export function detectControllerCapabilities(
 }
 
 /** True when a HID device matches a registered vendor driver or is a generic gamepad. */
-export function isKnownOrGenericHidDevice(input: DetectionInput): boolean {
+export function isKnownOrGenericHidDevice(
+  input: DetectionInput,
+  customManifests: readonly DeviceManifest[] = [],
+): boolean {
   try {
-    const driver = resolveDriver(input, DRIVER_REGISTRY);
+    const drivers =
+      customManifests.length > 0 ? getRegisteredDrivers(customManifests) : DRIVER_REGISTRY;
+    const driver = resolveDriver(input, drivers);
     if (!driver.fallback) {
       return true;
     }

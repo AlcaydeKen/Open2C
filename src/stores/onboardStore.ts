@@ -66,6 +66,12 @@ export interface OnboardConfirmState {
   typed: string;
 }
 
+export interface DeviceBackupReadiness {
+  downloaded: boolean;
+  reverified: boolean;
+  matchesBaseline: boolean;
+}
+
 export const CONFIRM_WORD = 'WRITE';
 
 const EMPTY_CONFIRM: OnboardConfirmState = {
@@ -132,6 +138,7 @@ export interface OnboardState {
   pendingAction: 'write' | 'restore' | null;
   outcome: WriteOutcome | null;
   operations: OnboardOperationRecord[];
+  deviceBackups: Record<string, DeviceBackupReadiness>;
   syncConnection: () => Promise<void>;
   endSession: () => Promise<void>;
   createBackup: () => Promise<void>;
@@ -173,6 +180,7 @@ export function createInitialOnboardState(): Pick<
   | 'pendingAction'
   | 'outcome'
   | 'operations'
+  | 'deviceBackups'
 > {
   return {
     initialized: false,
@@ -199,6 +207,7 @@ export function createInitialOnboardState(): Pick<
     pendingAction: null,
     outcome: null,
     operations: [],
+    deviceBackups: {},
   };
 }
 
@@ -210,6 +219,57 @@ let descriptorSha = '';
 let cancelRequested = false;
 /** Guards stale async session work across disconnects and React StrictMode remounts. */
 let sessionEpoch = 0;
+
+interface StoredDeviceBackup extends DeviceBackupReadiness {
+  backup: OnboardBackup | null;
+  filename: string | null;
+  sections: Record<string, Uint8Array> | null;
+}
+
+/** Per-device backup progress so switching controllers keeps each readiness pipeline. */
+const perDeviceBackups = new Map<string, StoredDeviceBackup>();
+
+function backupSummaryMap(): Record<string, DeviceBackupReadiness> {
+  const summary: Record<string, DeviceBackupReadiness> = {};
+  for (const [key, entry] of perDeviceBackups) {
+    summary[key] = {
+      downloaded: entry.downloaded,
+      reverified: entry.reverified,
+      matchesBaseline: entry.matchesBaseline,
+    };
+  }
+  return summary;
+}
+
+function updateDeviceBackup(key: string | null, snapshot: Partial<StoredDeviceBackup>): void {
+  if (!key) {
+    return;
+  }
+  const current: StoredDeviceBackup = perDeviceBackups.get(key) ?? {
+    downloaded: false,
+    reverified: false,
+    matchesBaseline: false,
+    backup: null,
+    filename: null,
+    sections: null,
+  };
+  perDeviceBackups.set(key, { ...current, ...snapshot });
+  useOnboardStore.setState({ deviceBackups: backupSummaryMap() });
+}
+
+function pruneDeviceBackups(activeKeys: readonly string[]): void {
+  const keep = new Set(activeKeys);
+  let changed = false;
+  for (const key of [...perDeviceBackups.keys()]) {
+    if (!keep.has(key)) {
+      perDeviceBackups.delete(key);
+      changed = true;
+    }
+  }
+  if (changed) {
+    useOnboardStore.setState({ deviceBackups: backupSummaryMap() });
+  }
+}
 
 function resetModuleSession() {
   transport = null;
@@ -249,6 +309,7 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
     const connection = useConnectionStore.getState();
     const deviceInfo = connection.device;
     const device = getActiveHidDevice();
+    pruneDeviceBackups(connection.connectedDevices.map((item) => item.key));
     if (connection.status !== 'connected' || !device || !deviceInfo) {
       if (transport) {
         await get().endSession();
@@ -289,6 +350,11 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
     resetModuleSession();
     sessionDevice = device;
     cancelRequested = false;
+    const activeKey = connection.activeDeviceKey;
+    const storedBackup = activeKey ? perDeviceBackups.get(activeKey) : undefined;
+    if (storedBackup?.sections) {
+      verifiedBackupSections = storedBackup.sections;
+    }
 
     const productId = deviceInfo.productId;
     const usagePages = deviceInfo.usagePages;
@@ -315,11 +381,17 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
 
     const baseState = {
       ...createInitialOnboardState(),
+      deviceBackups: backupSummaryMap(),
       initialized: true,
       driverId: deviceInfo.driverId ?? null,
       controllerName:
         deviceInfo.driverLabel ?? deviceInfo.productName ?? 'Controller',
       firmwareLabel: connection.probes?.identify.firmwareLabel ?? 'Protocol reference',
+      backup: storedBackup?.backup ?? null,
+      backupFilename: storedBackup?.filename ?? null,
+      backupDownloaded: storedBackup?.downloaded ?? false,
+      backupReverified: storedBackup?.reverified ?? false,
+      backupMatchesBaseline: storedBackup?.matchesBaseline ?? false,
       writeReady,
       writeReason: writeReady
         ? null
@@ -409,7 +481,10 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
         // The device may already be gone.
       }
     }
-    set(createInitialOnboardState());
+    set({
+      ...createInitialOnboardState(),
+      deviceBackups: backupSummaryMap(),
+    });
   };
 
   const rebuildProposedFromSlots = (drafts: OnboardSlotDraft[]) => {
@@ -439,6 +514,7 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
       set({ error: state.writeReason ?? 'Onboard writes are not enabled for this controller.' });
       return;
     }
+    const deviceKey = useConnectionStore.getState().activeDeviceKey;
     try {
       const record = await readCurrentRecord(activeTransport);
       const backup = await createUltimate2Backup({
@@ -449,7 +525,16 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
       const filename = backupFilename('8bitdo-u2-wireless', state.firmwareLabel ?? 'unknown');
       downloadTextFile(filename, serializeOnboardBackup(backup), 'application/json');
       verifiedBackupSections = null;
+      updateDeviceBackup(deviceKey, {
+        downloaded: true,
+        reverified: false,
+        matchesBaseline: false,
+        backup,
+        filename,
+        sections: null,
+      });
       set({
+        deviceBackups: backupSummaryMap(),
         backup,
         backupFilename: filename,
         backupDownloaded: true,
@@ -473,24 +558,34 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
 
   const reverifyBackupText = async (text: string) => {
     const state = get();
+    const deviceKey = useConnectionStore.getState().activeDeviceKey;
+    const failReverify = (error: string) => {
+      updateDeviceBackup(deviceKey, {
+        reverified: false,
+        matchesBaseline: false,
+        sections: null,
+      });
+      set({
+        deviceBackups: backupSummaryMap(),
+        backupReverified: false,
+        backupMatchesBaseline: false,
+        error,
+      });
+    };
     if (!state.backup) {
       set({ error: 'Download a full backup first, then re-select that file.' });
       return false;
     }
     const parsed = await parseOnboardBackupText(text);
     if (!parsed.ok) {
-      set({ backupReverified: false, backupMatchesBaseline: false, error: parsed.reason });
+      failReverify(parsed.reason);
       return false;
     }
     if (
       parsed.backup.sha256 !== state.backup.sha256 ||
       parsed.backup.driverId !== state.backup.driverId
     ) {
-      set({
-        backupReverified: false,
-        backupMatchesBaseline: false,
-        error: 'The selected file does not match the backup captured in this session.',
-      });
+      failReverify('The selected file does not match the backup captured in this session.');
       return false;
     }
     const activeTransport = transport;
@@ -502,15 +597,17 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
       const current = await readCurrentRecord(activeTransport);
       const match = compareBackupToCurrent(parsed.sections, { config: current });
       if (!match.matches) {
-        set({
-          backupReverified: false,
-          backupMatchesBaseline: false,
-          error: match.reason ?? 'The current controller record differs from the backup.',
-        });
+        failReverify(match.reason ?? 'The current controller record differs from the backup.');
         return false;
       }
       verifiedBackupSections = parsed.sections;
+      updateDeviceBackup(deviceKey, {
+        reverified: true,
+        matchesBaseline: true,
+        sections: parsed.sections,
+      });
       set({
+        deviceBackups: backupSummaryMap(),
         backupReverified: true,
         backupMatchesBaseline: true,
         error: null,
@@ -518,11 +615,9 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
       });
       return true;
     } catch (error) {
-      set({
-        backupReverified: false,
-        backupMatchesBaseline: false,
-        error: error instanceof Error ? error.message : 'Could not verify the backup against the controller.',
-      });
+      failReverify(
+        error instanceof Error ? error.message : 'Could not verify the backup against the controller.',
+      );
       return false;
     }
   };
@@ -654,7 +749,18 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
     if (outcome.status === 'verified') {
       const slots = parseUltimate2Config(proposed);
       const nextBackupMatches = action === 'restore';
+      const nextDownloaded = action === 'restore' ? state.backupDownloaded : false;
+      const nextReverified = action === 'restore' ? state.backupReverified : false;
+      updateDeviceBackup(useConnectionStore.getState().activeDeviceKey, {
+        downloaded: nextDownloaded,
+        reverified: nextReverified,
+        matchesBaseline: nextBackupMatches,
+        backup: state.backup,
+        filename: state.backupFilename,
+        sections: action === 'restore' ? verifiedBackupSections : null,
+      });
       set({
+        deviceBackups: backupSummaryMap(),
         baseline: Uint8Array.from(proposed),
         proposed: Uint8Array.from(proposed),
         slots: slots ? slotDraftsFrom(slots) : state.slots,
@@ -662,8 +768,8 @@ export const useOnboardStore = create<OnboardState>((set, get) => {
         phase: 'verified',
         outcome,
         pendingAction: null,
-        backupDownloaded: action === 'restore' ? state.backupDownloaded : false,
-        backupReverified: action === 'restore' ? state.backupReverified : false,
+        backupDownloaded: nextDownloaded,
+        backupReverified: nextReverified,
         backupMatchesBaseline: nextBackupMatches,
         status:
           action === 'restore'

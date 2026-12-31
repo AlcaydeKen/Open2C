@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import * as Tabs from '@radix-ui/react-tabs';
 import { PlugZap, Search, ShieldCheck } from 'lucide-react';
-import { CONTROLLER_CATALOG, type ControllerCatalogEntry } from '../../device/drivers/catalog';
+import { getCatalogEntries, type ControllerCatalogEntry } from '../../device/drivers/catalog';
 import type { CapabilityTier } from '../../device/drivers/types';
 import { TIER_LABELS } from '../../device/drivers/types';
 import { cx } from '../../lib/utils';
 import { useConnectionStore } from '../../stores/connectionStore';
+import { useManifestsStore } from '../../stores/manifestsStore';
+import { ManifestPanel } from '../onboard/ManifestPanel';
 
 const primaryButtonClass =
   'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-brand-strong px-4 py-2 text-sm font-semibold text-accent-contrast shadow-button transition duration-150 ease-out hover:bg-brand-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-elevated disabled:text-muted disabled:shadow-none disabled:active:scale-100';
@@ -53,14 +55,16 @@ function DetailList({ title, items }: { title: string; items: readonly string[] 
 export function ControllerExplorer() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | CapabilityTier>('all');
-  const [selectedId, setSelectedId] = useState<string>(CONTROLLER_CATALOG[0]?.driverId ?? '');
   const connectedDriverId = useConnectionStore((state) => state.device?.driverId ?? null);
   const status = useConnectionStore((state) => state.status);
   const requestAndConnect = useConnectionStore((state) => state.requestAndConnect);
+  const customManifests = useManifestsStore((state) => state.custom);
+  const catalog = useMemo(() => getCatalogEntries(customManifests), [customManifests]);
+  const [selectedId, setSelectedId] = useState<string>(catalog[0]?.driverId ?? '');
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return CONTROLLER_CATALOG.filter((entry) => {
+    return catalog.filter((entry) => {
       if (filter !== 'all' && entry.tier !== filter) {
         return false;
       }
@@ -79,13 +83,13 @@ export function ControllerExplorer() {
         .toLowerCase();
       return haystack.includes(needle);
     });
-  }, [filter, query]);
+  }, [catalog, filter, query]);
 
   const selected =
     filtered.find((entry) => entry.driverId === selectedId) ??
     filtered[0] ??
-    CONTROLLER_CATALOG.find((entry) => entry.driverId === selectedId) ??
-    CONTROLLER_CATALOG[0];
+    catalog.find((entry) => entry.driverId === selectedId) ??
+    catalog[0];
 
   return (
     <div className="space-y-4">
@@ -179,6 +183,11 @@ export function ControllerExplorer() {
                           {connected ? (
                             <span className="rounded-full border border-ok/30 bg-ok/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-ok uppercase">
                               Connected
+                            </span>
+                          ) : null}
+                          {entry.origin === 'custom' ? (
+                            <span className="rounded-full border border-warn/30 bg-warn/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-warn uppercase">
+                              Custom (unverified)
                             </span>
                           ) : null}
                           <span
@@ -290,6 +299,10 @@ export function ControllerExplorer() {
             </Tabs.Root>
           </section>
         ) : null}
+      </div>
+
+      <div className="mt-4">
+        <ManifestPanel />
       </div>
     </div>
   );

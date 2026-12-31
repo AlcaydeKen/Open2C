@@ -1,0 +1,60 @@
+{
+  "format": "open2c-device-manifest",
+  "version": 1,
+  "id": "8bitdo-u2-wireless",
+  "name": "8BitDo Ultimate 2 Wireless",
+  "evidence": "protocol-reference",
+  "origin": "builtin",
+  "match": {
+    "vendorId": 11720,
+    "productIds": [24594, 12555, 24595],
+    "filterUsagePages": [65402, 65440]
+  },
+  "capabilities": {
+    "readVerified": false,
+    "writeVerified": false,
+    "readOnlyProbes": false,
+    "telemetry": false
+  },
+  "writeReason": "Onboard writes are disabled until hardware verification gates G1 and G2 pass for this firmware and descriptor.",
+  "onboard": {
+    "recordLength": 1592,
+    "slotCount": 3,
+    "maxChunkBytes": 45,
+    "slots": [
+      {
+        "nameOffset": 16,
+        "nameLength": 32,
+        "nameEncoding": "utf16be",
+        "fields": [{ "kind": "trigger-range", "offset": 176, "length": 4 }]
+      },
+      {
+        "nameOffset": 48,
+        "nameLength": 32,
+        "nameEncoding": "utf16be",
+        "fields": [{ "kind": "trigger-range", "offset": 184, "length": 4 }]
+      },
+      {
+        "nameOffset": 80,
+        "nameLength": 32,
+        "nameEncoding": "utf16be",
+        "fields": [{ "kind": "trigger-range", "offset": 192, "length": 4 }]
+      }
+    ]
+  },
+  "display": {
+    "connectionModes": ["Wired USB (310B)", "2.4 GHz dongle (6013)", "DInput identity (6012)"],
+    "protocolSummary": "Config channel: usage page 0xFF7A on 310B or 0xFFA0 on 6013, output 0x81 / input 0x02, 64-byte packets, 1592-byte config record with 3 slots. 6012 has no proven config transport.",
+    "telemetry": ["3 profile slots", "Profile names (UTF-16BE)", "Trigger ranges at 176 + 8s"],
+    "preview": [],
+    "onboardWrites": ["Profile name", "Trigger ranges", "Compiled macros (allowlisted button steps)"],
+    "limitations": [
+      "Writes stay disabled until G1 hardware capture and G2 write verification pass.",
+      "2DC8:6012 falls back to the Gamepad API when no config endpoint is verified."
+    ],
+    "safety": [
+      "Every write requires a full backup, SHA-256 re-verification, byte diff, confirmation, and read-back.",
+      "Protected bytes are rejected. No arbitrary hex editing."
+    ]
+  }
+}
