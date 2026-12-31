@@ -1,0 +1,173 @@
+/** Pure types and helpers for the plug-in controller driver registry. No React or DOM APIs. */
+
+export type CapabilityTier = 'onboard-read-write' | 'vendor-read-only' | 'universal-gamepad';
+
+export const TIER_LABELS: Record<CapabilityTier, string> = {
+  'onboard-read-write': 'Onboard Read/Write',
+  'vendor-read-only': 'Vendor Read-Only Telemetry',
+  'universal-gamepad': 'Universal Gamepad Fallback',
+};
+
+export interface HidCollectionLike {
+  usagePage?: number;
+  usage?: number;
+  children?: readonly HidCollectionLike[];
+}
+
+export interface HidIdentity {
+  vendorId?: number;
+  productId?: number;
+  productName?: string;
+  usagePages?: readonly number[];
+  collections?: readonly HidCollectionLike[] | null;
+  reportMap?: ArrayBuffer | ArrayBufferView | null;
+}
+
+export interface GamepadIdentity {
+  id?: string;
+  mapping?: string;
+  buttonsLength?: number;
+  axesLength?: number;
+  connected?: boolean;
+  timestamp?: number;
+}
+
+export interface DetectionInput {
+  hid?: HidIdentity | null;
+  gamepad?: GamepadIdentity | null;
+}
+
+export interface DriverCapabilities {
+  /** A read channel is proven for this controller and firmware. */
+  readVerified: boolean;
+  /** A host write channel is proven. v1.2 ships no driver with a verified write channel. */
+  writeVerified: boolean;
+  /** The driver has approved read-only probes. Only 8bitdo-u2c sets this in v1.2. */
+  readOnlyProbes: boolean;
+  /** The driver can read vendor telemetry beyond live input. */
+  telemetry: boolean;
+}
+
+export interface DriverDefinition {
+  id: string;
+  label: string;
+  /** True for the generic Gamepad API fallback driver. There is at most one. */
+  fallback?: boolean;
+  match(input: DetectionInput): boolean;
+  capabilities: DriverCapabilities;
+  /** Optional input-mapping note, e.g. for best-effort non-standard mappings. */
+  inputHint?: string;
+}
+
+export interface ControllerCapabilities {
+  driverId: string;
+  label: string;
+  tier: CapabilityTier;
+  tierLabel: string;
+  readOnlyProbes: boolean;
+  onboardingReady: boolean;
+  /** Optional input mapping note ("generic mapping" for non-standard gamepads). */
+  inputHint?: string;
+}
+
+/** Resolves the capability tier from verified driver capabilities. */
+export function tierForCapabilities(capabilities: DriverCapabilities): CapabilityTier {
+  if (capabilities.readVerified && capabilities.writeVerified) {
+    return 'onboard-read-write';
+  }
+  if (capabilities.readVerified || capabilities.readOnlyProbes || capabilities.telemetry) {
+    return 'vendor-read-only';
+  }
+  return 'universal-gamepad';
+}
+
+/** Collects usage pages from explicit pages and nested HID collections. */
+export function collectHidUsagePages(identity: HidIdentity | null | undefined): number[] {
+  if (!identity) {
+    return [];
+  }
+  const pages = new Set<number>();
+  for (const page of identity.usagePages ?? []) {
+    if (Number.isFinite(page)) {
+      pages.add(page);
+    }
+  }
+  const visit = (collection: HidCollectionLike | null | undefined) => {
+    if (!collection || typeof collection !== 'object') {
+      return;
+    }
+    if (Number.isFinite(collection.usagePage)) {
+      pages.add(collection.usagePage as number);
+    }
+    for (const child of collection.children ?? []) {
+      visit(child);
+    }
+  };
+  for (const collection of identity.collections ?? []) {
+    visit(collection);
+  }
+  return [...pages].sort((left, right) => left - right);
+}
+
+function reportMapBytes(reportMap: HidIdentity['reportMap']): Uint8Array | null {
+  if (!reportMap) {
+    return null;
+  }
+  if (reportMap instanceof ArrayBuffer) {
+    return new Uint8Array(reportMap);
+  }
+  if (ArrayBuffer.isView(reportMap)) {
+    return new Uint8Array(reportMap.buffer, reportMap.byteOffset, reportMap.byteLength);
+  }
+  return null;
+}
+
+/** Scans a HID report descriptor for a Usage Page item (0x06, page low, page high). */
+export function reportMapHasUsagePage(
+  reportMap: HidIdentity['reportMap'],
+  usagePage: number,
+): boolean {
+  const bytes = reportMapBytes(reportMap);
+  if (!bytes) {
+    return false;
+  }
+  const low = usagePage & 0xff;
+  const high = (usagePage >> 8) & 0xff;
+  for (let index = 0; index + 2 < bytes.length; index += 1) {
+    if (bytes[index] === 0x06 && bytes[index + 1] === low && bytes[index + 2] === high) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** True when the descriptor collections or report map include the usage page. */
+export function hasHidUsagePage(identity: HidIdentity | null | undefined, usagePage: number) {
+  if (!identity) {
+    return false;
+  }
+  if (collectHidUsagePages(identity).includes(usagePage)) {
+    return true;
+  }
+  const hasCollections = (identity.collections?.length ?? 0) > 0;
+  if (!hasCollections && reportMapHasUsagePage(identity.reportMap, usagePage)) {
+    return true;
+  }
+  return false;
+}
+
+/** True when a top-level HID collection is a generic gamepad or joystick. */
+export function isGenericGamepadHid(identity: HidIdentity | null | undefined): boolean {
+  if (!identity) {
+    return false;
+  }
+  for (const collection of identity.collections ?? []) {
+    if (
+      collection?.usagePage === 0x01 &&
+      (collection.usage === 0x04 || collection.usage === 0x05)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}

@@ -1,4 +1,4 @@
-import { EIGHTBITDO_VENDOR_ID, VENDOR_USAGE_PAGE } from '../protocol/reports';
+import { getWebHidRequestFilters } from '../drivers/registry';
 
 export type HidAccessErrorKind = 'unsupported' | 'denied' | 'failed';
 
@@ -43,7 +43,7 @@ export async function requestSupportedDevices(): Promise<HIDDevice[]> {
   }
   try {
     return await navigator.hid.requestDevice({
-      filters: [{ vendorId: EIGHTBITDO_VENDOR_ID, usagePage: VENDOR_USAGE_PAGE }],
+      filters: getWebHidRequestFilters(),
     });
   } catch (error) {
     throw classifyHidError(error);
@@ -70,15 +70,4 @@ export function readUsagePages(collections: readonly HIDCollectionInfo[]): numbe
     visit(collection);
   }
   return [...pages].sort((a, b) => a - b);
-}
-
-/** True when a device is an 8BitDo device with the vendor usage page. */
-export function isSupportedController(device: {
-  vendorId: number;
-  collections?: readonly HIDCollectionInfo[];
-}): boolean {
-  if (device.vendorId !== EIGHTBITDO_VENDOR_ID) {
-    return false;
-  }
-  return readUsagePages(device.collections ?? []).includes(VENDOR_USAGE_PAGE);
 }

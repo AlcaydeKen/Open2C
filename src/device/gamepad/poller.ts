@@ -4,6 +4,15 @@ import {
   type ButtonId,
   type InputSnapshot,
 } from '../../domain/input';
+import { readGamepadIdentity } from '../drivers/registry';
+import type { GamepadIdentity } from '../drivers/types';
+
+let latestGamepadIdentity: GamepadIdentity | null = null;
+
+/** Metadata of the last sampled gamepad, for driver detection UI. No device access. */
+export function getLatestGamepadIdentity(): GamepadIdentity | null {
+  return latestGamepadIdentity;
+}
 
 export function isGamepadApiSupported(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
@@ -96,6 +105,7 @@ export function sampleGamepad(): InputSnapshot {
     return createEmptySnapshot();
   }
   const pad = pickGamepad(navigator.getGamepads());
+  latestGamepadIdentity = readGamepadIdentity(pad);
   return pad ? mapGamepad(pad, nowMs()) : createEmptySnapshot();
 }
 

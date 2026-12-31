@@ -47,12 +47,12 @@ const HARDWARE_CARDS = [
   {
     name: 'Generic XInput / Gamepad',
     code: 'Gamepad API · standard mapping',
-    badge: 'Read-only telemetry',
+    badge: 'Universal fallback',
     active: false,
     icon: Usb,
     description:
-      'Input tester, stick circularity, polling analyzer, and trigger curve preview work with any standard gamepad.',
-    points: ['No WebHID probes', 'Live input and diagnostics', 'Curves stay app-only'],
+      'Any Gamepad API controller works for live input, analyzers, macros, and health checks. WebHID vendor probes stay limited to registered drivers.',
+    points: ['No WebHID probes', 'Live input, macros, and health', 'Curves stay app-only'],
   },
   {
     name: 'Modular protocol slots',
@@ -117,7 +117,7 @@ const FEATURE_CARDS = [
     icon: Database,
     span: 'md:col-span-4',
     description:
-      'Save curves and remap previews in local IndexedDB. Import and export JSON files by hand. Profiles never go to a server or to the controller.',
+      'Save curves, remap previews, and app-only macro timelines in local IndexedDB. Import and export profile JSON by hand. Profiles never go to a server or to the controller.',
     detail: (
       <div className="mt-5 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-muted">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/70 px-2.5 py-1">

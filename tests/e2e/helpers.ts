@@ -8,6 +8,8 @@ export interface MockHidOptions {
   knownDevice?: boolean;
   /** Probe reply mode. no-reply drops both replies; c1-timeout drops only c1. */
   probeMode?: 'ok' | 'no-reply' | 'c1-timeout';
+  /** Device profile. Default is the 8BitDo Ultimate 2C; generic is a gamepad HID device. */
+  profile?: 'u2c' | 'generic';
 }
 
 export interface MockHidHandle {
@@ -33,16 +35,27 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
       disconnect: new Set(),
     };
 
+    const generic = opts.profile === 'generic';
     const collections = [
-      {
-        usagePage: 0xff7a,
-        usage: 0x01,
-        type: 'application',
-        children: [],
-        inputReports: [],
-        outputReports: [],
-        featureReports: [],
-      },
+      generic
+        ? {
+            usagePage: 0x01,
+            usage: 0x05,
+            type: 'application',
+            children: [],
+            inputReports: [],
+            outputReports: [],
+            featureReports: [],
+          }
+        : {
+            usagePage: 0xff7a,
+            usage: 0x01,
+            type: 'application',
+            children: [],
+            inputReports: [],
+            outputReports: [],
+            featureReports: [],
+          },
     ];
 
     const identifyReply = [0x22, 0x6d, 0x00, 0x00, 0x00, 0x1b, 0x30, 0x01];
@@ -52,9 +65,9 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
     ];
 
     const device = {
-      vendorId: 0x2dc8,
-      productId: 0x310a,
-      productName: '8BitDo Ultimate 2C',
+      vendorId: generic ? 0x1234 : 0x2dc8,
+      productId: generic ? 0x5678 : 0x310a,
+      productName: generic ? 'Generic USB Gamepad' : '8BitDo Ultimate 2C',
       opened: false,
       collections,
       sentReports: [] as Array<{ reportId: number; bytes: number[] }>,
@@ -151,8 +164,18 @@ export interface MockGamepadHandle {
   reset: () => void;
 }
 
-export async function installMockGamepad(page: Page): Promise<void> {
-  await page.addInitScript(() => {
+export interface MockGamepadOptions {
+  /** Gamepad.id string reported by the mock. */
+  id?: string;
+  /** Gamepad.mapping value. Use an empty string for a non-standard mapping. */
+  mapping?: string;
+}
+
+export async function installMockGamepad(
+  page: Page,
+  options: MockGamepadOptions = {},
+): Promise<void> {
+  await page.addInitScript((opts: MockGamepadOptions) => {
     let state: MockGamepadState = { connected: false, buttons: [], axes: [0, 0, 0, 0] };
     let timestamp = 0;
 
@@ -172,10 +195,10 @@ export async function installMockGamepad(page: Page): Promise<void> {
       }
       return [
         {
-          id: 'Mock 8BitDo Ultimate 2C (STANDARD GAMEPAD)',
+          id: opts.id ?? 'Mock 8BitDo Ultimate 2C (STANDARD GAMEPAD)',
           index: 0,
           connected: true,
-          mapping: 'standard',
+          mapping: opts.mapping ?? 'standard',
           timestamp,
           axes: state.axes.slice(),
           buttons: Array.from({ length: 17 }, (_, index) => {
@@ -219,7 +242,7 @@ export async function installMockGamepad(page: Page): Promise<void> {
         timestamp = 0;
       },
     };
-  });
+  }, options);
 }
 
 export async function setMockGamepad(

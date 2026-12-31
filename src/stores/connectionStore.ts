@@ -1,8 +1,13 @@
 import { create } from 'zustand';
 import {
+  detectControllerCapabilities,
+  getDriverById,
+  isKnownOrGenericHidDevice,
+} from '../device/drivers/registry';
+import type { CapabilityTier, HidIdentity } from '../device/drivers/types';
+import {
   classifyHidError,
   getKnownDevices,
-  isSupportedController,
   isWebHidSupported,
   readUsagePages,
   requestSupportedDevices,
@@ -25,6 +30,11 @@ export interface DeviceInfo {
   productId: number;
   productName: string;
   usagePages: number[];
+  driverId?: string;
+  capabilityTier?: CapabilityTier;
+  driverLabel?: string;
+  capabilityLabel?: string;
+  inputHint?: string;
 }
 
 export interface ConnectionState {
@@ -46,12 +56,36 @@ let activeDevice: HIDDevice | null = null;
 /** Guards against stale probe results after a disconnect or a new connect. */
 let sessionToken = 0;
 
+/** Pure mapping from a WebHID device to detection evidence. No device access. */
+export function hidIdentityFromDevice(
+  device: Pick<HIDDevice, 'vendorId' | 'productId' | 'productName' | 'collections'> & {
+    reportMap?: ArrayBuffer | ArrayBufferView | null;
+  },
+): HidIdentity {
+  return {
+    vendorId: device.vendorId,
+    productId: device.productId,
+    productName: device.productName || 'HID device',
+    collections: device.collections ?? [],
+    reportMap: device.reportMap ?? null,
+  };
+}
+
 export function readDeviceInfo(device: HIDDevice): DeviceInfo {
+  const identity = hidIdentityFromDevice(
+    device as HIDDevice & { reportMap?: ArrayBuffer | ArrayBufferView | null },
+  );
+  const capabilities = detectControllerCapabilities({ hid: identity });
   return {
     vendorId: device.vendorId,
     productId: device.productId,
     productName: device.productName || 'HID device',
     usagePages: readUsagePages(device.collections ?? []),
+    driverId: capabilities.driverId,
+    capabilityTier: capabilities.tier,
+    driverLabel: capabilities.label,
+    capabilityLabel: capabilities.tierLabel,
+    ...(capabilities.inputHint ? { inputHint: capabilities.inputHint } : {}),
   };
 }
 
@@ -74,11 +108,29 @@ async function closeActiveDevice(): Promise<void> {
   }
 }
 
+function isAcceptedHidDevice(device: HIDDevice): boolean {
+  return isKnownOrGenericHidDevice({
+    hid: hidIdentityFromDevice(
+      device as HIDDevice & { reportMap?: ArrayBuffer | ArrayBufferView | null },
+    ),
+  });
+}
+
 export const useConnectionStore = create<ConnectionState>((set, get) => {
   const connectTo = async (device: HIDDevice): Promise<void> => {
     activeDevice = device;
     const token = ++sessionToken;
-    set({ device: readDeviceInfo(device), status: 'connecting', probes: null, error: null });
+    const info = readDeviceInfo(device);
+    set({ device: info, status: 'connecting', probes: null, error: null });
+
+    // Only drivers that declare approved read-only probes open the device.
+    const driver = info.driverId ? getDriverById(info.driverId) : null;
+    if (!driver?.capabilities.readOnlyProbes) {
+      if (token === sessionToken) {
+        set({ status: 'connected', probes: null });
+      }
+      return;
+    }
 
     try {
       const probes = await runReadOnlyProbes(device as unknown as ProbeDevice, {
@@ -116,7 +168,7 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
       if (current !== 'idle' && current !== 'unsupported') {
         return;
       }
-      const known = devices.find(isSupportedController);
+      const known = devices.find(isAcceptedHidDevice);
       if (known) {
         activeDevice = known;
         set({ device: readDeviceInfo(known), status: 'disconnected', error: null });
@@ -136,7 +188,7 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
           });
           return;
         }
-        const chosen = devices.find(isSupportedController) ?? devices[0];
+        const chosen = devices.find(isAcceptedHidDevice) ?? devices[0];
         await connectTo(chosen);
       } catch (error) {
         const hidError = classifyHidError(error);
@@ -184,7 +236,7 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
     },
 
     handleConnectEvent: (device) => {
-      if (!isSupportedController(device)) {
+      if (!isAcceptedHidDevice(device)) {
         return;
       }
       if (activeDevice && activeDevice !== device) {

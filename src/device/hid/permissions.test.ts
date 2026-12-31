@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getWebHidRequestFilters } from '../drivers/registry';
 import { MockHidAdapter, MockHidDevice } from '../../test/mockHid';
 import { V109_PRODUCT_ID, V109_USAGE_PAGE, V109_VENDOR_ID } from '../../test/fixtures/v109';
 import { EIGHTBITDO_VENDOR_ID } from '../protocol/reports';
 import {
   classifyHidError,
   getKnownDevices,
-  isSupportedController,
   readUsagePages,
   requestSupportedDevices,
 } from './permissions';
@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe('WebHID permissions', () => {
-  it('requests only 8BitDo devices on the vendor usage page', async () => {
+  it('requests registered driver and generic gamepad filters', async () => {
     const device = new MockHidDevice({ productId: V109_PRODUCT_ID, vendorId: V109_VENDOR_ID });
     const adapter = new MockHidAdapter([device]);
     vi.stubGlobal('navigator', { hid: adapter });
@@ -25,7 +25,10 @@ describe('WebHID permissions', () => {
     expect(adapter.requestCalls).toBe(1);
     expect(adapter.lastFilters).toEqual([
       { vendorId: EIGHTBITDO_VENDOR_ID, usagePage: V109_USAGE_PAGE },
+      { usagePage: 0x01, usage: 0x04 },
+      { usagePage: 0x01, usage: 0x05 },
     ]);
+    expect(adapter.lastFilters).toEqual(getWebHidRequestFilters());
     expect(result).toEqual([device]);
   });
 
@@ -60,14 +63,31 @@ describe('WebHID permissions', () => {
     expect(classifyHidError({ name: 'NotSupportedError' }).kind).toBe('unsupported');
   });
 
-  it('reads usage pages and matches supported controllers', () => {
+  it('reads usage pages including nested collections', () => {
     const device = new MockHidDevice();
     expect(readUsagePages(device.collections)).toEqual([V109_USAGE_PAGE]);
-    expect(isSupportedController(device)).toBe(true);
 
-    expect(isSupportedController(new MockHidDevice({ vendorId: 0x1234 }))).toBe(false);
-    expect(
-      isSupportedController(new MockHidDevice({ collections: [] })),
-    ).toBe(false);
+    const nested = [
+      {
+        usagePage: 0xff7a,
+        usage: 0x01,
+        type: 'application',
+        children: [
+          {
+            usagePage: 0x0001,
+            usage: 0x04,
+            type: 'application',
+            children: [],
+            inputReports: [],
+            outputReports: [],
+            featureReports: [],
+          },
+        ],
+        inputReports: [],
+        outputReports: [],
+        featureReports: [],
+      },
+    ];
+    expect(readUsagePages(nested)).toEqual([0x0001, 0xff7a]);
   });
 });

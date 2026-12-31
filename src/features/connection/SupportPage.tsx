@@ -81,8 +81,14 @@ export function SupportPage() {
               <p className="text-sm text-muted">
                 WebHID device inspection works in desktop Chromium browsers (Chrome, Edge, Brave,
                 Opera) on HTTPS or localhost. Firefox, Safari, and mobile browsers have no WebHID
-                support. The input tester, diagnostics, and trigger curves use the Gamepad API in
-                other modern browsers where it is available.
+                support. The input tester, diagnostics, macros, and trigger curves use the Gamepad
+                API in other modern browsers where it is available.
+              </p>
+              <p className="text-sm text-muted">
+                Any Gamepad API controller works for live input, analyzers, macros, and health
+                checks. WebHID vendor probes are limited to registered drivers. Curves, remap,
+                calibration, and macros are app-only. Read-only in v1.2; onboard writes are planned
+                for v2.0.0.
               </p>
             </Tabs.Content>
             <Tabs.Content value="stock" className="space-y-3 pt-4">

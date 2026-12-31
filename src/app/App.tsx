@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowLeftRight,
   Crosshair,
+  Film,
   FolderOpen,
   LifeBuoy,
   type LucideIcon,
@@ -15,12 +16,15 @@ import { HardwareStage } from '../components/ui/HardwareStage';
 import { Open2CLogo } from '../components/ui/Open2CLogo';
 import { StockLimitNotice } from '../components/ui/StockLimitNotice';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
+import { getLatestGamepadIdentity } from '../device/gamepad/poller';
+import { detectControllerCapabilities } from '../device/drivers/registry';
 import { CalibrationPage } from '../features/calibration/CalibrationPage';
 import { ConnectionPage } from '../features/connection/ConnectionPage';
 import { SupportPage } from '../features/connection/SupportPage';
 import { DiagnosticsPage } from '../features/diagnostics/DiagnosticsPage';
 import { InputTesterPage } from '../features/input-tester/InputTesterPage';
 import { LandingPage } from '../features/landing/LandingPage';
+import { MacrosPage } from '../features/macros/MacrosPage';
 import { ProfilesPage } from '../features/profiles/ProfilesPage';
 import { RemapPage } from '../features/remap/RemapPage';
 import { ReportLogPage } from '../features/report-log/ReportLogPage';
@@ -41,6 +45,7 @@ const NAV_ICONS: Record<WorkspaceRouteId, LucideIcon> = {
   diagnostics: Activity,
   curves: Spline,
   profiles: FolderOpen,
+  macros: Film,
   remap: ArrowLeftRight,
   calibration: Crosshair,
   'report-log': ScrollText,
@@ -59,6 +64,8 @@ function renderPage(route: WorkspaceRouteId) {
       return <TriggerCurvesPage />;
     case 'profiles':
       return <ProfilesPage />;
+    case 'macros':
+      return <MacrosPage />;
     case 'remap':
       return <RemapPage />;
     case 'calibration':
@@ -72,7 +79,7 @@ function renderPage(route: WorkspaceRouteId) {
 
 const NAV_GROUPS: { label: string; ids: WorkspaceRouteId[] }[] = [
   { label: 'Device', ids: ['connection', 'tester', 'diagnostics'] },
-  { label: 'Studio', ids: ['curves', 'profiles', 'remap', 'calibration'] },
+  { label: 'Studio', ids: ['curves', 'profiles', 'macros', 'remap', 'calibration'] },
   { label: 'System', ids: ['report-log', 'support'] },
 ];
 
@@ -81,8 +88,64 @@ const NAV_SECTIONS = NAV_GROUPS.map((group) => ({
   routes: group.ids.map((id) => ROUTES.find((route) => route.id === id)!),
 }));
 
+function gamepadDisplayName(id: string): string {
+  const trimmed = id.trim();
+  if (!trimmed) {
+    return 'Universal Gamepad';
+  }
+  const head = trimmed.split(' (')[0]?.trim();
+  return head || trimmed;
+}
+
+function formatHex(value: number): string {
+  return value.toString(16).toUpperCase().padStart(4, '0');
+}
+
 function SidebarHardwareStage({ connected }: { connected: boolean }) {
   const snapshot = useInputStore((state) => state.snapshot);
+  const device = useConnectionStore((state) => state.device);
+
+  const gamepadIdentity = snapshot.connected ? getLatestGamepadIdentity() : null;
+  const gamepadCapabilities =
+    snapshot.connected && !device
+      ? detectControllerCapabilities({
+          gamepad: gamepadIdentity ?? { id: snapshot.id, connected: true },
+        })
+      : null;
+
+  const stageProps = device?.driverId
+    ? {
+        deviceName:
+          device.driverId === '8bitdo-u2c' ? '8BitDo Ultimate 2C' : device.productName,
+        driverId: device.driverId,
+        driverLabel: device.driverLabel,
+        capabilityTier: device.capabilityTier,
+        capabilityLabel: device.capabilityLabel,
+        inputHint: device.inputHint,
+        deviceCode:
+          device.driverId === '8bitdo-u2c'
+            ? undefined
+            : `VID:PID ${formatHex(device.vendorId)}:${formatHex(device.productId)}`,
+        interfaceLabel:
+          device.driverId === '8bitdo-u2c'
+            ? undefined
+            : device.usagePages.length > 0
+              ? `WebHID · ${device.usagePages.map((page) => `0x${formatHex(page)}`).join(', ')}`
+              : 'WebHID device',
+      }
+    : gamepadCapabilities
+      ? {
+          deviceName: gamepadDisplayName(snapshot.id),
+          driverId: gamepadCapabilities.driverId,
+          driverLabel: gamepadCapabilities.label,
+          capabilityTier: gamepadCapabilities.tier,
+          capabilityLabel: gamepadCapabilities.tierLabel,
+          inputHint: gamepadCapabilities.inputHint,
+          deviceCode: 'Gamepad API',
+          interfaceLabel: gamepadCapabilities.inputHint ? 'Generic mapping' : 'Standard mapping',
+        }
+      : {};
+
   return (
     <HardwareStage
       buttons={snapshot.connected ? snapshot.buttons : EMPTY_BUTTONS}
@@ -95,6 +158,7 @@ function SidebarHardwareStage({ connected }: { connected: boolean }) {
           : { left: 0, right: 0 }
       }
       connected={connected}
+      {...stageProps}
     />
   );
 }

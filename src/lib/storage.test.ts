@@ -1,15 +1,19 @@
 import 'fake-indexeddb/auto';
 import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { MacroProfile } from '../domain/macros';
 import type { Profile } from '../domain/schemas';
 import {
   createDefaultProfiles,
+  deleteMacro,
   deleteProfile,
   insertProfiles,
   isIndexedDbAvailable,
+  loadMacros,
   loadProfiles,
   PROFILE_DB_NAME,
   replaceProfiles,
+  saveMacro,
   saveProfile,
 } from './storage';
 
@@ -19,6 +23,21 @@ function makeProfile(overrides: Partial<Profile> = {}): Profile {
     id: '3f2f7a3e-5c4d-4c2b-9a1b-123456789abc',
     name: 'Test curve',
     curve: { kind: 'linear' },
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    ...overrides,
+  };
+}
+
+function makeMacro(overrides: Partial<MacroProfile> = {}): MacroProfile {
+  const timestamp = '2026-12-31T10:00:00.000Z';
+  return {
+    id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+    name: 'Test macro',
+    durationFrames: 120,
+    loopMode: 'once',
+    loopCount: 1,
+    steps: [{ kind: 'button', button: 'a', startFrame: 0, durationFrames: 30 }],
     createdAt: timestamp,
     updatedAt: timestamp,
     ...overrides,
@@ -35,9 +54,31 @@ async function deleteTestDatabase(): Promise<void> {
 }
 
 async function putRawProfile(value: unknown): Promise<void> {
-  const db = await openDB(PROFILE_DB_NAME, 1);
+  const db = await openDB(PROFILE_DB_NAME, 2);
   try {
     await db.put('profiles', value);
+  } finally {
+    db.close();
+  }
+}
+
+async function putRawMacro(value: unknown): Promise<void> {
+  const db = await openDB(PROFILE_DB_NAME, 2);
+  try {
+    await db.put('macros', value);
+  } finally {
+    db.close();
+  }
+}
+
+async function createVersionOneDatabase(profile: Profile): Promise<void> {
+  const db = await openDB(PROFILE_DB_NAME, 1, {
+    upgrade(database) {
+      database.createObjectStore('profiles', { keyPath: 'id' });
+    },
+  });
+  try {
+    await db.put('profiles', profile);
   } finally {
     db.close();
   }
@@ -182,5 +223,70 @@ describe('profile storage', () => {
     vi.stubGlobal('indexedDB', undefined);
     expect(isIndexedDbAvailable()).toBe(false);
     await expect(loadProfiles()).rejects.toThrow('IndexedDB is not available');
+  });
+});
+
+describe('macro storage and v2 migration', () => {
+  it('keeps v1 profiles data when upgrading to version 2 and adds the macros store', async () => {
+    const legacyProfile = makeProfile({
+      id: '11111111-1111-4111-8111-111111111111',
+      name: 'Legacy curve',
+    });
+    await createVersionOneDatabase(legacyProfile);
+
+    const loadedProfiles = await loadProfiles();
+    expect(loadedProfiles.skipped).toBe(0);
+    expect(loadedProfiles.profiles).toEqual([legacyProfile]);
+
+    const emptyMacros = await loadMacros();
+    expect(emptyMacros).toEqual({ macros: [], skipped: 0 });
+
+    const macro = makeMacro();
+    await saveMacro(macro);
+    const loadedMacros = await loadMacros();
+    expect(loadedMacros.macros).toEqual([macro]);
+
+    const profilesAfter = await loadProfiles();
+    expect(profilesAfter.profiles).toEqual([legacyProfile]);
+  });
+
+  it('saves, reads, and deletes macros', async () => {
+    const macro = makeMacro();
+    await expect(saveMacro(macro)).resolves.toEqual(macro);
+    expect((await loadMacros()).macros).toEqual([macro]);
+
+    const updated = { ...macro, name: 'Updated macro', updatedAt: '2026-12-31T11:00:00.000Z' };
+    await saveMacro(updated);
+    expect((await loadMacros()).macros).toEqual([updated]);
+
+    await deleteMacro(macro.id);
+    expect((await loadMacros()).macros).toEqual([]);
+  });
+
+  it('rejects invalid macros before writing', async () => {
+    const before = await loadMacros();
+    await expect(saveMacro({ ...makeMacro(), name: '' })).rejects.toThrow();
+    await expect(
+      saveMacro({
+        ...makeMacro(),
+        steps: [{ kind: 'button', button: 'a', startFrame: 100, durationFrames: 30 }],
+      }),
+    ).rejects.toThrow();
+    expect(await loadMacros()).toEqual(before);
+  });
+
+  it('skips invalid stored macro rows and counts them', async () => {
+    await loadMacros();
+    await putRawMacro({ id: 'broken', name: '', durationFrames: 0, steps: [] });
+
+    const loaded = await loadMacros();
+    expect(loaded.skipped).toBe(1);
+    expect(loaded.macros).toEqual([]);
+  });
+
+  it('throws a clear error when IndexedDB is not available', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    await expect(loadMacros()).rejects.toThrow('IndexedDB is not available');
+    await expect(saveMacro(makeMacro())).rejects.toThrow('IndexedDB is not available');
   });
 });

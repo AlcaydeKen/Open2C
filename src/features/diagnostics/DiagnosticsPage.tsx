@@ -1,7 +1,8 @@
 import * as Tabs from '@radix-ui/react-tabs';
-import { CircleDot, Timer } from 'lucide-react';
+import { CircleDot, HeartPulse, Timer } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { CircularityAnalyzer } from './CircularityAnalyzer';
+import { HealthScorecard } from './HealthScorecard';
 import { PollingAnalyzer } from './PollingAnalyzer';
 
 const triggerClass =
@@ -13,7 +14,7 @@ export function DiagnosticsPage() {
       <PageHeader
         eyebrow="Analysis / Gamepad API"
         title="Diagnostics"
-        description="Measure stick circularity and Gamepad API polling rate on live input."
+        description="Measure stick circularity, Gamepad API polling rate, and controller health on live input."
       />
       <Tabs.Root defaultValue="circularity">
         <Tabs.List
@@ -28,12 +29,19 @@ export function DiagnosticsPage() {
             <Timer aria-hidden="true" className="h-3.5 w-3.5" />
             Polling rate
           </Tabs.Trigger>
+          <Tabs.Trigger value="health" className={triggerClass}>
+            <HeartPulse aria-hidden="true" className="h-3.5 w-3.5" />
+            Health scorecard
+          </Tabs.Trigger>
         </Tabs.List>
         <Tabs.Content value="circularity" className="pt-4">
           <CircularityAnalyzer />
         </Tabs.Content>
         <Tabs.Content value="polling" className="pt-4">
           <PollingAnalyzer />
+        </Tabs.Content>
+        <Tabs.Content value="health" className="pt-4">
+          <HealthScorecard />
         </Tabs.Content>
       </Tabs.Root>
     </div>

@@ -10,6 +10,7 @@ describe('getRouteFromHash', () => {
     expect(getRouteFromHash('#/diagnostics?tab=polling')).toBe('diagnostics');
     expect(getRouteFromHash('#/remap')).toBe('remap');
     expect(getRouteFromHash('#/calibration')).toBe('calibration');
+    expect(getRouteFromHash('#/macros')).toBe('macros');
     expect(getRouteFromHash('#/report-log')).toBe('report-log');
   });
 

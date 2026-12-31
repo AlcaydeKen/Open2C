@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEmptySnapshot } from '../../domain/input';
+import { readGamepadIdentity } from '../drivers/registry';
 import {
+  getLatestGamepadIdentity,
   mapGamepad,
   pickGamepad,
   sampleGamepad,
@@ -140,6 +142,31 @@ describe('sampleGamepad', () => {
   it('returns the empty snapshot when the Gamepad API is missing', () => {
     vi.stubGlobal('navigator', {});
     expect(sampleGamepad()).toEqual(createEmptySnapshot());
+  });
+
+  it('keeps read-only metadata for the last sampled gamepad', () => {
+    vi.stubGlobal('navigator', {
+      getGamepads: () => [
+        makeGamepad({
+          id: 'Generic USB Gamepad (Vendor: 1234 Product: 5678)',
+          mapping: '',
+          axes: [0, 0, 0, 0, 0, 0],
+          timestamp: 55,
+        }),
+      ],
+    });
+
+    sampleGamepad();
+
+    expect(getLatestGamepadIdentity()).toEqual({
+      id: 'Generic USB Gamepad (Vendor: 1234 Product: 5678)',
+      mapping: '',
+      buttonsLength: 17,
+      axesLength: 6,
+      connected: true,
+      timestamp: 55,
+    });
+    expect(readGamepadIdentity(null)).toBeNull();
   });
 });
 
