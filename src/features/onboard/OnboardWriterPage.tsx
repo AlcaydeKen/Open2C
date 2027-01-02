@@ -11,6 +11,7 @@ import { BootloaderRecoveryPanel } from './BootloaderRecoveryPanel';
 import { ConfirmWriteModal } from './ConfirmWriteModal';
 import { DeviceSwitcher } from './DeviceSwitcher';
 import { DiffPreview } from './DiffPreview';
+import { FirmwareFlasherPanel } from './FirmwareFlasherPanel';
 import { ProbeWizard } from './ProbeWizard';
 import { ReadinessChecklist } from './ReadinessChecklist';
 import { UnlockWorkflow } from './UnlockWorkflow';
@@ -356,6 +357,12 @@ export function OnboardWriterPage() {
 
       <div className="mt-4">
         <ProbeWizard key={activeDeviceKey ?? 'no-device'} />
+      </div>
+
+      <div className="mt-4">
+        <Panel title="Guarded USB firmware flasher (2DC8:3208)">
+          <FirmwareFlasherPanel />
+        </Panel>
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">

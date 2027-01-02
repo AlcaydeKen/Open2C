@@ -1,6 +1,16 @@
 # Open2C
 
-Open2C is a local-first, browser-based diagnostics studio for modern controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. The v2.0.0 release adds a multi-controller driver registry, a controller explorer, Sony DualSense telemetry with volatile LED/rumble preview, and a guarded onboard write engine with a backup, diff, read-back, commit, and restore flow. The v2.1.0 release moves device facts into declarative JSON manifests, adds a connected-device switcher and 4-step readiness pipeline on `#/onboard`, and adds a read-only Probe & Ready New Device wizard. The v2.2.0 release adds bootloader detection and guided recovery: a declarative `bootloader` manifest block, automatic `2DC8:3208` detection in a locked `Bootloader Mode` status, an entry wizard, baseline backup snapshots, backup SHA-256 validation, and recovery receipt export. Persistent writes stay disabled until hardware verification gates G1 and G2 pass for a driver, firmware, and descriptor.
+Open2C is a local-first, browser-based diagnostics studio for modern controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. The v2.0.0 release adds a multi-controller driver registry, a controller explorer, Sony DualSense telemetry with volatile LED/rumble preview, and a guarded onboard write engine with a backup, diff, read-back, commit, and restore flow. The v2.1.0 release moves device facts into declarative JSON manifests, adds a connected-device switcher and 4-step readiness pipeline on `#/onboard`, and adds a read-only Probe & Ready New Device wizard. The v2.2.0 release adds bootloader detection and guided recovery: a declarative `bootloader` manifest block, automatic `2DC8:3208` detection in a locked `Bootloader Mode` status, an entry wizard, baseline backup snapshots, backup SHA-256 validation, and recovery receipt export. The v2.3.0 release adds a four-stage guarded WebHID firmware flasher and stock backup/restore engine on `#/onboard` with a hard `[0x6000, 0x19000)` address firewall. Persistent writes stay disabled until hardware verification gates G1 and G2 pass for a driver, firmware, and descriptor.
+
+## v2.3.0 features
+
+- **Guarded USB firmware flasher (`#/onboard`)**: heading **Guarded USB firmware flasher (2DC8:3208)** with four numbered stage cards (Locked, Ready, In progress, Verified, Blocked, Failed). The hard address firewall refuses every erase or program target below `0x6000` or at or above `0x19000`; bootloader `0x0000–0x5FFF` and upper flash stay read-only.
+- **Stage 1 — stock flash readback**: reads `[0x6000, 0x19000)` in 46-byte chunks, downloads a raw `0x13000` `.bin` and an `open2c-flash-backup-receipt` v1 `.json` with image, payload, and tail SHA-256 values, then requires the downloaded `.bin` to be re-selected and SHA-256 verified. Read-only; no erase or program command is sent.
+- **Stage 2 — image verification, patch catalog, and sector diff**: accepts full `.bin` (`0x13000`), app-only `.bin` (`0x12400`), and vendor `.dat` (`0x1241C`) up to 1 MiB, checks target/header/`KNLT`, requires the metadata-only verified allowlist or an exact session-only SHA-256 pin with a separate confirmation checkbox, and shows an aligned 19-sector diff plus an exact byte diff. No binaries are bundled.
+- **Built-in community patch catalog**: when the Stage 1 backup payload matches stock v1.09 SHA-256, Stage 2 shows verified upstream tweaks from `8bitdo-ultimate-2c-toolkit` and `Pad8Lab` with descriptions, address ranges inside `[0x6000, 0x19000)`, computed output SHA-256, and direct GitHub source links. The catalog stays locked for other stock digests; local `.bin`/`.dat` loading remains available.
+- **Stage 3 — sector erase/program and readback**: requires one active `2DC8:3208` bootloader, verified Stage 1 backup, valid differing Stage 2 image, typed `FLASH`, and the warning checkbox. Erases only differing sectors, blank-checks them, programs in 46-byte chunks without crossing 256-byte pages, reads each sector back, and verifies the full footprint SHA-256. No automatic retry or reset on failure. **Flash verified image** stays hard-blocked while `firmwareFlasherVerified` is `false`; **Restore Stage 1 stock backup** uses the verified backup.
+- **Stage 4 — reset and normal-mode check**: sends reset once, closes the bootloader session, and requires normal-mode `2DC8:310A` re-enumeration within 15 seconds. No automatic retry; **Check again** polls only.
+- **Hardware gate G3**: the built-in `8bitdo-u2c` manifest keeps `firmwareFlasherVerified: false` until the owner completes the real-hardware backup/write/restore/reset test. A dev-only mock HID hook lets E2E tests exercise the pipeline; production builds cannot enable Stage 3 writes.
 
 ## v2.2.0 features
 
@@ -62,7 +72,7 @@ Connection modes:
 | Mode | Status |
 | --- | --- |
 | Wired USB Ultimate 2C (`2dc8:310a`, firmware v1.09) | Tested on 2026-12-29. Identify and c1 probes answer. No host settings channel was found. |
-| Ultimate 2C bootloader (`2dc8:3208`, page `0x008C`) | Owner hardware test on 2027-01-02. Detection, baseline backup download, and SHA-256 validation work. No bootloader write or restore command is sent. |
+| Ultimate 2C bootloader (`2dc8:3208`, page `0x008C`) | Owner hardware test on 2027-01-02 confirmed detection, baseline backup download, and SHA-256 validation. v2.3.0 Stage 1 readback/backup is available; Stage 3 erase/program and Stage 4 reset stay hard-blocked until `firmwareFlasherVerified` is enabled after hardware gate G3. |
 | 2.4 GHz dongle | Untested on hardware. Spec notes say some `0x81` commands stop at the receiver. |
 | Bluetooth | Untested. Read-only v1 does not test Bluetooth writes. |
 | DualSense USB (`054c:0ce6`) | Protocol reference; hardware capture is pending (G1). Preview output length and offsets need hardware confirmation. |
@@ -73,6 +83,7 @@ Connection modes:
 - **G0 — Safe scaffolding (done):** drivers, catalog, explorer, branding, read-only telemetry, backup/diff planners, and disabled write UI.
 - **G1 — Hardware capture (pending):** owner-approved captures, descriptors, firmware labels, and fixture tests. Until G1 passes, every persistent-write `writeVerified` flag stays `false`.
 - **G2 — Write enablement (pending):** backup → diff → confirm → write → read-back → restore is proven on real hardware for one driver. Mocks and unit tests do not satisfy G2.
+- **G3 — Bootloader flasher enablement (pending):** Stage 1 backup, Stage 3 sector flash, stock restore, and Stage 4 reset are proven on a real Ultimate 2C bootloader. Mocks and E2E tests do not satisfy G3; `firmwareFlasherVerified` stays `false` until G3 passes.
 
 Until G2 passes, the write engine and the Ultimate 2C unlock workflow show blocked states with the reason. A dev-only mock HID hook lets E2E tests exercise the write flow; production builds cannot enable writes.
 
@@ -133,6 +144,7 @@ No deployment is run by this repository on its own.
 - [v2.0.0 multi-controller and writes](docs/specs/07-v2-0-multi-controller-and-writes.md)
 - [v2.1.0 multi-device readiness](docs/specs/08-v2-1-multi-device-readiness.md)
 - [v2.2.0 bootloader detection and guided recovery](docs/specs/09-v2-2-bootloader-recovery.md)
+- [v2.3.0 guarded WebHID firmware flasher](docs/specs/10-v2-3-guarded-webhid-flasher.md)
 - [Ultimate 2C unlock and recovery](docs/recovery/8bitdo-u2c-unlock.md)
 - [System overview](docs/architecture/system-overview.html)
 - [Security review](docs/security-review.md)

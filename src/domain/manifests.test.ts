@@ -153,4 +153,33 @@ describe('device manifest schema', () => {
   it('formats VID:PID values in uppercase hex', () => {
     expect(formatVidPid(0x2dc8, 0x310a)).toBe('2DC8:310A');
   });
+
+  it('accepts firmwareFlasherVerified only for hardware-verified built-in bootloaders', () => {
+    const bootloader = {
+      bootloaderPid: 0x3208,
+      usagePage: 0x008c,
+      entryComboSteps: [{ label: 'Hold', detail: 'Connect wired USB.' }],
+      restoreProtocolVerified: false,
+    };
+    const builtin = baseCustom({
+      id: 'fixture-builtin',
+      origin: 'builtin',
+      evidence: 'hardware-verified',
+      bootloader: { ...bootloader, firmwareFlasherVerified: true },
+    });
+    expect(DeviceManifestSchema.safeParse(builtin).success).toBe(true);
+
+    const custom = baseCustom({
+      bootloader: { ...bootloader, firmwareFlasherVerified: true },
+    });
+    expect(DeviceManifestSchema.safeParse(custom).success).toBe(false);
+
+    const reference = baseCustom({
+      id: 'fixture-reference',
+      origin: 'builtin',
+      evidence: 'protocol-reference',
+      bootloader: { ...bootloader, firmwareFlasherVerified: true },
+    });
+    expect(DeviceManifestSchema.safeParse(reference).success).toBe(false);
+  });
 });

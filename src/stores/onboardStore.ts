@@ -46,6 +46,8 @@ declare global {
   interface Window {
     __open2cMockHid?: {
       onboardVerified?: boolean;
+      firmwareFlasherVerified?: boolean;
+      firmwarePatchCatalogStockSha256?: string;
     };
   }
 }

@@ -54,6 +54,7 @@
       }
     ],
     "restoreProtocolVerified": false,
+    "firmwareFlasherVerified": false,
     "display": {
       "protocolSummary": "Bootloader identity 2DC8:3208 on usage page 0x008C. Normal writes are blocked in bootloader mode.",
       "backupNotes": [
