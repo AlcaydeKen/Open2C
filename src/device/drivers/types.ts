@@ -1,11 +1,16 @@
 /** Pure types and helpers for the plug-in controller driver registry. No React or DOM APIs. */
 
-export type CapabilityTier = 'onboard-read-write' | 'vendor-read-only' | 'universal-gamepad';
+export type CapabilityTier =
+  | 'onboard-read-write'
+  | 'vendor-read-only'
+  | 'universal-gamepad'
+  | 'bootloader';
 
 export const TIER_LABELS: Record<CapabilityTier, string> = {
   'onboard-read-write': 'Onboard Read/Write',
   'vendor-read-only': 'Vendor Read-Only Telemetry',
   'universal-gamepad': 'Universal Gamepad Fallback',
+  bootloader: 'Bootloader Mode',
 };
 
 export interface HidCollectionLike {
@@ -46,6 +51,8 @@ export interface DriverCapabilities {
   readOnlyProbes: boolean;
   /** The driver can read vendor telemetry beyond live input. */
   telemetry: boolean;
+  /** True when the device is in its declared bootloader mode. All writes stay locked. */
+  bootloaderMode?: boolean;
 }
 
 export interface DriverDefinition {
@@ -86,6 +93,9 @@ export interface ControllerCapabilities {
 
 /** Resolves the capability tier from verified driver capabilities. */
 export function tierForCapabilities(capabilities: DriverCapabilities): CapabilityTier {
+  if (capabilities.bootloaderMode) {
+    return 'bootloader';
+  }
   if (capabilities.readVerified && capabilities.writeVerified) {
     return 'onboard-read-write';
   }

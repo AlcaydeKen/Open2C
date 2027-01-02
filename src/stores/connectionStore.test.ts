@@ -115,6 +115,7 @@ describe('connectionStore', () => {
       { vendorId: V109_VENDOR_ID, usagePage: V109_USAGE_PAGE },
       { vendorId: V109_VENDOR_ID, usagePage: 0xffa0 },
       { vendorId: 0x054c },
+      { vendorId: 0x2dc8, productId: 0x3208, usagePage: 0x008c },
       { usagePage: 0x01, usage: 0x04 },
       { usagePage: 0x01, usage: 0x05 },
     ]);

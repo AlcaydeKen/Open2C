@@ -7,12 +7,12 @@ import { cx } from '../../lib/utils';
 import { useConnectionStore } from '../../stores/connectionStore';
 import { useOnboardStore } from '../../stores/onboardStore';
 import { BackupPanel } from './BackupPanel';
+import { BootloaderRecoveryPanel } from './BootloaderRecoveryPanel';
 import { ConfirmWriteModal } from './ConfirmWriteModal';
 import { DeviceSwitcher } from './DeviceSwitcher';
 import { DiffPreview } from './DiffPreview';
 import { ProbeWizard } from './ProbeWizard';
 import { ReadinessChecklist } from './ReadinessChecklist';
-import { RecoveryGuide } from './RecoveryGuide';
 import { UnlockWorkflow } from './UnlockWorkflow';
 
 const secondaryButtonClass =
@@ -363,7 +363,7 @@ export function OnboardWriterPage() {
           <UnlockWorkflow />
         </Panel>
         <Panel title="Bootloader recovery">
-          <RecoveryGuide />
+          <BootloaderRecoveryPanel />
         </Panel>
       </div>
 

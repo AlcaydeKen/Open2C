@@ -35,6 +35,41 @@
       "readOnly": true
     }
   ],
+  "bootloader": {
+    "bootloaderPid": 12808,
+    "usagePage": 140,
+    "entryComboSteps": [
+      {
+        "label": "Unplug USB",
+        "detail": "Disconnect the USB cable from the controller and the computer."
+      },
+      {
+        "label": "Hold L1 + R1 while connecting wired USB",
+        "detail": "Keep both shoulder buttons held and plug the USB cable back in.",
+        "holdMs": 3000
+      },
+      {
+        "label": "Check for bootloader 2DC8:3208",
+        "detail": "Release the buttons. Open2C detects the bootloader device automatically."
+      }
+    ],
+    "restoreProtocolVerified": false,
+    "display": {
+      "protocolSummary": "Bootloader identity 2DC8:3208 on usage page 0x008C. Normal writes are blocked in bootloader mode.",
+      "backupNotes": [
+        "Validate a stock backup file before any recovery step.",
+        "Restore stays blocked until the bootloader restore path is hardware-verified."
+      ],
+      "recoveryNotes": [
+        "Keep the controller connected in bootloader mode do not unplug it during recovery.",
+        "Use the official 8BitDo firmware update tool to restore the validated stock backup."
+      ],
+      "safety": [
+        "Open2C never sends unknown bootloader commands, erase, or program commands.",
+        "No firmware image is bundled, downloaded, or flashed in the app."
+      ]
+    }
+  },
   "display": {
     "connectionModes": ["Wired USB"],
     "protocolSummary": "Vendor usage page 0xFF7A with output report 0x81 and input report 0x02. Stock v1.09 answers only the identify and c1 read-only probes.",

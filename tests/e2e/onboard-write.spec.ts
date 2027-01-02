@@ -54,7 +54,7 @@ async function downloadAndReverifyBackup(page: Page) {
   if (!path) {
     throw new Error('Backup download has no local path.');
   }
-  await page.locator('input[type="file"]').setInputFiles(path);
+  await page.locator('input[type="file"]:not(#recovery-backup-input)').setInputFiles(path);
   await expect(
     page.getByText('Backup verified and matches the current controller record.'),
   ).toBeVisible();

@@ -44,6 +44,40 @@ describe('driver registry detection', () => {
     });
   });
 
+  it('resolves the 2DC8:3208 bootloader device to 8bitdo-u2c in locked Bootloader Mode', () => {
+    const result = detectControllerCapabilities({
+      hid: {
+        vendorId: 0x2dc8,
+        productId: 0x3208,
+        productName: '8BitDo Ultimate 2C',
+        collections: [{ usagePage: 0x008c, usage: 0x01 }],
+      },
+    });
+
+    expect(result.driverId).toBe('8bitdo-u2c');
+    expect(result.label).toBe('8BitDo Ultimate 2C');
+    expect(result.tier).toBe('bootloader');
+    expect(result.tierLabel).toBe('Bootloader Mode');
+    expect(result.readOnlyProbes).toBe(false);
+    expect(result.onboardingReady).toBe(false);
+    expect(result.writeReason).toContain('Bootloader Mode');
+    expect(tierForCapabilities({ ...getDriverById('8bitdo-u2c')!.capabilities, bootloaderMode: true })).toBe(
+      'bootloader',
+    );
+  });
+
+  it('does not resolve the bootloader PID without the declared bootloader usage page', () => {
+    const result = detectControllerCapabilities({
+      hid: {
+        vendorId: 0x2dc8,
+        productId: 0x3208,
+        collections: [{ usagePage: 0xff7a, usage: 0x01 }],
+      },
+    });
+
+    expect(result.driverId).toBe('universal-gamepad');
+  });
+
   it('does not match the Ultimate 2C without the vendor usage page', () => {
     const result = detectControllerCapabilities({
       hid: { ...U2C_HID, collections: [{ usagePage: 0x01, usage: 0x05 }] },
@@ -254,6 +288,7 @@ describe('WebHID filters and evidence helpers', () => {
       { vendorId: 0x2dc8, usagePage: 0xff7a },
       { vendorId: 0x2dc8, usagePage: 0xffa0 },
       { vendorId: 0x054c },
+      { vendorId: 0x2dc8, productId: 0x3208, usagePage: 0x008c },
       { usagePage: 0x01, usage: 0x04 },
       { usagePage: 0x01, usage: 0x05 },
     ]);

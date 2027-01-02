@@ -54,6 +54,59 @@ export const ManifestOnboardSchema = z.strictObject({
   maxChunkBytes: z.number().int().min(1).max(45).optional(),
 });
 
+/** Bootloader probe ids. Bootloader probes are always read-only. */
+export const BOOTLOADER_PROBE_IDS = ['bootloader-identify', 'bootloader-info'] as const;
+
+/** First-byte command ids rejected in bootloader probes (erase, program, flash). */
+export const BOOTLOADER_FORBIDDEN_COMMAND_IDS: readonly number[] = [0x02, 0x03, 0x05, 0xa1, 0xa2, 0xa3];
+
+function firstCommandByte(hex: string): number {
+  const clean = hex.replace(/\s+/g, '');
+  return Number.parseInt(clean.slice(0, 2), 16);
+}
+
+export const ManifestBootloaderProbeSchema = z
+  .strictObject({
+    id: z.enum(BOOTLOADER_PROBE_IDS),
+    outputReportId: z.number().int().min(1).max(255),
+    commandHex: HexCommandSchema,
+    inputReportId: z.number().int().min(1).max(255),
+    parser: z.enum(['hex-reply', 'none']),
+    readOnly: z.literal(true),
+  })
+  .superRefine((probe, ctx) => {
+    if (BOOTLOADER_FORBIDDEN_COMMAND_IDS.includes(firstCommandByte(probe.commandHex))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['commandHex'],
+        message: 'Bootloader probes must not use erase, program, or flash command ids.',
+      });
+    }
+  });
+
+export const ManifestBootloaderEntryStepSchema = z.strictObject({
+  label: z.string().min(1).max(120),
+  detail: z.string().min(1).max(200),
+  holdMs: z.number().int().min(0).max(30000).optional(),
+  releaseAll: z.boolean().optional(),
+});
+
+export const ManifestBootloaderDisplaySchema = z.strictObject({
+  protocolSummary: z.string().min(1).max(400).optional(),
+  backupNotes: DisplayListSchema.optional(),
+  recoveryNotes: DisplayListSchema.optional(),
+  safety: DisplayListSchema.optional(),
+});
+
+export const ManifestBootloaderSchema = z.strictObject({
+  bootloaderPid: z.number().int().min(0).max(0xffff),
+  usagePage: z.number().int().min(0).max(0xffff),
+  entryComboSteps: z.array(ManifestBootloaderEntryStepSchema).min(1).max(8),
+  restoreProtocolVerified: z.boolean(),
+  probes: z.array(ManifestBootloaderProbeSchema).max(4).optional(),
+  display: ManifestBootloaderDisplaySchema.optional(),
+});
+
 export const ManifestDisplaySchema = z.strictObject({
   connectionModes: z.array(z.string().min(1).max(60)).max(4).optional(),
   protocolSummary: z.string().min(1).max(400).optional(),
@@ -139,6 +192,7 @@ export const DeviceManifestSchema = z
     writeReason: z.string().min(1).max(200).optional(),
     probes: z.array(ManifestProbeSchema).max(4).optional(),
     onboard: ManifestOnboardSchema.optional(),
+    bootloader: ManifestBootloaderSchema.optional(),
     display: ManifestDisplaySchema.optional(),
   })
   .superRefine((manifest, ctx) => {
@@ -156,12 +210,36 @@ export const DeviceManifestSchema = z
         message: 'Custom manifests must not claim the fallback driver.',
       });
     }
+    if (manifest.bootloader) {
+      if (manifest.origin === 'custom' && manifest.bootloader.restoreProtocolVerified) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['bootloader', 'restoreProtocolVerified'],
+          message: 'Custom manifests must not set restoreProtocolVerified.',
+        });
+      }
+      if (manifest.evidence !== 'hardware-verified' && manifest.bootloader.restoreProtocolVerified) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['bootloader', 'restoreProtocolVerified'],
+          message: 'restoreProtocolVerified requires hardware-verified evidence.',
+        });
+      }
+      if (manifest.match.fallback) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['bootloader'],
+          message: 'Fallback manifests must not declare a bootloader.',
+        });
+      }
+    }
     checkOnboardRanges(manifest, ctx);
   });
 
 export type DeviceManifest = z.infer<typeof DeviceManifestSchema>;
 export type DeviceManifestProbe = z.infer<typeof ManifestProbeSchema>;
 export type DeviceManifestOnboard = z.infer<typeof ManifestOnboardSchema>;
+export type DeviceManifestBootloader = z.infer<typeof ManifestBootloaderSchema>;
 export type DeviceManifestDisplay = z.infer<typeof ManifestDisplaySchema>;
 
 export function formatVidPid(vendorId: number, productId: number): string {

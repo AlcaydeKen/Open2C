@@ -1,4 +1,4 @@
-import { getWebHidRequestFilters } from '../drivers/registry';
+import { getBootloaderRequestFilters, getWebHidRequestFilters, type WebHidRequestFilter } from '../drivers/registry';
 
 export type HidAccessErrorKind = 'unsupported' | 'denied' | 'failed';
 
@@ -38,7 +38,7 @@ export function isWebHidSupported(): boolean {
 }
 
 export async function requestSupportedDevices(
-  filters: ReturnType<typeof getWebHidRequestFilters> = getWebHidRequestFilters(),
+  filters: WebHidRequestFilter[] = getWebHidRequestFilters(),
 ): Promise<HIDDevice[]> {
   if (!navigator.hid) {
     throw new HidAccessError('unsupported', UNSUPPORTED_MESSAGE);
@@ -50,6 +50,11 @@ export async function requestSupportedDevices(
   } catch (error) {
     throw classifyHidError(error);
   }
+}
+
+/** Pre-filtered picker for declared built-in bootloader devices only. */
+export async function requestBootloaderDevices(): Promise<HIDDevice[]> {
+  return requestSupportedDevices(getBootloaderRequestFilters());
 }
 
 export async function getKnownDevices(): Promise<HIDDevice[]> {
