@@ -1,6 +1,14 @@
 # Open2C
 
-Open2C is a local-first, browser-based diagnostics studio for modern controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. The v2.0.0 release adds a multi-controller driver registry, a controller explorer, Sony DualSense telemetry with volatile LED/rumble preview, and a guarded onboard write engine with a backup, diff, read-back, commit, and restore flow. The v2.1.0 release moves device facts into declarative JSON manifests, adds a connected-device switcher and 4-step readiness pipeline on `#/onboard`, and adds a read-only Probe & Ready New Device wizard. Persistent writes stay disabled until hardware verification gates G1 and G2 pass for a driver, firmware, and descriptor.
+Open2C is a local-first, browser-based diagnostics studio for modern controllers. It reads controller identity, probe replies, and live input in the browser, and it offers app-only tools for trigger curves, profiles, button remap preview, guided calibration, visual macros, and a controller health scorecard. The v2.0.0 release adds a multi-controller driver registry, a controller explorer, Sony DualSense telemetry with volatile LED/rumble preview, and a guarded onboard write engine with a backup, diff, read-back, commit, and restore flow. The v2.1.0 release moves device facts into declarative JSON manifests, adds a connected-device switcher and 4-step readiness pipeline on `#/onboard`, and adds a read-only Probe & Ready New Device wizard. The v2.2.0 release adds bootloader detection and guided recovery: a declarative `bootloader` manifest block, automatic `2DC8:3208` detection in a locked `Bootloader Mode` status, an entry wizard, baseline backup snapshots, backup SHA-256 validation, and recovery receipt export. Persistent writes stay disabled until hardware verification gates G1 and G2 pass for a driver, firmware, and descriptor.
+
+## v2.2.0 features
+
+- **Declarative bootloader definitions**: the manifest schema adds an optional strict `bootloader` block (`bootloaderPid`, `usagePage`, `entryComboSteps`, `restoreProtocolVerified`, optional read-only probes and display copy). Only the built-in `8bitdo-u2c` manifest declares one: `2DC8:3208` on usage page `0x008C`, with `restoreProtocolVerified: false`.
+- **Bootloader driver matching**: a device matching a manifest's `bootloader.bootloaderPid` and `bootloader.usagePage` resolves to that manifest's driver (`8bitdo-u2c` / `8BitDo Ultimate 2C`) with the `Bootloader Mode` tier. Normal read-only probes and onboard writes stay locked in this mode.
+- **Bootloader recovery panel (`#/onboard`, `#/support`)**: auto-detects `2DC8:3208` on page `0x008C`, offers a bootloader-only **Connect Bootloader Device** picker, and shows the model-specific entry wizard (**Unplug USB** -> **Hold L1 + R1 while connecting wired USB** -> **Check for bootloader 2DC8:3208**).
+- **Baseline backup and recovery receipt**: **Download baseline backup** writes a local `open2c-backup` v1 JSON labelled as a baseline configuration and probe snapshot (not raw flash firmware bytes). **Validate backup file** checks SHA-256 and model match. **Export recovery checklist & checksum receipt** downloads a local JSON receipt with no firmware bytes.
+- **No unverified writes**: the panel never sends unknown, erase, program, or flash commands. In-browser restore stays disabled until a manifest sets `restoreProtocolVerified: true` with hardware evidence.
 
 ## v2.1.0 features
 
@@ -43,7 +51,7 @@ Open2C is a local-first, browser-based diagnostics studio for modern controllers
 | --- | --- |
 | WebHID device inspection | Desktop Chromium browsers: Chrome, Edge, Brave, Opera. Needs HTTPS or `localhost`. No Firefox, Safari, or mobile WebHID support. |
 | Gamepad API input | Other modern browsers where the Gamepad API is available. Covers the input tester, diagnostics, macros, health scorecard, and trigger curves for any controller. WebHID is still required for probes. |
-| 8BitDo Ultimate 2C | 8BitDo Ultimate 2C, VID:PID `2DC8:310A`, usage page `0xFF7A`. Stock v1.09: Vendor Read-Only Telemetry. Bootloader `2DC8:3208` on `0x008C` is detected for recovery guidance only. |
+| 8BitDo Ultimate 2C | 8BitDo Ultimate 2C, VID:PID `2DC8:310A`, usage page `0xFF7A`. Stock v1.09: Vendor Read-Only Telemetry. Bootloader `2DC8:3208` on `0x008C` resolves to `8bitdo-u2c` with the locked `Bootloader Mode` tier for guided recovery only. |
 | 8BitDo Ultimate 2 Wireless | `2DC8:6012`, `2DC8:310B`, `2DC8:6013`. Read-only telemetry on wired `310b` / dongle `6013`; guarded onboard writes disabled until G1 and G2 pass. Bare `6012` falls back with a reason. |
 | Sony DualSense | `054C:0CE6` USB with input report `0x01` and feature report `0x20`. Vendor Read-Only Telemetry plus volatile preview. Bluetooth DualSense uses the Gamepad API fallback. |
 | Generic controller | Any Gamepad API controller works through the Universal Gamepad Fallback. WebHID vendor probes stay limited to registered drivers. |
@@ -54,6 +62,7 @@ Connection modes:
 | Mode | Status |
 | --- | --- |
 | Wired USB Ultimate 2C (`2dc8:310a`, firmware v1.09) | Tested on 2026-12-29. Identify and c1 probes answer. No host settings channel was found. |
+| Ultimate 2C bootloader (`2dc8:3208`, page `0x008C`) | Owner hardware test on 2027-01-02. Detection, baseline backup download, and SHA-256 validation work. No bootloader write or restore command is sent. |
 | 2.4 GHz dongle | Untested on hardware. Spec notes say some `0x81` commands stop at the receiver. |
 | Bluetooth | Untested. Read-only v1 does not test Bluetooth writes. |
 | DualSense USB (`054c:0ce6`) | Protocol reference; hardware capture is pending (G1). Preview output length and offsets need hardware confirmation. |
@@ -100,11 +109,11 @@ No deployment is run by this repository on its own.
 
 ## Limits, privacy, and app-only labels
 
-- Persistent onboard writes are disabled by default until G1 and G2 pass. No firmware is downloaded, bundled, or flashed in the app.
+- Persistent onboard writes are disabled by default until G1 and G2 pass. No firmware is downloaded, bundled, or flashed in the app. Bootloader mode resolves to the owning driver with all writes locked.
 - The stock v1.09 limit notice stays visible on every page. Guarded writes require a verified driver, a saved and re-verified backup, and explicit opt-in.
 - Open2C makes no network requests and uses no accounts, analytics, external fonts, or external images.
 - Profiles, macro timelines, and custom manifests stay in the browser's IndexedDB (`open2c` version 3 adds the `manifests` store; version 2 added `macros`) and are never sent to the controller without the guarded write flow. Manifest import and wizard exports use local JSON files only.
-- Backups are downloaded local JSON files. They can contain unique device identifiers, so keep them local. The app never uploads them.
+- Backups, baseline snapshots, and recovery receipts are local JSON files. They can contain unique device identifiers, so keep them local. The app never uploads them.
 - The light/dark theme choice is the only `localStorage` value (`open2c-theme`). Calibration, macros, the health scorecard, and the report log never touch `localStorage`, `sessionStorage`, or cookies. Health reports stay in memory except for the local JSON download.
 - Profile export and import use local JSON files only. Import checks the whole file first, accepts at most 256 KB and 100 profiles, rejects unknown keys at every nested level, and never overwrites existing profiles.
 - Trigger curves, button remap preview, and guided calibration are app-only. They do not change the controller unless a verified driver passes the guarded onboard flow.
@@ -123,6 +132,7 @@ No deployment is run by this repository on its own.
 - [v1.2 universal capabilities](docs/specs/06-v1-2-universal-capabilities.md)
 - [v2.0.0 multi-controller and writes](docs/specs/07-v2-0-multi-controller-and-writes.md)
 - [v2.1.0 multi-device readiness](docs/specs/08-v2-1-multi-device-readiness.md)
+- [v2.2.0 bootloader detection and guided recovery](docs/specs/09-v2-2-bootloader-recovery.md)
 - [Ultimate 2C unlock and recovery](docs/recovery/8bitdo-u2c-unlock.md)
 - [System overview](docs/architecture/system-overview.html)
 - [Security review](docs/security-review.md)

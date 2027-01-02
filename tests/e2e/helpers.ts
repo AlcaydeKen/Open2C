@@ -1,7 +1,7 @@
 import type { Download, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-export type MockHidProfile = 'u2c' | 'generic' | 'dualsense' | 'ultimate2';
+export type MockHidProfile = 'u2c' | 'generic' | 'dualsense' | 'ultimate2' | 'bootloader';
 
 export interface MockHidOptions {
   /** Picker result: grant returns the mock device, deny rejects, empty returns []. */
@@ -29,6 +29,7 @@ export interface MockHidHandle {
   };
   onboardVerified: boolean;
   emitDisconnect: () => void;
+  emitConnect: () => void;
   emitInputReport: (reportId: number, bytes: number[]) => void;
   getRecord: () => number[];
 }
@@ -48,6 +49,7 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
     const generic = profile === 'generic';
     const dualsense = profile === 'dualsense';
     const ultimate2 = profile === 'ultimate2';
+    const bootloader = profile === 'bootloader';
     const collections = generic
       ? [
           {
@@ -74,7 +76,7 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
           ]
         : [
             {
-              usagePage: 0xff7a,
+              usagePage: bootloader ? 0x008c : 0xff7a,
               usage: 0x01,
               type: 'application',
               children: [],
@@ -124,14 +126,24 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
 
     const device = {
       vendorId: generic ? 0x1234 : dualsense ? 0x054c : 0x2dc8,
-      productId: generic ? 0x5678 : dualsense ? 0x0ce6 : ultimate2 ? 0x310b : 0x310a,
+      productId: generic
+        ? 0x5678
+        : dualsense
+          ? 0x0ce6
+          : ultimate2
+            ? 0x310b
+            : bootloader
+              ? 0x3208
+              : 0x310a,
       productName: generic
         ? 'Generic USB Gamepad'
         : dualsense
           ? 'Sony DualSense'
           : ultimate2
             ? '8BitDo Ultimate 2 Wireless'
-            : '8BitDo Ultimate 2C',
+            : bootloader
+              ? '8BitDo Ultimate 2C Bootloader'
+              : '8BitDo Ultimate 2C',
       opened: false,
       collections,
       sentReports: [] as Array<{ reportId: number; bytes: number[] }>,
@@ -174,7 +186,7 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
         const bytes = Array.from(view);
         this.sentReports.push({ reportId, bytes });
 
-        if (dualsense) {
+        if (dualsense || bootloader) {
           return;
         }
         if (ultimate2) {
@@ -264,6 +276,11 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
       onboardVerified: opts.onboardVerified === true,
       emitDisconnect() {
         for (const listener of [...adapterListeners.disconnect]) {
+          listener({ device });
+        }
+      },
+      emitConnect() {
+        for (const listener of [...adapterListeners.connect]) {
           listener({ device });
         }
       },

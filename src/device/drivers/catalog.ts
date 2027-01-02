@@ -27,6 +27,7 @@ const TIER_LABELS_BY_TIER: Record<CapabilityTier, string> = {
   'onboard-read-write': 'Onboard Read/Write',
   'vendor-read-only': 'Vendor Read-Only Telemetry',
   'universal-gamepad': 'Universal Gamepad Fallback',
+  bootloader: 'Bootloader Mode',
 };
 
 function catalogEvidence(manifest: DeviceManifest): EvidenceStatus {

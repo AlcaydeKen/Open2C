@@ -2,7 +2,7 @@ import type { DeviceManifest } from '../../domain/manifests';
 import { isUltimate2WriteVerified, ultimate2ConfigPage, U2_WIRELESS_PRODUCT_ID_6012 } from '../drivers/8bitdo-u2-wireless';
 import { dualsenseTelemetrySupported } from '../drivers/sony-dualsense';
 import type { DriverCapabilities, DriverDefinition } from '../drivers/types';
-import { manifestMatchesHid } from './match';
+import { manifestMatchesBootloader, manifestMatchesHid } from './match';
 
 /** Builds a pure DriverDefinition from a validated manifest. No React or DOM APIs. */
 export function createDriverFromManifest(manifest: DeviceManifest): DriverDefinition {
@@ -24,6 +24,21 @@ export function createDriverFromManifest(manifest: DeviceManifest): DriverDefini
     capabilities: baseCapabilities,
     writeReason: manifest.writeReason,
   };
+
+  if (manifest.bootloader && !driver.capabilitiesFor) {
+    driver.capabilitiesFor = ({ hid }) => {
+      if (manifestMatchesBootloader(manifest, hid)) {
+        return {
+          readVerified: false,
+          writeVerified: false,
+          readOnlyProbes: false,
+          telemetry: false,
+          bootloaderMode: true,
+        };
+      }
+      return baseCapabilities;
+    };
+  }
 
   if (manifest.id === 'sony-dualsense') {
     driver.capabilitiesFor = ({ hid }) => {

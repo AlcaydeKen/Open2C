@@ -27,3 +27,6 @@ Thumbs.db
 
 # Local hardware capture helper (not part of the app)
 local/
+
+# Generated devlog shorts, cards, narration and SFX cache
+devlog/

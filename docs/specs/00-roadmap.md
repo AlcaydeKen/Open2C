@@ -1,9 +1,9 @@
 # Open2C — Project Roadmap
 
-- Status: Approved (2026-12-29); v1 scope revised after Phase 0 NO-GO (2026-12-29); v1.1.0 shipped (2026-12-31); v1.2.0 shipped and live (2026-12-31); v2.0.0 shipped (2027-01-01); v2.1.0 shipped (2027-01-01); v2.2.0, v2.3.0, and v2.4.0 queued for future releases
-- Date: 2027-01-01
+- Status: Approved (2026-12-29); v1 scope revised after Phase 0 NO-GO (2026-12-29); v1.1.0 shipped (2026-12-31); v1.2.0 shipped and live (2026-12-31); v2.0.0 shipped (2027-01-01); v2.1.0 shipped (2027-01-01); v2.2.0 shipped (2027-01-02); v2.3.0 and v2.4.0 queued for future releases
+- Date: 2027-01-02
 - Owner: Ken
-- Branch: `main` (v2.1.0 released)
+- Branch: `main` (v2.2.0 released)
 
 ## 1. Goal
 
@@ -19,9 +19,10 @@ Revised scope:
 - **v1.2 (shipped):** Universal capability engine, app-only visual macro timeline and Combo Timing Trainer, and universal controller health scorecard. Still read-only.
 - **v2.0.0 (shipped 2027-01-01):** Universal multi-controller brand identity, controller explorer, DualSense telemetry and preview, and guarded onboard writes for verified drivers with mandatory backups, SHA-256 verification, diff previews, and bootloader recovery. Spec: [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md).
 - **v2.1.0 (shipped 2027-01-01):** Seamless multi-device readiness engine for the onboard writer: declarative JSON device manifests with custom manifest import, a multi-device switcher and 4-step readiness checklist on `#/onboard`, and a read-only Probe & Ready New Device wizard. Spec: [08-v2-1-multi-device-readiness.md](08-v2-1-multi-device-readiness.md).
-- **v2.2.0 (queued, not started):** Outer-Range & Max-Reach Recalibration 75% -> 100%. Expand calibration targets and outer-ring reach guidance.
-- **v2.3.0 (queued, not started):** Universal Macro Bytecode Compiler. Compile app macro timelines into allowlisted on-device macro payloads for verified drivers.
-- **v2.4.0 (queued, not started):** Live WebHID Reverse-Engineering & Packet Diff Workbench. Inspect live reports and compare packet captures on device.
+- **v2.2.0 (shipped 2027-01-02):** Bootloader Detection & Guided Recovery. Declarative `bootloader` manifest block, bootloader driver matching and locked `Bootloader Mode` status, auto-detection and 1-click bootloader connect, model-specific entry wizard, baseline backup download, and backup validation with gated restore or recovery receipt export. Spec: [09-v2-2-bootloader-recovery.md](09-v2-2-bootloader-recovery.md).
+- **v2.3.0 (queued, not started):** Outer-Range & Max-Reach Recalibration 75% -> 100%. Expand calibration targets and outer-ring reach guidance.
+- **v2.4.0 (queued, not started):** Universal Macro Bytecode Compiler. Compile app macro timelines into allowlisted on-device macro payloads for verified drivers.
+- **v2.5.0 (queued, not started):** Live WebHID Reverse-Engineering & Packet Diff Workbench. Inspect live reports and compare packet captures on device.
 
 ## 2. Product principles
 
@@ -337,8 +338,8 @@ Scope:
 10. v1.2.0 scope (approved and shipped 2026-12-31): universal capability engine, visual macro timeline and Combo Timing Trainer, and universal health scorecard. App-only and read-only. Spec: [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md). Shipped as `v1.2.0`.
 11. v2.0.0 scope (approved and shipped 2027-01-01): multi-controller drivers and explorer, guarded onboard write engine, Ultimate 2C custom firmware unlock workflow, and universal brand. Spec: [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md). Shipped as `v2.0.0`; persistent writes stay disabled until G1 and G2 pass.
 12. v2.1.0 scope (approved 2027-01-01): declarative device manifests and custom manifest import, multi-device readiness checklist and switcher on `#/onboard`, and a read-only Probe & Ready New Device wizard. Spec: [08-v2-1-multi-device-readiness.md](08-v2-1-multi-device-readiness.md). Custom manifests never enable persistent writes; the IndexedDB `open2c` database moves to version 3 with a `manifests` store.
-13. Queued future milestones (logged 2027-01-01, not started): **v2.2.0** Outer-Range & Max-Reach Recalibration 75% -> 100%; **v2.3.0** Universal Macro Bytecode Compiler; **v2.4.0** Live WebHID Reverse-Engineering & Packet Diff Workbench. Each needs its own spec and approval before implementation.
+13. Queued future milestones (logged 2027-01-01, not started): **v2.2.0** Outer-Range & Max-Reach Recalibration 75% -> 100%; **v2.3.0** Universal Macro Bytecode Compiler; **v2.4.0** Live WebHID Reverse-Engineering & Packet Diff Workbench. Each needs its own spec and approval before implementation. Revised 2027-01-01: **v2.2.0** is now Bootloader Detection & Guided Recovery (spec [09-v2-2-bootloader-recovery.md](09-v2-2-bootloader-recovery.md), draft awaiting approval); Outer-Range & Max-Reach Recalibration moves to **v2.3.0**; Universal Macro Bytecode Compiler moves to **v2.4.0**; Live WebHID Reverse-Engineering & Packet Diff Workbench moves to **v2.5.0**.
 
 ## 9. Approval gate
 
-The roadmap and the architecture diagram were approved on 2026-12-29. The v1/v2 scope revision was approved on 2026-12-29. The v1.1.0 release was approved and shipped on 2026-12-31. The v1.2.0 spec [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md) was approved, implemented, and shipped as `v1.2.0` on 2026-12-31. The v2.0.0 spec [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md) was approved, implemented, browser-reviewed, and shipped as `v2.0.0` on 2027-01-01. Persistent writes stay disabled until the hardware verification gates G1 and G2 in the spec pass. The v2.1.0 spec [08-v2-1-multi-device-readiness.md](08-v2-1-multi-device-readiness.md) was approved as written on 2027-01-01, implemented on `feat/v2-1-multi-device-readiness`, browser-reviewed by the owner, and shipped as `v2.1.0` on 2027-01-01. Implementation stayed strictly scoped to v2.1.0; v2.2.0, v2.3.0, and v2.4.0 are queued only.
+The roadmap and the architecture diagram were approved on 2026-12-29. The v1/v2 scope revision was approved on 2026-12-29. The v1.1.0 release was approved and shipped on 2026-12-31. The v1.2.0 spec [06-v1-2-universal-capabilities.md](06-v1-2-universal-capabilities.md) was approved, implemented, and shipped as `v1.2.0` on 2026-12-31. The v2.0.0 spec [07-v2-0-multi-controller-and-writes.md](07-v2-0-multi-controller-and-writes.md) was approved, implemented, browser-reviewed, and shipped as `v2.0.0` on 2027-01-01. Persistent writes stay disabled until the hardware verification gates G1 and G2 in the spec pass. The v2.1.0 spec [08-v2-1-multi-device-readiness.md](08-v2-1-multi-device-readiness.md) was approved as written on 2027-01-01, implemented on `feat/v2-1-multi-device-readiness`, browser-reviewed by the owner, and shipped as `v2.1.0` on 2027-01-01. Implementation stayed strictly scoped to v2.1.0. On 2027-01-01 the v2.2.0 spec [09-v2-2-bootloader-recovery.md](09-v2-2-bootloader-recovery.md) was approved and implemented on `feat/v2-2-bootloader-recovery`. Owner hardware tests on 2027-01-02 confirmed `2DC8:3208` on page `0x008C` detection and baseline backup SHA-256 validation. v2.2.0 was released on 2027-01-02. Outer-Range & Max-Reach Recalibration shifted to v2.3.0, and the remaining milestones to v2.4.0 and v2.5.0.

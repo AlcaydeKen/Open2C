@@ -90,6 +90,7 @@ describe('built-in manifests', () => {
       { vendorId: 0x2dc8, usagePage: 0xff7a },
       { vendorId: 0x2dc8, usagePage: 0xffa0 },
       { vendorId: 0x054c },
+      { vendorId: 0x2dc8, productId: 0x3208, usagePage: 0x008c },
       { usagePage: 0x01, usage: 0x04 },
       { usagePage: 0x01, usage: 0x05 },
     ]);

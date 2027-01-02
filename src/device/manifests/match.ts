@@ -1,8 +1,7 @@
 import type { DeviceManifest } from '../../domain/manifests';
 import { hasHidUsagePage, isGenericGamepadHid, type HidIdentity } from '../drivers/types';
 
-/** True when a HID device matches a manifest's VID/PID, usage page, and collection rules. */
-export function manifestMatchesHid(
+function manifestMatchesNormalHid(
   manifest: DeviceManifest,
   hid: HidIdentity | null | undefined,
 ): boolean {
@@ -26,6 +25,31 @@ export function manifestMatchesHid(
     return false;
   }
   return true;
+}
+
+/** True when a HID device matches a built-in manifest's declared bootloader block. */
+export function manifestMatchesBootloader(
+  manifest: DeviceManifest,
+  hid: HidIdentity | null | undefined,
+): boolean {
+  if (!hid || !manifest.bootloader || manifest.match.fallback || manifest.origin !== 'builtin') {
+    return false;
+  }
+  if (hid.vendorId !== manifest.match.vendorId) {
+    return false;
+  }
+  if (hid.productId !== manifest.bootloader.bootloaderPid) {
+    return false;
+  }
+  return hasHidUsagePage(hid, manifest.bootloader.usagePage);
+}
+
+/** True when a HID device matches a manifest's VID/PID, usage page, collection, or bootloader rules. */
+export function manifestMatchesHid(
+  manifest: DeviceManifest,
+  hid: HidIdentity | null | undefined,
+): boolean {
+  return manifestMatchesNormalHid(manifest, hid) || manifestMatchesBootloader(manifest, hid);
 }
 
 /** Returns the matching manifest, or the built-in fallback when no vendor manifest wins. */
@@ -60,7 +84,7 @@ export function manifestChannelVerified(
   if (manifest.evidence !== 'hardware-verified') {
     return false;
   }
-  if (!manifestMatchesHid(manifest, hid)) {
+  if (!manifestMatchesNormalHid(manifest, hid)) {
     return false;
   }
   if (manifest.onboard) {

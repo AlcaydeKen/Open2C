@@ -11,11 +11,13 @@ import { useManifestsStore } from './manifestsStore';
 import { dualsenseTelemetrySupported } from '../device/drivers/sony-dualsense';
 import { startDualSenseSession, type DualSenseSession } from '../device/hid/dualsense';
 import type { DualSenseInputTelemetry, DualSensePreview } from '../device/protocol/dualsense';
+import { isBootloaderHid } from '../device/manifests/bootloader';
 import {
   classifyHidError,
   getKnownDevices,
   isWebHidSupported,
   readUsagePages,
+  requestBootloaderDevices,
   requestSupportedDevices,
 } from '../device/hid/permissions';
 import { runReadOnlyProbes, type DeviceProbeResults } from '../device/hid/probes';
@@ -60,6 +62,7 @@ export interface ConnectionState {
   dualsensePreviewActive: boolean;
   init: () => Promise<void>;
   requestAndConnect: () => Promise<void>;
+  connectBootloader: () => Promise<void>;
   connectKnown: () => Promise<void>;
   selectDevice: (key: string) => Promise<void>;
   disconnect: () => Promise<void>;
@@ -208,12 +211,14 @@ async function closeActiveDevice(): Promise<void> {
 }
 
 function isAcceptedHidDevice(device: HIDDevice): boolean {
+  const identity = hidIdentityFromDevice(
+    device as HIDDevice & { reportMap?: ArrayBuffer | ArrayBufferView | null },
+  );
+  if (isBootloaderHid(identity)) {
+    return true;
+  }
   return isKnownOrGenericHidDevice(
-    {
-      hid: hidIdentityFromDevice(
-        device as HIDDevice & { reportMap?: ArrayBuffer | ArrayBufferView | null },
-      ),
-    },
+    { hid: identity },
     useManifestsStore.getState().custom,
   );
 }
@@ -239,7 +244,9 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
 
     // Only drivers that declare approved read-only probes open the device.
     const driver = info.driverId ? getDriverById(info.driverId) : null;
-    if (!driver?.capabilities.readOnlyProbes) {
+    const normalProbesAllowed =
+      Boolean(driver?.capabilities.readOnlyProbes) && info.capabilityTier !== 'bootloader';
+    if (!normalProbesAllowed) {
       if (info.driverId === 'sony-dualsense' && hasDualSenseTelemetry(device)) {
         try {
           await stopDualSenseSession();
@@ -354,6 +361,27 @@ export const useConnectionStore = create<ConnectionState>((set, get) => {
         }
         const chosen = devices.find(isAcceptedHidDevice) ?? devices[0];
         await connectTo(chosen);
+      } catch (error) {
+        const hidError = classifyHidError(error);
+        set({
+          status: hidError.kind === 'unsupported' ? 'unsupported' : 'error',
+          error: hidError.message,
+        });
+      }
+    },
+
+    connectBootloader: async () => {
+      set({ status: 'requesting', error: null });
+      try {
+        const devices = await requestBootloaderDevices();
+        if (devices.length === 0) {
+          set({
+            status: activeDevice ? 'disconnected' : 'idle',
+            error: 'No bootloader device was selected.',
+          });
+          return;
+        }
+        await connectTo(devices[0]);
       } catch (error) {
         const hidError = classifyHidError(error);
         set({

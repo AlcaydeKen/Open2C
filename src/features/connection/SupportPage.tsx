@@ -2,6 +2,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { CheckCircle2, FlaskConical, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Panel } from '../../components/ui/Panel';
+import { BootloaderRecoveryPanel } from '../onboard/BootloaderRecoveryPanel';
 import { cx } from '../../lib/utils';
 import { detectBrowserSupport, readEnvironment } from './browserSupport';
 
@@ -140,6 +141,12 @@ export function SupportPage() {
               </p>
             </Tabs.Content>
           </Tabs.Root>
+        </Panel>
+      </div>
+
+      <div className="mt-4">
+        <Panel title="Bootloader recovery">
+          <BootloaderRecoveryPanel />
         </Panel>
       </div>
     </div>

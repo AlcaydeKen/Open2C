@@ -49,6 +49,35 @@ export interface WebHidRequestFilter {
   usage?: number;
 }
 
+/** WebHID picker filters for declared built-in bootloader devices only. */
+export function getBootloaderRequestFilters(
+  manifests: readonly DeviceManifest[] = BUILTIN_MANIFESTS,
+): WebHidRequestFilter[] {
+  const filters: WebHidRequestFilter[] = [];
+  for (const manifest of manifests) {
+    const bootloader = manifest.bootloader;
+    if (!bootloader || manifest.origin !== 'builtin' || manifest.match.fallback) {
+      continue;
+    }
+    const filter: WebHidRequestFilter = {
+      vendorId: manifest.match.vendorId,
+      productId: bootloader.bootloaderPid,
+      usagePage: bootloader.usagePage,
+    };
+    if (
+      !filters.some(
+        (item) =>
+          item.vendorId === filter.vendorId &&
+          item.productId === filter.productId &&
+          item.usagePage === filter.usagePage,
+      )
+    ) {
+      filters.push(filter);
+    }
+  }
+  return filters;
+}
+
 /**
  * WebHID picker filters from built-in and custom manifest match rules, grouped
  * by vendor, plus generic top-level gamepad and joystick collections.
@@ -87,6 +116,7 @@ export function getWebHidRequestFilters(
       filters.push({ vendorId });
     }
   }
+  filters.push(...getBootloaderRequestFilters());
   filters.push({ usagePage: 0x01, usage: 0x04 });
   filters.push({ usagePage: 0x01, usage: 0x05 });
   return filters;
@@ -175,7 +205,9 @@ export function detectControllerCapabilities(
     if (hint) {
       result.inputHint = hint;
     }
-    if (driver.writeReason && !capabilities.writeVerified) {
+    if (capabilities.bootloaderMode) {
+      result.writeReason = 'Bootloader Mode. Normal onboard writes are locked.';
+    } else if (driver.writeReason && !capabilities.writeVerified) {
       result.writeReason = driver.writeReason;
     }
     return result;
