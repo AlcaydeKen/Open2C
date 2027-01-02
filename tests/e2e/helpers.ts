@@ -14,6 +14,10 @@ export interface MockHidOptions {
   profile?: MockHidProfile;
   /** Dev-only mock gate for the guarded write engine E2E flow. Never used in production. */
   onboardVerified?: boolean;
+  /** Dev-only mock gate for the guarded firmware flasher E2E flow. Never used in production. */
+  firmwareFlasherVerified?: boolean;
+  /** Dev-only stock payload hash override so synthetic test flash can exercise the patch catalog. */
+  firmwarePatchCatalogStockSha256?: string;
   /** When true, commit corrupts the staged record so read-back verification fails. */
   corruptOnCommit?: boolean;
 }
@@ -28,10 +32,27 @@ export interface MockHidHandle {
     sentReports: Array<{ reportId: number; bytes: number[] }>;
   };
   onboardVerified: boolean;
+  firmwareFlasherVerified: boolean;
+  firmwarePatchCatalogStockSha256?: string;
+  getFlash: () => number[];
   emitDisconnect: () => void;
   emitConnect: () => void;
   emitInputReport: (reportId: number, bytes: number[]) => void;
   getRecord: () => number[];
+}
+
+export const MOCK_FLASH_START = 0x6000;
+export const MOCK_FLASH_SIZE = 0x13000;
+
+/** Deterministic synthetic stock flash for E2E tests. No real firmware bytes. */
+export function buildMockStockFlash(): Buffer {
+  const image = Buffer.alloc(MOCK_FLASH_SIZE);
+  for (let index = 0; index < image.length; index += 1) {
+    image[index] = (index * 7 + 3) & 0xff;
+  }
+  image.set([0x4b, 0x4e, 0x4c, 0x54], 8);
+  image.writeUInt32LE(0x12274, 24);
+  return image;
 }
 
 export async function installMockHid(page: Page, options: MockHidOptions = {}): Promise<void> {
@@ -113,6 +134,20 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
 
     let commitCount = 0;
 
+    // Synthetic bootloader flash for [0x6000, 0x19000). Mirrors buildMockStockFlash().
+    const FLASH_START = 0x6000;
+    const FLASH_SIZE = 0x13000;
+    const flash = new Uint8Array(FLASH_SIZE);
+    for (let index = 0; index < FLASH_SIZE; index += 1) {
+      flash[index] = (index * 7 + 3) & 0xff;
+    }
+    flash.set([0x4b, 0x4e, 0x4c, 0x54], 8);
+    flash[24] = 0x74;
+    flash[25] = 0x22;
+    flash[26] = 0x01;
+    flash[27] = 0x00;
+    let normalRequested = false;
+
     const crc16 = (data: number[]) => {
       let crc = 0xffff;
       for (const byte of data) {
@@ -186,7 +221,72 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
         const bytes = Array.from(view);
         this.sentReports.push({ reportId, bytes });
 
-        if (dualsense || bootloader) {
+        if (dualsense) {
+          return;
+        }
+        if (bootloader) {
+          const readU16 = (offset: number) => bytes[offset] | (bytes[offset + 1] << 8);
+          const readU32 = (offset: number) =>
+            (bytes[offset] |
+              (bytes[offset + 1] << 8) |
+              (bytes[offset + 2] << 16) |
+              (bytes[offset + 3] << 24)) >>>
+            0;
+          const command = readU16(1);
+          const reqCount = readU16(5);
+          const address = readU32(13);
+          const data = bytes.slice(17, 17 + reqCount);
+          const reply = new Array(64).fill(0);
+          reply[0] = 0;
+          reply[1] = 0x05;
+          let replyCount = 0;
+          let replyTotal = 0;
+          let replyAddress = address;
+          let replyData: number[] = [];
+          if (command === 8) {
+            replyCount = 2;
+            replyTotal = 2;
+            replyAddress = 0;
+            replyData = [0x1b, 0x30];
+          } else if (command === 5) {
+            const start = address - FLASH_START;
+            replyData = Array.from(flash.slice(start, start + reqCount));
+            replyCount = reqCount;
+            replyTotal = reqCount;
+          } else if (command === 4) {
+            const start = address - FLASH_START;
+            flash.fill(0xff, start, start + 0x1000);
+            replyCount = 0;
+            replyTotal = 0;
+          } else if (command === 3) {
+            const start = address - FLASH_START;
+            flash.set(Uint8Array.from(data), start);
+            replyCount = reqCount;
+            replyTotal = 0x13000;
+          } else if (command === 7) {
+            replyCount = 0;
+            replyTotal = 0;
+            replyAddress = 0;
+          }
+          reply[4] = command & 0xff;
+          reply[5] = (command >>> 8) & 0xff;
+          reply[6] = replyCount & 0xff;
+          reply[7] = (replyCount >>> 8) & 0xff;
+          reply[10] = replyTotal & 0xff;
+          reply[11] = (replyTotal >>> 8) & 0xff;
+          reply[12] = (replyTotal >>> 16) & 0xff;
+          reply[13] = (replyTotal >>> 24) & 0xff;
+          reply[14] = replyAddress & 0xff;
+          reply[15] = (replyAddress >>> 8) & 0xff;
+          reply[16] = (replyAddress >>> 16) & 0xff;
+          reply[17] = (replyAddress >>> 24) & 0xff;
+          for (let index = 0; index < replyData.length; index += 1) {
+            reply[18 + index] = replyData[index];
+          }
+          device.emitReport(0, reply);
+          if (command === 7) {
+            setTimeout(() => switchToNormalMode(), 0);
+          }
           return;
         }
         if (ultimate2) {
@@ -245,6 +345,44 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
       },
     };
 
+    const normalDevice = {
+      vendorId: 0x2dc8,
+      productId: 0x310a,
+      productName: '8BitDo Ultimate 2C',
+      opened: false,
+      collections: [
+        {
+          usagePage: 0xff7a,
+          usage: 0x01,
+          type: 'application',
+          children: [],
+          inputReports: [],
+          outputReports: [],
+          featureReports: [],
+        },
+      ],
+      sentReports: [] as Array<{ reportId: number; bytes: number[] }>,
+      async open() {
+        this.opened = true;
+      },
+      async close() {
+        this.opened = false;
+      },
+      addEventListener() {},
+      removeEventListener() {},
+      async sendReport() {},
+    };
+
+    function switchToNormalMode() {
+      normalRequested = true;
+      for (const listener of [...adapterListeners.disconnect]) {
+        listener({ device });
+      }
+      for (const listener of [...adapterListeners.connect]) {
+        listener({ device: normalDevice });
+      }
+    }
+
     const adapter = {
       requestCalls: 0,
       lastFilters: undefined as Array<{ vendorId?: number; usagePage?: number }> | undefined,
@@ -256,9 +394,15 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
         if (opts.request === 'deny') {
           throw new DOMException('User denied the request', 'NotAllowedError');
         }
-        return opts.request === 'empty' ? [] : [device];
+        if (opts.request === 'empty') {
+          return [];
+        }
+        return [normalRequested ? normalDevice : device];
       },
       async getDevices() {
+        if (bootloader && normalRequested) {
+          return [normalDevice];
+        }
         return opts.knownDevice ? [device] : [];
       },
       addEventListener(type: string, listener: ConnectionListener) {
@@ -274,6 +418,11 @@ export async function installMockHid(page: Page, options: MockHidOptions = {}): 
       adapter,
       device,
       onboardVerified: opts.onboardVerified === true,
+      firmwareFlasherVerified: opts.firmwareFlasherVerified === true,
+      firmwarePatchCatalogStockSha256: opts.firmwarePatchCatalogStockSha256,
+      getFlash() {
+        return Array.from(flash);
+      },
       emitDisconnect() {
         for (const listener of [...adapterListeners.disconnect]) {
           listener({ device });

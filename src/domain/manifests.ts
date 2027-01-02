@@ -103,6 +103,7 @@ export const ManifestBootloaderSchema = z.strictObject({
   usagePage: z.number().int().min(0).max(0xffff),
   entryComboSteps: z.array(ManifestBootloaderEntryStepSchema).min(1).max(8),
   restoreProtocolVerified: z.boolean(),
+  firmwareFlasherVerified: z.boolean().optional(),
   probes: z.array(ManifestBootloaderProbeSchema).max(4).optional(),
   display: ManifestBootloaderDisplaySchema.optional(),
 });
@@ -223,6 +224,23 @@ export const DeviceManifestSchema = z
           code: 'custom',
           path: ['bootloader', 'restoreProtocolVerified'],
           message: 'restoreProtocolVerified requires hardware-verified evidence.',
+        });
+      }
+      if (manifest.origin === 'custom' && manifest.bootloader.firmwareFlasherVerified) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['bootloader', 'firmwareFlasherVerified'],
+          message: 'Custom manifests must not set firmwareFlasherVerified.',
+        });
+      }
+      if (
+        manifest.evidence !== 'hardware-verified' &&
+        manifest.bootloader.firmwareFlasherVerified
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['bootloader', 'firmwareFlasherVerified'],
+          message: 'firmwareFlasherVerified requires hardware-verified evidence.',
         });
       }
       if (manifest.match.fallback) {

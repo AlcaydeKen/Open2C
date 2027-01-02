@@ -111,6 +111,11 @@ export function getActiveHidDevice(): HIDDevice | null {
   return activeDevice;
 }
 
+/** Returns all HID devices tracked in this session. */
+export function getConnectedHidDevices(): HIDDevice[] {
+  return [...trackedDevices.values()];
+}
+
 async function stopDualSenseSession(): Promise<void> {
   const session = dualsenseSession;
   dualsenseSession = null;

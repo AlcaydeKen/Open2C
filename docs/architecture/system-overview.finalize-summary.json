@@ -1,70 +1,696 @@
 {
   "schemaVersion": 1,
-  "ok": false,
+  "ok": true,
   "command": "finalize",
-  "status": "fail",
+  "status": "pass",
   "type": "architecture",
   "quality": "showcase",
   "specification": {
-    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-20270101-120000\\candidate.json",
-    "sha256": "807efe943d2ecb01e915bf2f6e7c06c11ad9c2d991581c5b1d2dc41af4cb67dd",
-    "bytes": 7135
+    "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-3-20270102-120500\\candidate.json",
+    "sha256": "0a55a95e8fc620c5c4e0eebc31fd819b6ddc13e12ac96c4316d111356762f0f7",
+    "bytes": 9281
   },
   "artifact": {
     "path": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-    "sha256": "4c27dd017a90de0f758ba9379594bb297a153f98facb334e8705de2dbe515010",
-    "bytes": 897666
+    "sha256": "67ed8b0d8452f9a06d15ce72f0b0ae566aea687c4194b2b00894aaa8629aca35",
+    "bytes": 908702
   },
   "gates": {
     "validate": "pass",
     "deliver": "pass",
     "check": "pass",
-    "browser-check": "fail"
+    "browser-check": "pass"
   },
-  "failedStage": "browser-check",
   "diagnostics": [
     {
-      "code": "viewer/evidence-path-conflict",
-      "severity": "error",
-      "message": "browser-check will not replace the existing unowned evidence path \"C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json\".",
+      "code": "architecture/outline-run",
+      "severity": "warning",
+      "message": "The \"Open writer\" line runs 3 px from the right edge of \"Controller explorer\" for 53 px.",
       "subject": {
-        "artifact": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.html",
-        "evidencePath": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 2,
+        "id": "open-onboard",
+        "from": "ui",
+        "to": "onboardui",
+        "path": "/connections/2"
       },
       "evidence": {
-        "reason": {
-          "code": "ownership-sidecar-path-mismatch"
-        }
+        "runs": [
+          {
+            "componentId": "explorer",
+            "side": "right",
+            "segmentIndex": 2,
+            "distancePx": 3,
+            "overlapLengthPx": 53
+          }
+        ],
+        "thresholdPx": 24,
+        "minimumOverlapPx": 12
       },
       "supportedFixes": [
-        "move the conflicting file aside, or choose a separate --out-dir, then rerun browser-check"
+        "If the line is hard to follow, leave more space between the cards you can move."
+      ]
+    },
+    {
+      "code": "architecture/outline-run",
+      "severity": "warning",
+      "message": "The \"Check gate\" line runs 8 px from the left edge of \"Firmware write guard\" for 209 px (closest of 4 runs).",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 9,
+        "id": "write-gate",
+        "from": "onboardstore",
+        "to": "drivers",
+        "path": "/connections/9"
+      },
+      "evidence": {
+        "runs": [
+          {
+            "frameLabel": "Firmware write guard",
+            "frameKind": "security-group",
+            "frameIndex": 2,
+            "side": "left",
+            "segmentIndex": 1,
+            "distancePx": 8,
+            "overlapLengthPx": 209
+          },
+          {
+            "componentId": "flasherstore",
+            "side": "left",
+            "segmentIndex": 1,
+            "distancePx": 10,
+            "overlapLengthPx": 54
+          },
+          {
+            "componentId": "protocolstack",
+            "side": "left",
+            "segmentIndex": 1,
+            "distancePx": 10,
+            "overlapLengthPx": 15
+          },
+          {
+            "componentId": "drivers",
+            "side": "left",
+            "segmentIndex": 1,
+            "distancePx": 10,
+            "overlapLengthPx": 13.5
+          }
+        ],
+        "thresholdPx": 24,
+        "minimumOverlapPx": 12
+      },
+      "supportedFixes": [
+        "If the line is hard to follow, leave more space between the cards you can move."
+      ]
+    },
+    {
+      "code": "architecture/outline-run",
+      "severity": "warning",
+      "message": "The \"Guarded write\" line runs 11 px from the left edge of \"Controllers\" for 54 px (closest of 4 runs).",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 10,
+        "id": "guarded-write",
+        "from": "onboardstore",
+        "to": "controller",
+        "path": "/connections/10"
+      },
+      "evidence": {
+        "runs": [
+          {
+            "componentId": "controller",
+            "side": "left",
+            "segmentIndex": 2,
+            "distancePx": 11,
+            "overlapLengthPx": 54
+          },
+          {
+            "componentId": "dualsense",
+            "side": "left",
+            "segmentIndex": 2,
+            "distancePx": 11,
+            "overlapLengthPx": 54
+          },
+          {
+            "componentId": "patchcatalog",
+            "side": "left",
+            "segmentIndex": 2,
+            "distancePx": 11,
+            "overlapLengthPx": 54
+          },
+          {
+            "frameLabel": "Browser sandbox",
+            "frameKind": "region",
+            "frameIndex": 0,
+            "side": "top",
+            "segmentIndex": 3,
+            "distancePx": 12,
+            "overlapLengthPx": 79
+          }
+        ],
+        "thresholdPx": 24,
+        "minimumOverlapPx": 12
+      },
+      "supportedFixes": [
+        "If the line is hard to follow, leave more space between the cards you can move."
+      ]
+    },
+    {
+      "code": "architecture/outline-run",
+      "severity": "warning",
+      "message": "The \"Probe log\" line runs 8 px from the left edge of \"Local data\" for 122 px (closest of 3 runs).",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 11,
+        "id": "probe-log",
+        "from": "connection",
+        "to": "logstore",
+        "path": "/connections/11"
+      },
+      "evidence": {
+        "runs": [
+          {
+            "frameLabel": "Local data",
+            "frameKind": "security-group",
+            "frameIndex": 1,
+            "side": "left",
+            "segmentIndex": 2,
+            "distancePx": 8,
+            "overlapLengthPx": 122
+          },
+          {
+            "componentId": "profiles",
+            "side": "left",
+            "segmentIndex": 2,
+            "distancePx": 10,
+            "overlapLengthPx": 54
+          },
+          {
+            "componentId": "logstore",
+            "side": "top",
+            "segmentIndex": 3,
+            "distancePx": 24,
+            "overlapLengthPx": 100
+          }
+        ],
+        "thresholdPx": 24,
+        "minimumOverlapPx": 12
+      },
+      "supportedFixes": [
+        "If the line is hard to follow, leave more space between the cards you can move."
+      ]
+    },
+    {
+      "code": "architecture/outline-run",
+      "severity": "warning",
+      "message": "The \"Stock backup\" line runs 8 px from the top edge of \"Firmware write guard\" for 248 px (closest of 3 runs).",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 15,
+        "id": "stage1-backup",
+        "from": "flasherstore",
+        "to": "backupfile",
+        "path": "/connections/15"
+      },
+      "evidence": {
+        "runs": [
+          {
+            "frameLabel": "Firmware write guard",
+            "frameKind": "security-group",
+            "frameIndex": 2,
+            "side": "top",
+            "segmentIndex": 2,
+            "distancePx": 8,
+            "overlapLengthPx": 248
+          },
+          {
+            "frameLabel": "Local data",
+            "frameKind": "security-group",
+            "frameIndex": 1,
+            "side": "left",
+            "segmentIndex": 3,
+            "distancePx": 12,
+            "overlapLengthPx": 31
+          },
+          {
+            "componentId": "patchcatalog",
+            "side": "top",
+            "segmentIndex": 2,
+            "distancePx": 18,
+            "overlapLengthPx": 212
+          }
+        ],
+        "thresholdPx": 24,
+        "minimumOverlapPx": 12
+      },
+      "supportedFixes": [
+        "If the line is hard to follow, leave more space between the cards you can move."
+      ]
+    },
+    {
+      "code": "architecture/outline-run",
+      "severity": "warning",
+      "message": "The \"Stage 3 flash\" line runs 3 px from the left edge of \"DualSense session\" for 54 px (closest of 4 runs).",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 18,
+        "id": "stage3-write",
+        "from": "protocolstack",
+        "to": "controller",
+        "path": "/connections/18"
+      },
+      "evidence": {
+        "runs": [
+          {
+            "componentId": "dualsense",
+            "side": "left",
+            "segmentIndex": 2,
+            "distancePx": 3,
+            "overlapLengthPx": 54
+          },
+          {
+            "componentId": "patchcatalog",
+            "side": "left",
+            "segmentIndex": 2,
+            "distancePx": 3,
+            "overlapLengthPx": 54
+          },
+          {
+            "componentId": "protocolstack",
+            "side": "top",
+            "segmentIndex": 1,
+            "distancePx": 24,
+            "overlapLengthPx": 94.48000000000002
+          },
+          {
+            "componentId": "controller",
+            "side": "bottom",
+            "segmentIndex": 3,
+            "distancePx": 24,
+            "overlapLengthPx": 77
+          }
+        ],
+        "thresholdPx": 24,
+        "minimumOverlapPx": 12
+      },
+      "supportedFixes": [
+        "If the line is hard to follow, leave more space between the cards you can move."
+      ]
+    },
+    {
+      "code": "architecture/outline-run",
+      "severity": "warning",
+      "message": "The \"Stage 4 reset\" line runs 3 px from the right edge of \"Controllers\" for 54 px (closest of 5 runs).",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 19,
+        "id": "stage4-reset",
+        "from": "protocolstack",
+        "to": "controller",
+        "path": "/connections/19"
+      },
+      "evidence": {
+        "runs": [
+          {
+            "componentId": "controller",
+            "side": "right",
+            "segmentIndex": 2,
+            "distancePx": 3,
+            "overlapLengthPx": 54
+          },
+          {
+            "componentId": "dualsense",
+            "side": "right",
+            "segmentIndex": 2,
+            "distancePx": 3,
+            "overlapLengthPx": 54
+          },
+          {
+            "componentId": "patchcatalog",
+            "side": "right",
+            "segmentIndex": 2,
+            "distancePx": 3,
+            "overlapLengthPx": 54
+          },
+          {
+            "frameLabel": "Browser sandbox",
+            "frameKind": "region",
+            "frameIndex": 0,
+            "side": "top",
+            "segmentIndex": 3,
+            "distancePx": 12,
+            "overlapLengthPx": 93
+          },
+          {
+            "frameLabel": "Firmware write guard",
+            "frameKind": "security-group",
+            "frameIndex": 2,
+            "side": "right",
+            "segmentIndex": 2,
+            "distancePx": 15,
+            "overlapLengthPx": 102
+          }
+        ],
+        "thresholdPx": 24,
+        "minimumOverlapPx": 12
+      },
+      "supportedFixes": [
+        "If the line is hard to follow, leave more space between the cards you can move."
       ]
     }
   ],
   "diagnosticSummary": {
-    "total": 1,
-    "shown": 1,
+    "total": 7,
+    "shown": 7,
     "truncated": false
   },
   "evidence": {
-    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize.json",
-    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.finalize-summary.json",
-    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\docs\\architecture\\system-overview.browser-check.json"
+    "receipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-3-20270102-120500\\review-7\\system-overview.finalize.json",
+    "summaryReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-3-20270102-120500\\review-7\\system-overview.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\Administrator\\Documents\\Projects\\Open2C\\.archify\\architecture-open2c-v2-3-20270102-120500\\review-7\\system-overview.browser-check.json"
   },
   "update": {
     "status": "current",
     "installedVersion": "3.5.0",
     "availableVersion": "3.5.0",
     "releaseNotes": null,
-    "checkedAt": "2026-12-31T17:45:38.253Z",
+    "checkedAt": "2027-01-02T04:08:55.462Z",
     "source": "cache",
     "noticeRequired": false,
     "noticeText": null
   },
   "visualReview": "not-requested",
-  "durationMs": 2701,
+  "durationMs": 4006,
   "browserCheck": {
     "requested": true,
-    "ran": false
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 16,
+      "routesOverSuggestedBends": 6,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "open-onboard",
+            "from": "ui",
+            "to": "onboardui",
+            "label": "Open writer",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "right": {
+            "id": "show-tier",
+            "from": "explorer",
+            "to": "drivers",
+            "label": "Show tier",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "point": [
+            271,
+            228
+          ]
+        },
+        {
+          "left": {
+            "id": "probes",
+            "from": "connection",
+            "to": "controller",
+            "label": "Probes",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "guarded-write",
+            "from": "onboardstore",
+            "to": "controller",
+            "label": "Guarded write",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            724,
+            99
+          ],
+          "sharedNode": "controller"
+        },
+        {
+          "left": {
+            "id": "ds-session",
+            "from": "connection",
+            "to": "dualsense",
+            "label": "DualSense session",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "guarded-write",
+            "from": "onboardstore",
+            "to": "controller",
+            "label": "Guarded write",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            724,
+            169
+          ]
+        },
+        {
+          "left": {
+            "id": "ds-session",
+            "from": "connection",
+            "to": "dualsense",
+            "label": "DualSense session",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "stage3-write",
+            "from": "protocolstack",
+            "to": "controller",
+            "label": "Stage 3 flash",
+            "collectionIndex": 18,
+            "artifactIndex": 19
+          },
+          "point": [
+            732.0217494138478,
+            169
+          ]
+        },
+        {
+          "left": {
+            "id": "write-gate",
+            "from": "onboardstore",
+            "to": "drivers",
+            "label": "Check gate",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "guarded-write",
+            "from": "onboardstore",
+            "to": "controller",
+            "label": "Guarded write",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            391,
+            493
+          ],
+          "sharedNode": "onboardstore"
+        },
+        {
+          "left": {
+            "id": "write-gate",
+            "from": "onboardstore",
+            "to": "drivers",
+            "label": "Check gate",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "open-flasher",
+            "from": "onboardui",
+            "to": "flasherstore",
+            "label": "Open flasher",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "point": [
+            391,
+            407
+          ]
+        },
+        {
+          "left": {
+            "id": "guarded-write",
+            "from": "onboardstore",
+            "to": "controller",
+            "label": "Guarded write",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "right": {
+            "id": "stage1-read",
+            "from": "flasherstore",
+            "to": "protocolstack",
+            "label": "Stage 1 read",
+            "collectionIndex": 14,
+            "artifactIndex": 15
+          },
+          "point": [
+            493,
+            493
+          ]
+        },
+        {
+          "left": {
+            "id": "guarded-write",
+            "from": "onboardstore",
+            "to": "controller",
+            "label": "Guarded write",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "right": {
+            "id": "stage1-backup",
+            "from": "flasherstore",
+            "to": "backupfile",
+            "label": "Stock backup",
+            "collectionIndex": 15,
+            "artifactIndex": 16
+          },
+          "point": [
+            724,
+            354.0217494138479
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "open-onboard",
+            "from": "ui",
+            "to": "onboardui",
+            "label": "Open writer",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "bends": 4,
+          "stretch": 1.235,
+          "directCorridorBlockers": [
+            {
+              "id": "explorer",
+              "label": "Controller explorer",
+              "box": [
+                40,
+                204,
+                228,
+                70
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "guarded-write",
+            "from": "onboardstore",
+            "to": "controller",
+            "label": "Guarded write",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "bends": 4,
+          "stretch": 1.067
+        },
+        {
+          "relationship": {
+            "id": "probe-log",
+            "from": "connection",
+            "to": "logstore",
+            "label": "Probe log",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "bends": 4,
+          "stretch": 1.154
+        },
+        {
+          "relationship": {
+            "id": "stage1-backup",
+            "from": "flasherstore",
+            "to": "backupfile",
+            "label": "Stock backup",
+            "collectionIndex": 15,
+            "artifactIndex": 16
+          },
+          "bends": 4,
+          "stretch": 1.185,
+          "directCorridorBlockers": [
+            {
+              "id": "patchcatalog",
+              "label": "Community patch catalog",
+              "box": [
+                735,
+                372,
+                228,
+                70
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "stage3-write",
+            "from": "protocolstack",
+            "to": "controller",
+            "label": "Stage 3 flash",
+            "collectionIndex": 18,
+            "artifactIndex": 19
+          },
+          "bends": 4,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "stage4-reset",
+            "from": "protocolstack",
+            "to": "controller",
+            "label": "Stage 4 reset",
+            "collectionIndex": 19,
+            "artifactIndex": 20
+          },
+          "bends": 4,
+          "stretch": 1.393
+        }
+      ],
+      "truncated": true
+    },
+    "hints": [
+      "ui → onboardui crosses explorer → drivers. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path.",
+      "connection → controller and onboardstore → controller cross next to controller. If the approaches are hard to distinguish, move node connection or onboardstore so the two reach controller from different sides.",
+      "connection → dualsense crosses onboardstore → controller. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path.",
+      "connection → dualsense crosses protocolstack → controller. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path.",
+      "onboardstore → drivers and onboardstore → controller cross next to onboardstore. If the approaches are hard to distinguish, move node drivers or controller so the two reach onboardstore from different sides.",
+      "onboardstore → drivers crosses onboardui → flasherstore. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path.",
+      "onboardstore → controller crosses flasherstore → protocolstack. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path.",
+      "onboardstore → controller crosses flasherstore → backupfile. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path."
+    ],
+    "repair": "Trace each path to its arrowhead at desktop size. Keep clear paths and user-fixed geometry. Only if a path is hard to follow in an editable draft, try one placement repair from references/architecture-layout-repair.md and rerun finalize."
   }
 }
